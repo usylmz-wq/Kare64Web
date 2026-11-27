@@ -1,0 +1,9 @@
+# Satır sonları: depoda LF; Linux'ta çalışan betikler her zaman LF, PowerShell betikleri CRLF
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf
+Caddyfile text eol=lf
+*.ps1 text eol=crlf
+*.wasm binary
+*.png binary
+*.ico binary

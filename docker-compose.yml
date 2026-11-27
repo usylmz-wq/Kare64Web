@@ -1,0 +1,76 @@
+# Kare64 — sunucu kurulumu (VPS). Ayrıntılar: DEPLOY.md
+#   1) .env.docker.example → .env.docker olarak kopyala, değerleri doldur
+#   2) docker compose --env-file .env.docker up -d --build
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mssql-data:/var/opt/mssql
+      - ./backups/db:/var/opt/mssql/backup
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      retries: 10
+
+  # Veritabanı yoksa oluşturur (bir kez çalışıp çıkar)
+  db-init:
+    image: mcr.microsoft.com/mssql-tools
+    depends_on:
+      db: { condition: service_healthy }
+    entrypoint: ["/bin/sh", "-c", "/opt/mssql-tools/bin/sqlcmd -S db -U sa -P \"$$DB_PASSWORD\" -Q \"IF DB_ID('Kare64Web') IS NULL CREATE DATABASE Kare64Web\""]
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+    environment:
+      DATABASE_URL: "sqlserver://db:1433;database=Kare64Web;user=sa;password=${DB_PASSWORD};trustServerCertificate=true"
+      SESSION_SECRET: ${SESSION_SECRET}
+    volumes:
+      - ./storage:/app/storage # yüklenen dosyalar (materyal, ödev)
+    expose:
+      - "3000"
+
+  # 11.3 HTTPS: Caddy alan adı için otomatik Let's Encrypt sertifikası alır, WebSocket'i de iletir
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  # 11.4 Otomatik yedek: her gece 03:00'te veritabanı + yüklenen dosyalar, 14 gün saklanır
+  backup:
+    image: mcr.microsoft.com/mssql-tools
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+      KEEP_DAYS: "14"
+    volumes:
+      - ./backups:/backups
+      - ./storage:/storage:ro
+      - ./scripts/backup.sh:/backup.sh:ro
+    entrypoint: ["/bin/sh", "/backup.sh"]
+
+volumes:
+  mssql-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,45 @@
+{
+  "name": "kare64web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/copy-engine.mjs",
+    "dev": "tsx --env-file=.env server.ts",
+    "dev:next": "next dev",
+    "prebuild": "node scripts/copy-engine.mjs",
+    "build": "next build",
+    "start": "tsx --env-file=.env server.ts --production",
+    "lint": "eslint",
+    "puzzles:import": "tsx --env-file=.env scripts/import-lichess-puzzles.ts",
+    "puzzles:generate": "tsx --env-file=.env scripts/generate-puzzles.ts",
+    "learn:seed": "tsx --env-file=.env scripts/seed-learn.ts"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.3",
+    "chess.js": "^1.4.0",
+    "jose": "^6.2.18",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-chessboard": "^5.12.4",
+    "react-dom": "19.3.0",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
+    "stockfish": "^19.0.1",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "prisma": "^6.19.3",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

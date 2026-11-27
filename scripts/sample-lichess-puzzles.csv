@@ -1,0 +1,5 @@
+PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,GameUrl,OpeningTags
+kr0001,r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3,g8f6 h5f7,600,80,95,1000,mate mateIn1 opening oneMove short,,
+kr0002,6k1/p4ppp/8/8/8/8/5PPP/4R1K1 b - - 0 1,a7a6 e1e8,800,80,92,1000,backRankMate endgame mate mateIn1 oneMove short,,
+kr0003,1r4k1/p4ppp/8/8/8/8/4RPPP/4R1K1 b - - 0 1,a7a6 e2e8 b8e8 e1e8,1100,80,90,1000,backRankMate endgame mate mateIn2 short,,
+kr0004,8/8/8/8/8/8/8/8 w - - 0 1,e2e4 e7e5,1000,80,90,1000,short,,

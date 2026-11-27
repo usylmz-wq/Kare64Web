@@ -1,0 +1,138 @@
+// lib/constants.ts
+// SQL Server'da enum olmadığı için durum/rol değerleri burada tanımlı.
+// Veritabanına yazarken HER ZAMAN bu sabitleri kullan, elle "STUDENT" yazma.
+
+export const Role = {
+  ADMIN: "ADMIN",
+  COACH: "COACH",
+  STUDENT: "STUDENT",
+  PARENT: "PARENT",
+} as const;
+export type Role = (typeof Role)[keyof typeof Role];
+
+// Arayüzde gösterilecek Türkçe rol adları
+export const RoleLabel: Record<Role, string> = {
+  ADMIN: "Yönetici",
+  COACH: "Eğitmen",
+  STUDENT: "Öğrenci",
+  PARENT: "Veli",
+};
+
+export const ClubPlan = {
+  TRIAL: "TRIAL",
+  BASIC: "BASIC",
+  PRO: "PRO",
+} as const;
+export type ClubPlan = (typeof ClubPlan)[keyof typeof ClubPlan];
+
+export const ClubPlanLabel: Record<ClubPlan, string> = {
+  TRIAL: "Deneme",
+  BASIC: "Temel",
+  PRO: "Pro",
+};
+
+// Tanıtım sayfası demo talepleri
+export const DemoStatus = { NEW: "NEW", CONTACTED: "CONTACTED", DONE: "DONE" } as const;
+export type DemoStatus = (typeof DemoStatus)[keyof typeof DemoStatus];
+export const DemoStatusLabel: Record<DemoStatus, string> = { NEW: "Yeni", CONTACTED: "Görüşüldü", DONE: "Tamamlandı" };
+
+// Faz 12: bulmaca yarışı / düello modları
+export const PuzzleRunMode = {
+  RUSH3: "RUSH3",
+  RUSH5: "RUSH5",
+  DUEL: "DUEL",
+} as const;
+export type PuzzleRunMode = (typeof PuzzleRunMode)[keyof typeof PuzzleRunMode];
+
+export const AttendanceStatus = {
+  PRESENT: "PRESENT",
+  ABSENT: "ABSENT",
+  LATE: "LATE",
+  EXCUSED: "EXCUSED",
+} as const;
+export type AttendanceStatus = (typeof AttendanceStatus)[keyof typeof AttendanceStatus];
+
+export const AssignmentType = {
+  HOMEWORK: "HOMEWORK",
+  TASK: "TASK",
+  PUZZLES: "PUZZLES",
+  LEARN: "LEARN", // 13.4 öğrenme yolu dünyası
+} as const;
+export type AssignmentType = (typeof AssignmentType)[keyof typeof AssignmentType];
+
+export const TournamentFormat = {
+  SWISS: "SWISS",
+  ROUND_ROBIN: "ROUND_ROBIN",
+  KNOCKOUT: "KNOCKOUT",
+} as const;
+export type TournamentFormat = (typeof TournamentFormat)[keyof typeof TournamentFormat];
+
+export const TournamentStatus = {
+  DRAFT: "DRAFT",
+  REGISTRATION: "REGISTRATION",
+  RUNNING: "RUNNING",
+  FINISHED: "FINISHED",
+} as const;
+export type TournamentStatus = (typeof TournamentStatus)[keyof typeof TournamentStatus];
+
+export const RoundStatus = {
+  PENDING: "PENDING",
+  ACTIVE: "ACTIVE",
+  FINISHED: "FINISHED",
+} as const;
+export type RoundStatus = (typeof RoundStatus)[keyof typeof RoundStatus];
+
+export const PairingResult = {
+  WHITE_WIN: "WHITE_WIN",
+  BLACK_WIN: "BLACK_WIN",
+  DRAW: "DRAW",
+  BYE: "BYE",
+  WHITE_FORFEIT: "WHITE_FORFEIT",
+  BLACK_FORFEIT: "BLACK_FORFEIT",
+} as const;
+export type PairingResult = (typeof PairingResult)[keyof typeof PairingResult];
+
+export const GameStatus = {
+  WAITING: "WAITING",
+  ACTIVE: "ACTIVE",
+  FINISHED: "FINISHED",
+  ABORTED: "ABORTED",
+} as const;
+export type GameStatus = (typeof GameStatus)[keyof typeof GameStatus];
+
+export const GameResult = {
+  WHITE_WIN: "WHITE_WIN",
+  BLACK_WIN: "BLACK_WIN",
+  DRAW: "DRAW",
+} as const;
+export type GameResult = (typeof GameResult)[keyof typeof GameResult];
+
+export const Termination = {
+  CHECKMATE: "CHECKMATE",
+  RESIGNATION: "RESIGNATION",
+  TIMEOUT: "TIMEOUT",
+  STALEMATE: "STALEMATE",
+  DRAW_AGREEMENT: "DRAW_AGREEMENT",
+  THREEFOLD_REPETITION: "THREEFOLD_REPETITION",
+  FIFTY_MOVE_RULE: "FIFTY_MOVE_RULE",
+  INSUFFICIENT_MATERIAL: "INSUFFICIENT_MATERIAL",
+  ABANDONED: "ABANDONED",
+} as const;
+export type Termination = (typeof Termination)[keyof typeof Termination];
+
+// Kulüp ayarları (Club.settings metin olarak JSON tutar)
+export type ClubSettings = {
+  liveGames?: boolean;
+  payments?: boolean;
+  parentPortal?: boolean;
+  badges?: boolean;
+  defaultTimeControl?: { initialSec: number; incrementSec: number };
+};
+
+export function parseClubSettings(raw: string | null | undefined): ClubSettings {
+  try {
+    return raw ? (JSON.parse(raw) as ClubSettings) : {};
+  } catch {
+    return {};
+  }
+}

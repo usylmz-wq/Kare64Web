@@ -1,0 +1,632 @@
+// Satranç Kulübü Yönetim Sistemi — Prisma şeması (çok kulüplü, SQL Server)
+//
+// SQL SERVER UYARLAMASI — önemli kurallar:
+//
+// 1) Enum yok → durum/rol alanları VarChar. İzin verilen değerler
+//    lib/constants.ts dosyasında. Koddan her zaman oradaki sabitleri kullan.
+//
+// 2) Zincirleme silme (cascade) sadece içerik hiyerarşisinde var
+//    (Grup → Ders → Yoklama, Turnuva → Tur → Eşleşme gibi).
+//    User ve Club'a bağlı ilişkiler NoAction: SQL Server birden fazla
+//    silme yoluna izin vermiyor. Bu yüzden:
+//      - Kullanıcı silinmez → isActive = false yapılır.
+//        (KVKK silme talebinde ad/kullanıcı adı anonimleştirilir.)
+//      - Kulüp silinmez → isActive = false yapılır.
+//
+// 3) SQL Server'da UNIQUE kolonda sadece BİR tane NULL olabilir.
+//    Bu yüzden User.email ve Puzzle.externalId için @unique yazılmadı;
+//    "boş olmayanlar benzersiz" kuralı migration'a elle eklenen
+//    filtered-index ile sağlanıyor (filtered-indexes.sql).
+//
+// 4) String varsayılan olarak NVARCHAR(1000). Uzun metinler (PGN,
+//    açıklama vb.) NVarChar(Max).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────
+// KULÜP (tenant)
+// ─────────────────────────────────────────────
+
+model Club {
+  id            String   @id @default(cuid())
+  name          String
+  slug          String   @unique @db.NVarChar(100)
+  city          String?
+  logoUrl       String?
+  primaryColor  String   @default("#1f2937") @db.VarChar(20)
+  timezone      String   @default("Europe/Istanbul") @db.VarChar(50)
+
+  defaultRating Int      @default(1200)
+  monthlyFee    Decimal? @db.Decimal(10, 2)
+  // JSON metin olarak tutulur, kodda JSON.parse / JSON.stringify:
+  // { "liveGames": true, "payments": false, "parentPortal": true, ... }
+  settings      String   @default("{}") @db.NVarChar(Max)
+
+  plan          String   @default("TRIAL") @db.VarChar(20) // ClubPlan
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  members        ClubMember[]
+  groups         Group[]
+  lessons        Lesson[]
+  assignments    Assignment[]
+  submissions    Submission[]
+  puzzles        Puzzle[]
+  puzzleAttempts PuzzleAttempt[]
+  puzzleRuns     PuzzleRun[]
+  guestUsers     User[]         @relation("GuestUsers")
+  learnWorlds    LearnWorld[]
+  learnProgress  LearnProgress[]
+  tournaments    Tournament[]
+  games          Game[]
+  ratingHistory  RatingHistory[]
+  announcements  Announcement[]
+  materials      Material[]
+  payments       Payment[]
+}
+
+// Tanıtım sayfasından gelen demo talepleri (henüz bir kulübe ait değil → clubId yok).
+// Sadece süper admin görür (platform yönetimi).
+model DemoRequest {
+  id           String   @id @default(cuid())
+  clubName     String   @db.NVarChar(200)
+  contactName  String   @db.NVarChar(200)
+  phone        String?  @db.VarChar(30)
+  email        String?  @db.NVarChar(255)
+  city         String?  @db.NVarChar(100)
+  studentCount Int?
+  message      String?  @db.NVarChar(2000)
+  kvkkConsent  Boolean  @default(false)
+  status       String   @default("NEW") @db.VarChar(20) // DemoStatus: NEW | CONTACTED | DONE
+  note         String?  @db.NVarChar(2000) // süper adminin iç notu
+  ip           String?  @db.VarChar(64)
+  createdAt    DateTime @default(now())
+
+  @@index([status, createdAt])
+}
+
+// ─────────────────────────────────────────────
+// KULLANICILAR
+// ─────────────────────────────────────────────
+
+model User {
+  id              String    @id @default(cuid())
+  username        String    @unique @db.NVarChar(50)
+  email           String?   @db.NVarChar(255) // benzersizlik: filtered-indexes.sql
+  passwordHash    String
+  name            String    @db.NVarChar(200)
+  birthYear       Int?
+  isSuperAdmin    Boolean   @default(false)
+  isActive        Boolean   @default(true)
+  // Yönetici geçici şifre verdiğinde true → kullanıcı ilk girişte şifresini değiştirmek zorunda (Faz 3.4)
+  mustChangePassword Boolean @default(false)
+
+  // Faz 15 Misafir oyuncu: hesabı olmayan turnuva katılımcısı. Giriş yapamaz (isActive=false, rastgele şifre),
+  // hiçbir kulübe üye değildir; sadece onu ekleyen kulübün turnuvalarında görünür.
+  isGuest         Boolean   @default(false)
+  guestClubName   String?   @db.NVarChar(200) // oyuncunun kendi kulübü/okulu (bilgi amaçlı)
+  guestOfClubId   String?   // misafiri ekleyen kulüp (veri sahibi)
+  guestOfClub     Club?     @relation("GuestUsers", fields: [guestOfClubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  ukdRating       Int?
+  fideId          String?   @db.VarChar(20)
+  licenseNo       String?   @db.VarChar(50)
+  lichessUsername String?   @db.NVarChar(50)
+
+  parentConsentAt DateTime?
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  clubMemberships    ClubMember[]
+  childrenLinks      ParentLink[]       @relation("ParentOf")
+  parentLinks        ParentLink[]       @relation("ChildOf")
+  coachedGroups      Group[]            @relation("GroupCoach")
+  memberships        GroupMember[]
+  attendances        Attendance[]
+  assignmentsCreated Assignment[]       @relation("AssignmentCreator")
+  submissions        Submission[]
+  puzzlesCreated     Puzzle[]           @relation("PuzzleCreator")
+  puzzleAttempts     PuzzleAttempt[]
+  puzzleRuns         PuzzleRun[]        @relation("PuzzleRunUser")
+  learnProgress      LearnProgress[]
+  puzzleRunsAgainst  PuzzleRun[]        @relation("PuzzleRunOpponent")
+  tournamentsCreated Tournament[]       @relation("TournamentCreator")
+  tournamentEntries  TournamentPlayer[]
+  whitePairings      Pairing[]          @relation("PairingWhite")
+  blackPairings      Pairing[]          @relation("PairingBlack")
+  whiteGames         Game[]             @relation("WhiteGames")
+  blackGames         Game[]             @relation("BlackGames")
+  ratingHistory      RatingHistory[]
+  announcements      Announcement[]
+  materials          Material[]
+  payments           Payment[]
+
+  @@index([email])
+}
+
+model ClubMember {
+  id       String   @id @default(cuid())
+  clubId   String
+  userId   String
+  role     String   @db.VarChar(20) // Role: ADMIN | COACH | STUDENT | PARENT
+  rating   Int      @default(1200)
+  isActive Boolean  @default(true)
+  joinedAt DateTime @default(now())
+  club     Club     @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user     User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([clubId, userId])
+  @@index([clubId, role])
+}
+
+model ParentLink {
+  parentId  String
+  studentId String
+  parent    User   @relation("ParentOf", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  student   User   @relation("ChildOf", fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([parentId, studentId])
+}
+
+// ─────────────────────────────────────────────
+// GRUPLAR, DERSLER, YOKLAMA
+// ─────────────────────────────────────────────
+
+model Group {
+  id          String   @id @default(cuid())
+  clubId      String
+  club        Club     @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  name        String   @db.NVarChar(200)
+  level       String?  @db.NVarChar(100)
+  description String?  @db.NVarChar(Max)
+  coachId     String?
+  coach       User?    @relation("GroupCoach", fields: [coachId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt   DateTime @default(now())
+
+  members       GroupMember[]
+  lessons       Lesson[]
+  assignments   Assignment[]
+  announcements Announcement[]
+  materials     Material[]
+
+  @@index([clubId])
+}
+
+model GroupMember {
+  groupId  String
+  userId   String
+  joinedAt DateTime @default(now())
+  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user     User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([groupId, userId])
+}
+
+model Lesson {
+  id          String       @id @default(cuid())
+  clubId      String
+  club        Club         @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  groupId     String
+  group       Group        @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  startsAt    DateTime
+  durationMin Int          @default(90)
+  topic       String?
+  notes       String?      @db.NVarChar(Max)
+  attendance  Attendance[]
+
+  @@index([clubId, startsAt])
+  @@index([groupId, startsAt])
+}
+
+model Attendance {
+  lessonId  String
+  studentId String
+  status    String  @db.VarChar(20) // AttendanceStatus: PRESENT | ABSENT | LATE | EXCUSED
+  note      String?
+  lesson    Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  student   User    @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([lessonId, studentId])
+}
+
+// ─────────────────────────────────────────────
+// ÖDEVLER, GÖREVLER
+// ─────────────────────────────────────────────
+
+model Assignment {
+  id          String    @id @default(cuid())
+  clubId      String
+  club        Club      @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  title       String    @db.NVarChar(300)
+  description String?   @db.NVarChar(Max)
+  type        String    @default("HOMEWORK") @db.VarChar(20) // AssignmentType: HOMEWORK | TASK | PUZZLES
+  dueAt       DateTime?
+  maxScore    Int?
+  fileUrl     String?
+  groupId     String?
+  group       Group?    @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  createdById String
+  createdBy   User      @relation("AssignmentCreator", fields: [createdById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt   DateTime  @default(now())
+  // 13.4 Öğrenme yolu ödevi (type = LEARN): bu dünyayı tamamla
+  learnWorldId String?
+  learnWorld   LearnWorld? @relation(fields: [learnWorldId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  submissions Submission[]
+  puzzles     AssignmentPuzzle[]
+
+  @@index([clubId])
+}
+
+model Submission {
+  id           String     @id @default(cuid())
+  clubId       String
+  club         Club       @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  assignmentId String
+  studentId    String
+  content      String?    @db.NVarChar(Max)
+  pgn          String?    @db.NVarChar(Max)
+  fileUrl      String?
+  submittedAt  DateTime   @default(now())
+  score        Int?
+  feedback     String?    @db.NVarChar(Max)
+  gradedAt     DateTime?
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  student      User       @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([assignmentId, studentId])
+  @@index([clubId])
+}
+
+// ─────────────────────────────────────────────
+// BULMACALAR
+// ─────────────────────────────────────────────
+
+// clubId = null → platform geneli ortak havuz
+model Puzzle {
+  id          String   @id @default(cuid())
+  clubId      String?
+  club        Club?    @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  fen         String   @db.VarChar(100)
+  moves       String   @db.VarChar(500) // UCI, boşlukla ayrılmış
+  rating      Int      @default(1500)
+  source      String?  @db.VarChar(50)
+  externalId  String?  @db.VarChar(50) // benzersizlik: filtered-indexes.sql
+  createdById String?
+  createdBy   User?    @relation("PuzzleCreator", fields: [createdById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt   DateTime @default(now())
+
+  themes      PuzzleTheme[]
+  attempts    PuzzleAttempt[]
+  assignments AssignmentPuzzle[]
+
+  @@index([clubId])
+  @@index([rating])
+  @@index([externalId])
+}
+
+// SQL Server'da dizi (String[]) olmadığı için temalar ayrı tabloda
+model PuzzleTheme {
+  puzzleId String
+  theme    String @db.VarChar(50) // "fork", "mateIn2" ...
+  puzzle   Puzzle @relation(fields: [puzzleId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([puzzleId, theme])
+  @@index([theme])
+}
+
+model PuzzleAttempt {
+  id        String   @id @default(cuid())
+  clubId    String
+  club      Club     @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  puzzleId  String
+  userId    String
+  solved    Boolean
+  timeMs    Int?
+  createdAt DateTime @default(now())
+  puzzle    Puzzle   @relation(fields: [puzzleId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user      User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([clubId, userId, createdAt])
+}
+
+// Faz 12: Bulmaca Yarışı (süreye karşı) ve Bulmaca Düellosu (iki kişi aynı anda) koşuları
+model PuzzleRun {
+  id         String    @id @default(cuid())
+  clubId     String
+  club       Club      @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userId     String
+  user       User      @relation("PuzzleRunUser", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  mode       String    @db.VarChar(20) // PuzzleRunMode: RUSH3 | RUSH5 | DUEL
+  score      Int       @default(0)
+  mistakes   Int       @default(0)
+  current    String?   @db.VarChar(50) // şu an çözülen bulmaca (sunucu sadece bunun cevabını kabul eder)
+  seen       String    @default("") @db.NVarChar(Max) // bu koşuda gelen bulmacalar, tekrar gelmesin
+  opponentId String?
+  opponent   User?     @relation("PuzzleRunOpponent", fields: [opponentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  duelId     String?   @db.VarChar(50)
+  won        Boolean? // düello: true kazandı, false kaybetti, null berabere/yarış
+  startedAt  DateTime  @default(now())
+  endsAt     DateTime
+  endedAt    DateTime?
+
+  @@index([clubId, mode, score])
+  @@index([userId, startedAt])
+  @@index([duelId])
+}
+
+// ─────────────────────────────────────────────
+// ÖĞRENME YOLU (Faz 13): dünya → seviye (4 bölüm: Isınma/Gelişme/Ustalık/Şampiyon)
+// clubId = null → temel içerik (tüm kulüpler); dolu → kulübün kendi dünyası (eğitmen ekler)
+// ─────────────────────────────────────────────
+
+model LearnWorld {
+  id          String   @id @default(cuid())
+  clubId      String?
+  club        Club?    @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  slug        String   @db.VarChar(80)
+  order       Int
+  title       String   @db.NVarChar(200)
+  description String?  @db.NVarChar(500)
+  icon        String   @default("♟") @db.NVarChar(10)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  levels      LearnLevel[]
+  assignments Assignment[]
+
+  @@index([clubId, order])
+}
+
+model LearnLevel {
+  id           String   @id @default(cuid())
+  worldId      String
+  world        LearnWorld @relation(fields: [worldId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  stage        Int      // 1 Isınma · 2 Gelişme · 3 Ustalık · 4 Şampiyon
+  order        Int
+  type         String   @db.VarChar(30) // LevelType: FIND_SQUARE | PIECE_MOVES | REACH_TARGET | BEST_MOVE
+  title        String   @db.NVarChar(200)
+  data         String   @db.NVarChar(Max) // JSON: türe göre ayarlar (lib/learn/types.ts)
+  timeLimitSec Int?
+  progress     LearnProgress[]
+
+  @@index([worldId, stage, order])
+}
+
+model LearnProgress {
+  id          String   @id @default(cuid())
+  clubId      String
+  club        Club     @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  levelId     String
+  level       LearnLevel @relation(fields: [levelId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  stars       Int      // 1-3 (en iyi sonuç saklanır)
+  bestMs      Int?
+  attempts    Int      @default(1)
+  completedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([clubId, userId, levelId])
+  @@index([clubId, userId])
+}
+
+model AssignmentPuzzle {
+  assignmentId String
+  puzzleId     String
+  order        Int
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  puzzle       Puzzle     @relation(fields: [puzzleId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([assignmentId, puzzleId])
+}
+
+// ─────────────────────────────────────────────
+// TURNUVALAR
+// ─────────────────────────────────────────────
+
+model Tournament {
+  id           String    @id @default(cuid())
+  clubId       String
+  club         Club      @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  name         String    @db.NVarChar(200)
+  format       String    @db.VarChar(20) // TournamentFormat: SWISS | ROUND_ROBIN | KNOCKOUT
+  status       String    @default("DRAFT") @db.VarChar(20) // TournamentStatus
+  roundCount   Int
+  initialSec   Int
+  incrementSec Int       @default(0)
+  isOnline     Boolean   @default(true)
+  isRated      Boolean   @default(true)
+  startsAt     DateTime?
+  createdById  String
+  createdBy    User      @relation("TournamentCreator", fields: [createdById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt    DateTime  @default(now())
+  // Faz 15: herkese açık sayfa (/t/<id>) ve dışarıdan kayıt
+  isPublic      Boolean  @default(false)
+  showFullNames Boolean  @default(false) // false → açık sayfada "Ali Y." biçimi
+  publicNote    String?  @db.NVarChar(2000) // açık sayfada görünen bilgi (yer, ödüller, kurallar)
+
+  players      TournamentPlayer[]
+  rounds       Round[]
+  applications TournamentApplication[]
+
+  @@index([clubId])
+}
+
+// Faz 15.2 Açık turnuvaya dışarıdan kayıt başvurusu (onaylanınca misafir oyuncu olur)
+model TournamentApplication {
+  id           String     @id @default(cuid())
+  tournamentId String
+  tournament   Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  name         String     @db.NVarChar(200)
+  birthYear    Int?
+  clubName     String?    @db.NVarChar(200)
+  ukdRating    Int?
+  parentName   String?    @db.NVarChar(200) // 18 yaş altı için zorunlu
+  phone        String     @db.VarChar(30)
+  email        String?    @db.NVarChar(255)
+  kvkkConsent  Boolean    @default(false)
+  status       String     @default("PENDING") @db.VarChar(20) // ApplicationStatus: PENDING | APPROVED | REJECTED
+  guestUserId  String?    // onaylanınca oluşturulan misafir kullanıcı
+  ip           String?    @db.VarChar(64)
+  createdAt    DateTime   @default(now())
+
+  @@index([tournamentId, status])
+}
+
+model TournamentPlayer {
+  tournamentId String
+  userId       String
+  seed         Int?
+  score        Float      @default(0)
+  tiebreak1    Float      @default(0) // Buchholz
+  tiebreak2    Float      @default(0) // Sonneborn-Berger
+  withdrawn    Boolean    @default(false)
+  tournament   Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user         User       @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tournamentId, userId])
+}
+
+model Round {
+  id           String     @id @default(cuid())
+  tournamentId String
+  number       Int
+  status       String     @default("PENDING") @db.VarChar(20) // RoundStatus
+  tournament   Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  pairings     Pairing[]
+
+  @@unique([tournamentId, number])
+}
+
+// Bir eşleşmenin birden çok oyunu olabilir (beraberlikte armageddon/tekrar maç).
+// Bu yüzden ilişki Game.pairingId üzerinden 1'e çok.
+model Pairing {
+  id      String  @id @default(cuid())
+  roundId String
+  board   Int
+  whiteId String
+  blackId String? // null = BYE
+  result  String? @db.VarChar(20) // PairingResult
+  round   Round   @relation(fields: [roundId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  white   User    @relation("PairingWhite", fields: [whiteId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  black   User?   @relation("PairingBlack", fields: [blackId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  games   Game[]
+}
+
+// ─────────────────────────────────────────────
+// CANLI OYUN
+// ─────────────────────────────────────────────
+
+model Game {
+  id           String    @id @default(cuid())
+  clubId       String
+  club         Club      @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  whiteId      String
+  blackId      String
+  pairingId    String?
+  initialSec   Int
+  incrementSec Int       @default(0)
+  rated        Boolean   @default(true)
+  status       String    @default("WAITING") @db.VarChar(20) // GameStatus
+  result       String?   @db.VarChar(20) // GameResult
+  termination  String?   @db.VarChar(30) // Termination
+
+  moves        String    @default("") @db.NVarChar(Max) // UCI, boşlukla ayrılmış
+  fen          String    @default("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1") @db.VarChar(100)
+  pgn          String?   @db.NVarChar(Max)
+  whiteTimeMs  Int
+  blackTimeMs  Int
+  lastMoveAt   DateTime?
+  drawOfferBy  String?
+
+  whiteRatingChange Int?
+  blackRatingChange Int?
+
+  createdAt    DateTime  @default(now())
+  startedAt    DateTime?
+  endedAt      DateTime?
+
+  white        User      @relation("WhiteGames", fields: [whiteId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  black        User      @relation("BlackGames", fields: [blackId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  pairing      Pairing?  @relation(fields: [pairingId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  ratingEvents RatingHistory[]
+
+  @@index([clubId, status])
+  @@index([whiteId])
+  @@index([blackId])
+  @@index([pairingId])
+}
+
+model RatingHistory {
+  id        String   @id @default(cuid())
+  clubId    String
+  club      Club     @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userId    String
+  rating    Int
+  change    Int
+  gameId    String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  game      Game?    @relation(fields: [gameId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([clubId, userId, createdAt])
+}
+
+// ─────────────────────────────────────────────
+// DUYURU, MATERYAL, AİDAT
+// ─────────────────────────────────────────────
+
+model Announcement {
+  id        String   @id @default(cuid())
+  clubId    String
+  club      Club     @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  title     String   @db.NVarChar(300)
+  body      String   @db.NVarChar(Max)
+  groupId   String?
+  group     Group?   @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([clubId, createdAt])
+}
+
+model Material {
+  id          String   @id @default(cuid())
+  clubId      String
+  club        Club     @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  title       String   @db.NVarChar(300)
+  description String?  @db.NVarChar(Max)
+  url         String?
+  pgn         String?  @db.NVarChar(Max)
+  groupId     String?
+  group       Group?   @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  createdById String
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt   DateTime @default(now())
+
+  @@index([clubId])
+}
+
+model Payment {
+  id        String    @id @default(cuid())
+  clubId    String
+  club      Club      @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  studentId String
+  period    String    @db.VarChar(7) // "2026-11"
+  amount    Decimal   @db.Decimal(10, 2)
+  paidAt    DateTime?
+  note      String?
+  student   User      @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([clubId, studentId, period])
+}

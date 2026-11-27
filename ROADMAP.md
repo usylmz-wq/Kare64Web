@@ -1,0 +1,170 @@
+# Yol Haritası
+
+Her adımda Claude'a şunu yazman yeterli: **"ROADMAP'teki X.Y adımını yap"**
+Biten adımı test et, git commit at, sonra sonrakine geç.
+
+> 💡 Faz 4 bitince sistemi kulübe göster ve kullanmaya başlat. Geri bildirim almak,
+> her şeyi bitirip sonra göstermekten çok daha değerli.
+
+---
+
+## Faz 0 — Kurulum
+
+- [x] **0.1 Prisma + SQL Server bağlantısı**
+  `prisma@6` ve `@prisma/client@6` kur. `prisma/schema.prisma` hazır, dokunma.
+  `.env` içine `DATABASE_URL` (SQL Server) ekle, `.gitignore`'da `.env` olduğunu kontrol et.
+  `npx prisma validate` çalıştır, hata varsa düzelt.
+  ✅ Bitti: validate hatasız.
+
+- [x] **0.2 İlk migration + filtreli indeksler**
+  `npx prisma migrate dev --name init`. Ardından `prisma/filtered-indexes.sql`
+  içindeki talimatla ikinci migration'ı oluştur.
+  ✅ Bitti: SSMS'te tablolar ve iki filtreli indeks görünüyor.
+
+- [x] **0.3 Prisma client + seed**
+  `prisma/seed.ts`: 1 süper admin, 1 demo kulüp, kulüpte 1 admin, 1 eğitmen,
+  3 öğrenci, 1 veli (bir öğrenciye bağlı), 1 grup. Şifreler bcrypt ile hash'li.
+  ✅ Bitti: `npx prisma db seed` çalışıyor, Prisma Studio'da veriler var.
+
+- [ ] **0.4 Git**
+  `git init`, ilk commit. (GitHub'a yüklenecekse `.env`'in gitmediğinden emin ol.)
+
+## Faz 1 — Giriş ve yetki
+
+- [x] **1.1 Giriş / çıkış**
+  `bcryptjs` + `jose`. Kullanıcı adı + şifre ile giriş sayfası (Türkçe), JWT httpOnly cookie,
+  çıkış. Oturum yardımcıları: `lib/auth.ts` → `getSession()`, `requireSession()`.
+  ✅ Bitti: seed kullanıcısıyla giriş/çıkış çalışıyor.
+
+- [x] **1.2 Sayfa koruması**
+  `middleware.ts`: giriş yapmamış kullanıcı `/giris`'e yönlensin.
+  ✅ Bitti: çıkış yapınca korumalı sayfalar açılmıyor.
+
+- [x] **1.3 Kulüp seçimi**
+  Giriş sonrası: tek kulübü varsa direkt o kulübe, birden fazlaysa seçim ekranı.
+  Aktif `clubId` + rol JWT'ye yazılır. Üst menüden kulüp değiştirilebilir.
+  ✅ Bitti: iki kulüplü bir test kullanıcısıyla geçiş çalışıyor.
+
+- [x] **1.4 Rol kontrol yardımcıları**
+  `requireRole([Role.ADMIN, Role.COACH])`, `requireSuperAdmin()`, `getClubDb()`
+  (oturumdaki clubId ile `dbForClub` döner).
+  ✅ Bitti: öğrenci, admin sayfasına URL ile girmeye çalışınca engelleniyor.
+
+- [x] **1.5 Ana yerleşim (layout)**
+  Role göre değişen yan menü, üstte kulüp adı/logosu ve kullanıcı menüsü.
+  Her rol için boş bir panel (dashboard) sayfası. Mobilde de düzgün görünmeli.
+
+## Faz 2 — Süper admin paneli
+
+- [x] **2.1 Kulüp listesi + kulüp oluşturma** (ad, slug, şehir, plan)
+- [x] **2.2 Kulübe yönetici atama** (yeni kullanıcı oluştur veya mevcut kullanıcıyı ata)
+- [x] **2.3 Kulübü pasif/aktif yapma** (pasif kulübün üyeleri giriş yapınca uyarı görür)
+
+## Faz 3 — Kulüp yönetimi (kulüp admini)
+
+- [x] **3.1 Üye listesi** (rol filtresi, arama) + **üye ekleme** (ad, kullanıcı adı, geçici şifre, rol)
+- [x] **3.2 Toplu öğrenci ekleme** (Excel/CSV yükleme, önizleme, sonra kaydet)
+- [x] **3.3 Veli–öğrenci bağlama**
+- [x] **3.4 Şifre sıfırlama** (admin geçici şifre verir, kullanıcı ilk girişte değiştirir)
+- [x] **3.5 Kulüp ayarları** (ad, logo, renk, aidat tutarı, özellik aç/kapa → `Club.settings`)
+
+## Faz 4 — Gruplar ve yoklama
+
+- [x] **4.1 Grup CRUD** + gruba eğitmen atama
+- [x] **4.2 Gruba öğrenci ekleme/çıkarma**, öğrenciyi başka gruba taşıma
+- [x] **4.3 Ders programı** (tekrarlayan haftalık ders oluşturma, takvim görünümü)
+- [x] **4.4 Yoklama alma** (eğitmen ders ekranında tek tıkla Var/Yok/Geç/İzinli)
+- [x] **4.5 Yoklama raporu** (öğrenci bazında devam oranı)
+
+🚀 **Kulübe ilk sürümü göster.**
+
+## Faz 5 — Duyurular ve materyaller
+
+- [x] **5.1 Duyurular** (kulüp geneli veya gruba, sabitleme) + panelde son duyurular
+- [x] **5.2 Materyal kütüphanesi** (link, PGN, dosya; gruba göre)
+
+## Faz 6 — Ödevler ve görevler
+
+- [x] **6.1 Ödev oluşturma** (eğitmen: başlık, açıklama, son tarih, grup, puanlı/puansız)
+- [x] **6.2 Öğrenci ödev listesi + teslim** (metin, PGN, dosya)
+- [x] **6.3 Puanlama + geri bildirim**, teslim durumu tablosu (kim teslim etti/etmedi)
+
+## Faz 7 — Bulmacalar
+
+- [x] **7.1 Tahta bileşeni** (`react-chessboard` + `chess.js`, sürükle-bırak, tahta çevirme).
+  Bu bileşen canlı oyunda da kullanılacak, ona göre genel yaz.
+- [x] **7.2 Bulmaca çözme ekranı** (rakip hamlesi otomatik, doğru/yanlış kontrolü, ipucu)
+- [x] **7.3 Lichess bulmaca içe aktarma betiği** (CSV'den seçilen bir kısmı, `clubId = null`,
+  temalar `PuzzleTheme` tablosuna)
+- [x] **7.4 Eğitmenin kendi bulmacasını oluşturması** (pozisyon kur → çözümü oyna → kaydet)
+- [x] **7.5 Bulmaca setini ödev olarak verme** (`AssignmentPuzzle`)
+- [x] **7.6 Bulmaca istatistikleri** (çözülen sayısı, başarı oranı, temaya göre)
+
+## Faz 8 — Canlı oyun
+
+- [x] **8.1 Custom server**: `server.ts` → Next.js + Socket.io aynı süreçte. `npm run dev` güncellenir.
+- [x] **8.2 Socket kimlik doğrulama** (cookie'deki JWT doğrulanır, socket kulüp odasına katılır)
+- [x] **8.3 Lobi ve meydan okuma** (çevrimiçi kulüp üyeleri, süre seçimi, kabul/ret)
+- [x] **8.4 Oyun odası**: hamle gönder → sunucu doğrular → iki tarafa yayınla → DB'ye yaz
+- [x] **8.5 Saat**: sunucu tarafında hesap, süre bitince oyunu bitir
+- [x] **8.6 Oyun sonu**: mat, pat, terk, beraberlik teklifi, üçlü tekrar, 50 hamle, yetersiz materyal
+- [x] **8.7 Bağlantı kopması**: yeniden bağlanınca oyuna dön; 60 sn dönmezse kaybeder
+- [x] **8.8 ELO güncelleme** + `RatingHistory`
+- [x] **8.9 Oyun geçmişi ve PGN görüntüleyici** (hamle hamle ileri/geri)
+- [x] **8.10 Eğitmen için canlı izleme** (devam eden oyunları seyretme)
+
+## Faz 9 — Turnuvalar
+
+- [x] **9.1 Turnuva oluşturma + kayıt** (format, tur sayısı, süre, online/yüz yüze)
+- [x] **9.2 Herkes herkesle (round robin) eşlendirme**
+- [x] **9.3 Basit İsviçre eşlendirme** (puan grupları, tekrar eşleşme yok, renk dengesi, bay)
+- [x] **9.4 Turu başlat** → online turnuvada oyunlar otomatik açılır
+- [x] **9.5 Yüz yüze turnuva için elle sonuç girişi**
+- [x] **9.6 Puan tablosu** (Buchholz, Sonneborn-Berger) + turnuva sonu ELO
+
+## Faz 10 — Ekstralar
+
+- [x] **10.1 Veli paneli** (çocuğun yoklaması, ödevleri, turnuva sonuçları)
+- [x] **10.2 Aidat takibi** (dönem bazında ödendi/ödenmedi, borçlu listesi)
+- [x] **10.3 Öğrenci ilerleme sayfası** (puan grafiği, bulmaca, devam)
+- [x] **10.4 Rozetler ve liderlik tablosu**
+- [x] **10.5 Bildirimler** (yeni ödev, turnuva başlıyor)
+
+## Faz 11 — Yayına alma
+
+- [x] **11.1 Production build** (`npm run build`, ortam değişkenleri)
+- [ ] **11.2 Sunucu**: VPS + Docker (uygulama + SQL Server Express) ya da Azure SQL _(dosyalar hazır: Dockerfile, docker-compose.yml — sunucuda denenmedi)_
+- [ ] **11.3 Alan adı + HTTPS** (WebSocket desteği olan reverse proxy, ör. Caddy/Nginx) _(Caddyfile hazır — alan adı alınınca)_
+- [x] **11.4 Otomatik veritabanı yedeği**
+- [x] **11.5 KVKK**: aydınlatma metni, veli onayı akışı, veri silme (anonimleştirme)
+
+## Faz 12 — Bulmaca oyunları
+_(Ürün kararı 2026-11-28: kulüp sistemi kalır; satranc365 tarzı öğrenme özellikleri kulüp üyelerine eklenir.)_
+
+- [x] **12.1 Günün bulmacası** (kulüp başına her gün aynı bulmaca, panelde kart, günlük çözenler listesi)
+- [x] **12.2 Bulmaca Yarışı** (süreye karşı: 3 veya 5 dk, zorluk giderek artar, 3 hatada biter, kişisel rekor + kulüp sıralaması)
+- [x] **12.3 Bulmaca Düellosu** (iki üye aynı bulmaca dizisini aynı anda çözer, Socket.io, canlı skor)
+
+## Faz 13 — Öğrenme yolu (oyunlaştırılmış başlangıç eğitimi)
+
+- [x] **13.1 Altyapı**: dünya → bölüm (Isınma/Gelişme/Ustalık/Şampiyon) → seviye; ilerleme ve yıldız (şema değişikliği)
+- [x] **13.2 Mini oyun motorları**: "kareyi bul", "taşın gidebileceği kareler", "en az hamlede hedefe" (yıldız), "tehdidi gör", süreli tur
+- [x] **13.3 İlk dünyalar** (tahta, taşların hareketi, saldır-al, mat) — içerik kulübe ait, eğitmen ekleyebilir
+- [x] **13.4 Eğitmen paneli**: öğrencilerin öğrenme yolu ilerlemesi, dünyayı ödev olarak verme
+
+## Faz 14 — Analiz araçları
+
+- [x] **14.1 Analiz tahtası** (Stockfish tarayıcıda/WebAssembly, değerlendirme çubuğu, en iyi hamle, varyant)
+- [x] **14.2 Tahta düzenleyici** (pozisyon kur → FEN; bulmaca editörü de bunu kullanır)
+- [x] **14.3 Oyun analizi** (oyun geçmişinden "analiz et": hatalar/kaçırılan taktikler)
+
+## Faz 15 — Kulüp dışına açık turnuvalar
+_(Kulüpler arası online turnuva: platformda birden fazla kulüp olunca ayrı faz.)_
+
+- [x] **15.1 Misafir oyuncu**: hesabı olmayan oyuncuyu (ad, doğum yılı, kulüp, UKD) yüz yüze turnuvaya ekleme; giriş yapamaz, kulüp puanı yok
+- [x] **15.2 Açık turnuva kaydı**: herkese açık bağlantı + kayıt formu (veli onayı, KVKK), düzenleyen onaylar/reddeder
+- [x] **15.3 Herkese açık sonuç sayfası**: eşlendirme, sonuçlar, puan tablosu girişsiz; ad gösterimi (kısaltılmış/tam) turnuvaya göre
+
+## Ertelenenler
+
+- Herkese açık üyelik, Google ile giriş, e-postayla şifre sıfırlama, bireysel premium abonelik

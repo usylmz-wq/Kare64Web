@@ -1,0 +1,54 @@
+// lib/notifications.ts — 10.5 Bildirimler
+// Ayrı tablo yok: son 14 günün ödev/turnuva/duyuru kayıtlarından hesaplanır.
+// "Okundu" bilgisi cookie'de (bildirim_okundu = zaman damgası) tutulur.
+
+import { dbForClub } from "./tenant-db";
+import { AssignmentType, GameStatus, Role, TournamentStatus } from "./constants";
+import { assignmentWhere } from "./assignments";
+import { contentWhere, type Viewer } from "./content";
+import { daysAgo } from "./time";
+
+export const SEEN_COOKIE = "bildirim_okundu";
+export type Notification = { id: string; text: string; href: string; at: number; urgent?: boolean };
+
+export async function getNotifications(v: Viewer): Promise<Notification[]> {
+  const db = dbForClub(v.clubId);
+  const since = daysAgo(14);
+  const [assignments, tournaments, announcements, tourGame] = await Promise.all([
+    db.assignment.findMany({
+      where: { AND: [await assignmentWhere(v), { createdAt: { gte: since } }, v.role === Role.STUDENT ? { submissions: { none: { studentId: v.userId } } } : { createdById: { not: v.userId } }] },
+      select: { id: true, title: true, type: true, createdAt: true },
+      take: 10,
+    }),
+    db.tournament.findMany({
+      where: { status: TournamentStatus.REGISTRATION, createdAt: { gte: since } },
+      select: { id: true, name: true, createdAt: true },
+      take: 5,
+    }),
+    db.announcement.findMany({
+      where: { AND: [await contentWhere(v), { createdAt: { gte: since } }, { authorId: { not: v.userId } }] },
+      select: { id: true, title: true, createdAt: true },
+      take: 10,
+    }),
+    // Başlamış turnuva oyunu (her zaman en üstte)
+    db.game.findFirst({
+      where: { status: GameStatus.ACTIVE, pairingId: { not: null }, OR: [{ whiteId: v.userId }, { blackId: v.userId }] },
+      select: { id: true, createdAt: true },
+    }),
+  ]);
+  const items: Notification[] = [
+    ...assignments.map((a) => ({ id: `a:${a.id}`, text: `${a.type === AssignmentType.PUZZLES ? "Yeni bulmaca ödevi" : "Yeni ödev"}: ${a.title}`, href: `/odevler/${a.id}`, at: a.createdAt.getTime() })),
+    ...tournaments.map((t) => ({ id: `t:${t.id}`, text: `Turnuva kaydı açık: ${t.name}`, href: `/turnuvalar/${t.id}`, at: t.createdAt.getTime() })),
+    ...announcements.map((a) => ({ id: `d:${a.id}`, text: `Duyuru: ${a.title}`, href: "/duyurular", at: a.createdAt.getTime() })),
+  ].sort((x, y) => y.at - x.at);
+  if (tourGame) items.unshift({ id: `g:${tourGame.id}`, text: "Turnuva oyunun başladı — oynamaya git", href: `/oyna/${tourGame.id}`, at: tourGame.createdAt.getTime(), urgent: true });
+  return items.slice(0, 15);
+}
+
+// Canlı bildirim: Socket.io sunucusu (server.ts) aynı süreçte globalThis'e kendini koyar.
+// Next.js derlemesi ayrı modül kopyası kullandığı için doğrudan import yerine globalThis kullanılır.
+type Emitter = { to: (room: string) => { emit: (ev: string, data: unknown) => void } };
+export function notifyClub(clubId: string, text: string) {
+  const io = (globalThis as { __kare64io?: Emitter }).__kare64io;
+  io?.to(`club:${clubId}`).emit("notify", { text });
+}
