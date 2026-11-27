@@ -26,7 +26,7 @@ Biten adımı test et, git commit at, sonra sonrakine geç.
   3 öğrenci, 1 veli (bir öğrenciye bağlı), 1 grup. Şifreler bcrypt ile hash'li.
   ✅ Bitti: `npx prisma db seed` çalışıyor, Prisma Studio'da veriler var.
 
-- [ ] **0.4 Git**
+- [x] **0.4 Git**
   `git init`, ilk commit. (GitHub'a yüklenecekse `.env`'in gitmediğinden emin ol.)
 
 ## Faz 1 — Giriş ve yetki
