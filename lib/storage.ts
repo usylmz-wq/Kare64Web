@@ -14,6 +14,7 @@ const TYPES: Record<string, string> = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
   ".pgn": "application/x-chess-pgn",
   ".txt": "text/plain; charset=utf-8",
 };

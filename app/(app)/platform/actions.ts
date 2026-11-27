@@ -10,6 +10,7 @@ import { requireSuperAdmin } from "@/lib/auth";
 import { prisma, dbForClub } from "@/lib/tenant-db";
 import { ClubPlan, Role } from "@/lib/constants";
 import { setDemoStatus } from "@/lib/demo";
+import { checkLogo, setClubLogo } from "@/lib/logo";
 
 export type FormState = { error?: string; success?: string; values?: Record<string, string> };
 
@@ -42,6 +43,13 @@ export async function createClub(_prev: FormState, formData: FormData): Promise<
   if (!Object.values(ClubPlan).includes(values.plan as ClubPlan)) {
     return { error: "Geçersiz plan.", values };
   }
+  // Logo (isteğe bağlı): kulüp oluşturulmadan ÖNCE kontrol edilir
+  const logo = formData.get("logo");
+  const logoFile = logo instanceof File && logo.size > 0 ? logo : null;
+  if (logoFile) {
+    const c = await checkLogo(logoFile);
+    if ("error" in c) return { error: c.error, values };
+  }
 
   let clubId: string;
   try {
@@ -61,6 +69,7 @@ export async function createClub(_prev: FormState, formData: FormData): Promise<
     }
     throw e;
   }
+  if (logoFile) await setClubLogo(clubId, logoFile);
   // Oluşturunca doğrudan kulübün sayfasına git (yönetici atamak için)
   redirect(`/platform/${clubId}`);
 }

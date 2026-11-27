@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { ClubPlan, ClubPlanLabel } from "@/lib/constants";
 import { createClub, type FormState } from "./actions";
 import { Field, FormMessage, inputClass, primaryButtonClass } from "../ui";
+import { LogoInput } from "@/components/logo-input";
 
 // Türkçe kulüp adından otomatik kısa ad önerisi: "Kadıköy Satranç" → "kadikoy-satranc"
 function toSlug(s: string) {
@@ -56,6 +57,9 @@ export function CreateClubForm() {
           ))}
         </select>
       </Field>
+      <div className="sm:col-span-2">
+        <LogoInput />
+      </div>
       <div className="flex items-center gap-4 sm:col-span-2">
         <button type="submit" disabled={pending} className={primaryButtonClass}>
           {pending ? "Oluşturuluyor…" : "Kulüp oluştur"}

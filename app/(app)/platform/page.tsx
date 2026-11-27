@@ -6,6 +6,7 @@ import { prisma } from "@/lib/tenant-db";
 import { ClubPlanLabel, Role, type ClubPlan } from "@/lib/constants";
 import { CreateClubForm } from "./create-club-form";
 import { DemoRequests } from "./demo-requests";
+import { ClubLogo } from "@/components/club-logo";
 import { StatusBadge } from "../ui";
 
 export const metadata: Metadata = { title: "Platform yönetimi — Kare64" };
@@ -34,6 +35,8 @@ async function PlatformContent() {
       name: true,
       slug: true,
       city: true,
+      logoUrl: true,
+      primaryColor: true,
       plan: true,
       isActive: true,
       createdAt: true,
@@ -64,10 +67,15 @@ async function PlatformContent() {
             {clubs.map((c) => (
               <tr key={c.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
                 <td className="px-4 py-3">
-                  <Link href={`/platform/${c.id}`} className="font-medium hover:underline">
-                    {c.name}
-                  </Link>
-                  <span className="block text-xs text-zinc-500">{c.slug}</span>
+                  <div className="flex items-center gap-3">
+                    <ClubLogo name={c.name} logoUrl={c.logoUrl} color={c.primaryColor} size={32} />
+                    <div>
+                      <Link href={`/platform/${c.id}`} className="font-medium hover:underline">
+                        {c.name}
+                      </Link>
+                      <span className="block text-xs text-zinc-500">{c.slug}</span>
+                    </div>
+                  </div>
                 </td>
                 <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">{c.city ?? "—"}</td>
                 <td className="px-4 py-3">{ClubPlanLabel[c.plan as ClubPlan] ?? c.plan}</td>

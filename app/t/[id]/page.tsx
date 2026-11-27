@@ -7,6 +7,7 @@ import { publicTournament } from "@/lib/tournament/open";
 import { FORMAT_LABEL, RESULT_LABEL, STATUS_LABEL } from "@/lib/tournament/labels";
 import { DEFAULT_TZ, formatDate, formatTime } from "@/lib/time";
 import { ApplyForm } from "./apply-form";
+import { ClubLogo } from "@/components/club-logo";
 
 export const metadata: Metadata = { title: "Turnuva — Kare64" };
 type Params = Promise<{ id: string }>;
@@ -48,7 +49,10 @@ async function Tournament({ params }: { params: Params }) {
 
   return (
     <>
-      <p className="text-sm font-semibold uppercase tracking-wider text-emerald-600">{t.club.name}{t.club.city ? ` · ${t.club.city}` : ""}</p>
+      <div className="flex items-center gap-3">
+        <ClubLogo name={t.club.name} logoUrl={t.club.logoUrl} color={t.club.primaryColor} size={40} />
+        <p className="text-sm font-semibold uppercase tracking-wider text-emerald-600">{t.club.name}{t.club.city ? ` · ${t.club.city}` : ""}</p>
+      </div>
       <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{t.name}</h1>
       <div className="mt-3 flex flex-wrap gap-2 text-sm">
         {[STATUS_LABEL[t.status], FORMAT_LABEL[t.format], `${t.initialSec / 60}+${t.incrementSec}`, t.isOnline ? "Online" : "Yüz yüze",

@@ -149,7 +149,7 @@ export async function deleteApplication(v: Viewer, applicationId: string): Promi
 export async function publicTournament(id: string) {
   const t = await prisma.tournament.findFirst({
     where: { id, isPublic: true, club: { isActive: true } },
-    include: { club: { select: { id: true, name: true, city: true } } },
+    include: { club: { select: { id: true, name: true, city: true, logoUrl: true, primaryColor: true } } },
   });
   if (!t) return null;
   const [players, rounds] = await Promise.all([

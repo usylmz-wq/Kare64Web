@@ -6,6 +6,7 @@ import { Role, parseClubSettings } from "@/lib/constants";
 import { ActionForm } from "../action-form";
 import { Field, inputClass } from "../ui";
 import { saveClubSettings } from "./actions";
+import { LogoInput } from "@/components/logo-input";
 
 export const metadata: Metadata = { title: "Kulüp ayarları — Kare64" };
 
@@ -40,9 +41,9 @@ async function SettingsForm() {
         <Field label="Aylık aidat (₺)" hint="Boş bırakılabilir">
           <input name="monthlyFee" inputMode="decimal" defaultValue={club.monthlyFee?.toString() ?? ""} className={inputClass} />
         </Field>
-        <Field label="Logo adresi" hint="https:// ile başlayan bir resim adresi (isteğe bağlı)">
-          <input name="logoUrl" type="url" defaultValue={club.logoUrl ?? ""} className={inputClass} />
-        </Field>
+        <div className="sm:col-span-2">
+          <LogoInput currentUrl={club.logoUrl} clubName={club.name} />
+        </div>
         <Field label="Kulüp rengi">
           <input name="primaryColor" type="color" defaultValue={club.primaryColor} className="h-10 w-20 cursor-pointer rounded-lg border border-zinc-300 dark:border-zinc-700" />
         </Field>

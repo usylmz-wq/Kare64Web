@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/tenant-db";
 import { Role, parseClubSettings, type ClubSettings } from "@/lib/constants";
+import { checkLogo, removeClubLogo, setClubLogo } from "@/lib/logo";
 import type { ActionState } from "../action-form";
 
 const FEATURES =["liveGames", "payments", "parentPortal", "badges"] as const;
@@ -14,13 +15,17 @@ export async function saveClubSettings(_prev: ActionState, fd: FormData): Promis
   const s = (k: string) => String(fd.get(k) ?? "").trim();
 
   const name = s("name");
-  const logoUrl = s("logoUrl");
   const primaryColor = s("primaryColor");
   const feeRaw = s("monthlyFee").replace(",", ".");
+  const logo = fd.get("logo");
+  const logoFile = logo instanceof File && logo.size > 0 ? logo : null;
 
   if (name.length < 2) return { error: "Kulüp adı en az 2 karakter olmalı." };
-  if (logoUrl && !/^https:\/\/\S+$/i.test(logoUrl)) return { error: "Logo adresi https:// ile başlamalı." };
   if (!/^#[0-9a-f]{6}$/i.test(primaryColor)) return { error: "Renk #RRGGBB biçiminde olmalı." };
+  if (logoFile) {
+    const c = await checkLogo(logoFile);
+    if ("error" in c) return { error: c.error };
+  }
   const monthlyFee = feeRaw === "" ? null : Number(feeRaw);
   if (monthlyFee !== null && !(Number.isFinite(monthlyFee) && monthlyFee >= 0 && monthlyFee < 1_000_000)) {
     return { error: "Aidat tutarı geçersiz." };
@@ -33,8 +38,11 @@ export async function saveClubSettings(_prev: ActionState, fd: FormData): Promis
 
   await prisma.club.update({
     where: { id: clubId },
-    data: { name, logoUrl: logoUrl || null, primaryColor, monthlyFee, settings: JSON.stringify(settings) },
+    data: { name, primaryColor, monthlyFee, settings: JSON.stringify(settings) },
   });
+  // Logo: yeni dosya varsa değiştir, "kaldır" işaretliyse sil
+  if (logoFile) await setClubLogo(clubId, logoFile);
+  else if (fd.get("removeLogo") === "on") await removeClubLogo(clubId);
   refresh();
   return { success: "Ayarlar kaydedildi.", at: Date.now() };
 }

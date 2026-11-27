@@ -9,7 +9,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, decryptSession } from "@/lib/session";
 
 // Giriş yapmadan açılabilen sayfalar
-const PUBLIC_PATHS = ["/giris", "/kvkk", "/tanitim", "/t"]; // /t/<id>: herkese açık turnuva sayfası
+// /t/<id>: herkese açık turnuva sayfası · /logo/<clubId>: kulüp logosu
+const PUBLIC_PATHS = ["/giris", "/kvkk", "/tanitim", "/t", "/logo"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

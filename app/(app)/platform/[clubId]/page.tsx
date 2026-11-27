@@ -8,6 +8,7 @@ import { ClubPlanLabel, Role, RoleLabel, type ClubPlan } from "@/lib/constants";
 import { setClubActive } from "../actions";
 import { StatusBadge } from "../../ui";
 import { AssignAdminForm } from "./assign-admin-form";
+import { ClubLogo } from "@/components/club-logo";
 
 export const metadata: Metadata = { title: "Kulüp — Platform — Kare64" };
 
@@ -47,6 +48,7 @@ async function ClubDetail({ params }: { params: Promise<{ clubId: string }> }) {
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
+            <ClubLogo name={club.name} logoUrl={club.logoUrl} color={club.primaryColor} size={44} />
             <h1 className="text-2xl font-semibold">{club.name}</h1>
             <StatusBadge active={club.isActive} />
           </div>
