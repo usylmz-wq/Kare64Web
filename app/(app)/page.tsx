@@ -6,6 +6,7 @@ import { dailyPuzzle, dailySolvers } from "@/lib/puzzles";
 import { toDateKey, zonedToUtc } from "@/lib/time";
 import { prisma } from "@/lib/tenant-db";
 import { Role, RoleLabel } from "@/lib/constants";
+import { AdminDashboard } from "./admin-dashboard";
 import { CoachDashboard } from "./coach-dashboard";
 
 // Panel (dashboard): role göre farklı içerik. Kartlar şimdilik basit; ilgili fazlarda dolacak.
@@ -28,7 +29,7 @@ async function Dashboard() {
       </p>
 
       <div className="mt-6">
-        {club?.role === Role.ADMIN && <AdminPanel />}
+        {club?.role === Role.ADMIN && <AdminDashboard />}
         {club?.role === Role.COACH && <CoachDashboard />}
         {club?.role === Role.STUDENT && <StudentPanel userId={user.id} />}
         {club?.role === Role.PARENT && <ParentPanel userId={user.id} />}
@@ -41,32 +42,6 @@ async function Dashboard() {
 }
 
 // ── Roller ──────────────────────────────────────
-
-async function AdminPanel() {
-  const db = await getClubDb();
-  const [byRole, groupCount] = await Promise.all([
-    db.clubMember.groupBy({ by: ["role"], where: { isActive: true }, _count: true }),
-    db.group.count(),
-  ]);
-  const count = (r: Role) => byRole.find((x) => x.role === r)?._count ?? 0;
-
-  return (
-    <Grid>
-      <StatCard label="Öğrenci" value={count(Role.STUDENT)} />
-      <StatCard label="Eğitmen" value={count(Role.COACH)} />
-      <StatCard label="Veli" value={count(Role.PARENT)} />
-      <StatCard label="Sınıf" value={groupCount} />
-      <Card title="Hızlı erişim">
-        <div className="flex flex-col gap-1 text-sm font-medium">
-          <Link href="/uyeler" className="underline underline-offset-4">Üyeleri yönet →</Link>
-          <Link href="/uyeler/toplu" className="underline underline-offset-4">Toplu öğrenci ekle →</Link>
-          <Link href="/ayarlar" className="underline underline-offset-4">Kulüp ayarları →</Link>
-        </div>
-      </Card>
-      <SoonCard title="Bugünkü dersler" />
-    </Grid>
-  );
-}
 
 async function StudentPanel({ userId }: { userId: string }) {
   const db = await getClubDb();

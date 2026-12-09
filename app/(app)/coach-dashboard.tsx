@@ -1,18 +1,13 @@
 // 16.1 Antrenör ana sayfası: hızlı işlem kartları, sayaçlar, haftalık ders grafiği,
 // sınıflara göre öğrenci, bugünkü dersler ve yaklaşan ödevler.
-// Sunucu bileşeni: veriyi kendisi çeker, grafikler düz HTML/CSS (paket yok).
+// Sunucu bileşeni: veriyi kendisi çeker; görsel parçalar dashboard-ui.tsx'te (yönetici paneliyle ortak).
 
-import type { ReactNode } from "react";
-import Link from "next/link";
 import { getClubDb, getViewer } from "@/lib/auth";
 import { AssignmentType, Role } from "@/lib/constants";
 import { addDays, formatDate, formatTime, mondayOf, toDateKey, zonedToUtc } from "@/lib/time";
-import { Icon } from "./icons";
+import { Badge, DAY_SHORT, Empty, HBars, Panel, QuickActions, RowLink, Stat, WeekBars, type QuickAction } from "./dashboard-ui";
 
-type IconName = Parameters<typeof Icon>[0]["name"];
-
-// Tailwind sınıfları tam yazılmalı (dinamik birleştirme derlemede görünmez)
-const ACTIONS: { href: string; title: string; sub: string; icon: IconName; color: string }[] = [
+const ACTIONS: QuickAction[] = [
   { href: "/bulmacalar", title: "Bulmaca Çöz", sub: "Sınıfla tahtada", icon: "puzzle", color: "bg-amber-500" },
   { href: "/odevler", title: "Ödevler", sub: "Ver ve takip et", icon: "check", color: "bg-emerald-500" },
   { href: "/yoklama", title: "Yoklama", sub: "Derse kim geldi", icon: "users", color: "bg-sky-500" },
@@ -23,7 +18,6 @@ const ACTIONS: { href: string; title: string; sub: string; icon: IconName; color
   { href: "/oyna", title: "Canlı Oyun", sub: "Öğrencilerle oyna", icon: "game", color: "bg-orange-500" },
 ];
 
-const DAY_SHORT = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 // Not verilmesi gereken ödev türleri (bulmaca ve öğrenme yolu otomatik tamamlanır)
 const GRADED_TYPES = [AssignmentType.HOMEWORK, AssignmentType.TASK];
 
@@ -82,24 +76,7 @@ export async function CoachDashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Hızlı işlemler */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {ACTIONS.map((a) => (
-          <Link
-            key={a.href}
-            href={a.href}
-            className="flex items-center gap-3 rounded-xl border border-zinc-200 p-3 transition hover:-translate-y-0.5 hover:border-zinc-400 hover:shadow-sm dark:border-zinc-800 dark:hover:border-zinc-600"
-          >
-            <span className={`grid size-10 shrink-0 place-items-center rounded-lg text-white ${a.color}`}>
-              <Icon name={a.icon} />
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate font-semibold">{a.title}</span>
-              <span className="block truncate text-xs text-zinc-500">{a.sub}</span>
-            </span>
-          </Link>
-        ))}
-      </div>
+      <QuickActions actions={ACTIONS} />
 
       {/* Sayaçlar */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -117,7 +94,7 @@ export async function CoachDashboard() {
           {groups.length === 0 ? (
             <Empty>Henüz sınıfın yok.</Empty>
           ) : (
-            <ClassBars rows={groups.map((g) => ({ name: g.name, count: g.members.length, href: `/siniflar/${g.id}` }))} />
+            <HBars rows={groups.map((g) => ({ name: g.name, count: g.members.length, href: `/siniflar/${g.id}` }))} />
           )}
         </Panel>
 
@@ -130,16 +107,14 @@ export async function CoachDashboard() {
                 const taken = l._count.attendance > 0;
                 return (
                   <li key={l.id}>
-                    <Link href={`/dersler/${l.id}`} className="flex items-center gap-3 rounded-lg border border-zinc-200 p-3 transition hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600">
+                    <RowLink href={`/dersler/${l.id}`}>
                       <span className="w-12 shrink-0 font-semibold tabular-nums">{formatTime(l.startsAt, tz)}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{l.group.name}</span>
                         <span className="block truncate text-xs text-zinc-500">{l.topic ?? `${l.durationMin} dk`}</span>
                       </span>
-                      <span className={`shrink-0 rounded-md px-2 py-1 text-xs font-medium ${taken ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300" : "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"}`}>
-                        {taken ? "Yoklama alındı" : "Yoklama al"}
-                      </span>
-                    </Link>
+                      <Badge ok={taken}>{taken ? "Yoklama alındı" : "Yoklama al"}</Badge>
+                    </RowLink>
                   </li>
                 );
               })}
@@ -154,7 +129,7 @@ export async function CoachDashboard() {
             <ul className="flex flex-col gap-2">
               {upcoming.map((a) => (
                 <li key={a.id}>
-                  <Link href={`/odevler/${a.id}`} className="flex items-center gap-3 rounded-lg border border-zinc-200 p-3 transition hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600">
+                  <RowLink href={`/odevler/${a.id}`}>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{a.title}</span>
                       <span className="block truncate text-xs text-zinc-500">
@@ -164,7 +139,7 @@ export async function CoachDashboard() {
                     <span className="shrink-0 text-sm tabular-nums text-zinc-500">
                       {a._count.submissions}{a.group ? `/${a.group._count.members}` : ""} teslim
                     </span>
-                  </Link>
+                  </RowLink>
                 </li>
               ))}
             </ul>
@@ -172,84 +147,5 @@ export async function CoachDashboard() {
         </Panel>
       </div>
     </div>
-  );
-}
-
-// ── Parçalar ────────────────────────────────────
-
-function Stat({ icon, tint, label, value, href }: { icon: IconName; tint: string; label: string; value: number; href?: string }) {
-  const body = (
-    <>
-      <span className={`grid size-11 shrink-0 place-items-center rounded-lg ${tint}`}>
-        <Icon name={icon} className="size-6" />
-      </span>
-      <span>
-        <span className="block text-3xl font-semibold tabular-nums leading-none">{value}</span>
-        <span className="mt-1 block text-xs font-medium uppercase tracking-wide text-zinc-500">{label}</span>
-      </span>
-    </>
-  );
-  const cls = "flex items-center gap-4 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800";
-  return href ? (
-    <Link href={href} className={`${cls} transition hover:border-zinc-400 dark:hover:border-zinc-600`}>{body}</Link>
-  ) : (
-    <div className={cls}>{body}</div>
-  );
-}
-
-function Panel({ title, more, children }: { title: string; more?: [string, string]; children: ReactNode }) {
-  return (
-    <section className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-semibold">{title}</h2>
-        {more && <Link href={more[0]} className="text-sm text-zinc-500 hover:underline">{more[1]}</Link>}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function Empty({ children }: { children: ReactNode }) {
-  return <p className="py-6 text-center text-sm text-zinc-500">{children}</p>;
-}
-
-// Günlük ders sayısı: dikey çubuklar (sayım verisi için çizgiden daha okunur). Bugün vurgulu.
-function WeekBars({ days }: { days: { label: string; today: boolean; count: number }[] }) {
-  const max = Math.max(1, ...days.map((d) => d.count));
-  return (
-    <div className="flex h-44 items-end gap-2" role="img" aria-label={days.map((d) => `${d.label} ${d.count} ders`).join(", ")}>
-      {days.map((d) => (
-        <div key={d.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-          <span className="text-xs tabular-nums text-zinc-500">{d.count || ""}</span>
-          <div
-            className={`w-full max-w-10 rounded-t-md ${d.today ? "bg-sky-500" : "bg-sky-500/35"}`}
-            style={{ height: `${(d.count / max) * 80}%`, minHeight: 3 }}
-          />
-          <span className={`text-xs ${d.today ? "font-semibold" : "text-zinc-500"}`}>{d.label}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-// Sınıf başına öğrenci: yatay çubuklar, sayı çubuğun yanında
-function ClassBars({ rows }: { rows: { name: string; count: number; href: string }[] }) {
-  const max = Math.max(1, ...rows.map((r) => r.count));
-  return (
-    <ul className="flex flex-col gap-2.5">
-      {rows.map((r) => (
-        <li key={r.href}>
-          <Link href={r.href} className="group block">
-            <span className="flex justify-between text-sm">
-              <span className="truncate group-hover:underline">{r.name}</span>
-              <span className="tabular-nums text-zinc-500">{r.count}</span>
-            </span>
-            <span className="mt-1 block h-2 rounded-full bg-zinc-100 dark:bg-zinc-800">
-              <span className="block h-full rounded-full bg-emerald-500" style={{ width: `${(r.count / max) * 100}%` }} />
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
   );
 }
