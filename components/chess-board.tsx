@@ -23,13 +23,15 @@ type Props = {
   id?: string;
   /** Oklar (ör. motorun en iyi hamlesi): ["e2e4"] */
   arrows?: string[];
+  /** Dış kutunun genişlik sınıfı (sunum modunda büyük tahta için) */
+  sizeClass?: string;
 };
 
 const LAST = { backgroundColor: "rgba(250, 204, 21, 0.45)" };
 const SELECTED = { backgroundColor: "rgba(59, 130, 246, 0.45)" };
 const TARGET = { background: "radial-gradient(circle, rgba(0,0,0,.25) 22%, transparent 24%)" };
 
-export function ChessBoard({ fen, orientation = "white", onMove, movableColor = null, lastMove, highlight, showFlip = true, id, arrows }: Props) {
+export function ChessBoard({ fen, orientation = "white", onMove, movableColor = null, lastMove, highlight, showFlip = true, id, arrows, sizeClass = "w-full max-w-[560px]" }: Props) {
   const [flipped, setFlipped] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const chess = useMemo(() => new Chess(fen), [fen]);
@@ -63,7 +65,7 @@ export function ChessBoard({ fen, orientation = "white", onMove, movableColor = 
   Object.assign(squareStyles, highlight);
 
   return (
-    <div className="w-full max-w-[560px]">
+    <div className={sizeClass}>
       <Chessboard
         options={{
           id,

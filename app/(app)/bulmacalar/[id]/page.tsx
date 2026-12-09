@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { getViewer } from "@/lib/auth";
 import { getPuzzle, themeLabel } from "@/lib/puzzles";
 import { findAssignment } from "@/lib/assignments";
-import { Loading, PageTitle } from "../../ui";
+import Link from "next/link";
+import { Role } from "@/lib/constants";
+import { Loading, PageTitle, secondaryButtonClass } from "../../ui";
 import { PuzzleSolver } from "../puzzle-solver";
 
 export const metadata: Metadata = { title: "Bulmaca — Kare64" };
@@ -39,6 +41,7 @@ async function Puzzle({ params, searchParams }: { params: Params; searchParams: 
         title="Bulmaca"
         back={assignment ? [backHref!, assignment.title] : ["/bulmacalar", "Bulmacalar"]}
         sub={[`Zorluk ${p.rating}`, ...p.themes.map((t) => themeLabel(t.theme))].join(" · ")}
+        action={v.role !== Role.STUDENT && v.role !== Role.PARENT ? <Link href={`/sunum?bulmaca=${p.id}`} className={secondaryButtonClass}>📺 Sınıfta göster</Link> : undefined}
       />
       <PuzzleSolver
         key={p.id}

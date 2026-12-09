@@ -14,7 +14,7 @@ const ACTIONS: QuickAction[] = [
   { href: "/ders-programi", title: "Program", sub: "Haftalık dersler", icon: "calendar", color: "bg-teal-500" },
   { href: "/turnuvalar", title: "Turnuva", sub: "Sınıf turnuvası aç", icon: "trophy", color: "bg-rose-500" },
   { href: "/ogren/ilerleme", title: "Öğrenme Yolu", sub: "Kim nerede kaldı", icon: "learn", color: "bg-indigo-500" },
-  { href: "/analiz", title: "Analiz", sub: "Stockfish tahtası", icon: "chart", color: "bg-violet-500" },
+  { href: "/yildizlar", title: "Yıldız Ver", sub: "Öğrenciyi ödüllendir", icon: "award", color: "bg-violet-500" },
   { href: "/oyna", title: "Canlı Oyun", sub: "Öğrencilerle oyna", icon: "game", color: "bg-orange-500" },
 ];
 

@@ -32,7 +32,8 @@ function build(map: Map<string, string>) {
   }).join("/");
 }
 
-export function BoardEditor({ initialFen, canMakePuzzle }: { initialFen?: string; canMakePuzzle?: boolean }) {
+// onUse verilirse (müfredat adım editörü) bağlantılar yerine "Bu pozisyonu kullan" düğmesi çıkar
+export function BoardEditor({ initialFen, canMakePuzzle, onUse }: { initialFen?: string; canMakePuzzle?: boolean; onUse?: (fen: string) => void }) {
   const [board, setBoard] = useState(() => parse((initialFen ?? START).split(" ")[0]));
   const [tool, setTool] = useState<string>("P");
   const [turn, setTurn] = useState<"w" | "b">((initialFen?.split(" ")[1] as "w" | "b") ?? "w");
@@ -89,10 +90,13 @@ export function BoardEditor({ initialFen, canMakePuzzle }: { initialFen?: string
           {!check.ok && <p className="mt-1 text-sm text-red-600">Geçersiz pozisyon: {check.error}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
-          {check.ok ? (
+          {check.ok && onUse ? (
+            <button type="button" onClick={() => onUse(fen)} className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">Bu pozisyonu kullan →</button>
+          ) : check.ok ? (
             <>
               <Link href={`/analiz?fen=${encodeURIComponent(fen)}`} className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">Analiz et</Link>
               {canMakePuzzle && <Link href={`/bulmacalar/yeni?fen=${encodeURIComponent(fen)}`} className={btn}>Bu pozisyondan bulmaca yap</Link>}
+              {canMakePuzzle && <Link href={`/sunum?fen=${encodeURIComponent(fen)}`} className={btn}>📺 Sınıfta göster</Link>}
             </>
           ) : <span className="text-sm text-zinc-500">Analiz için iki şah ve geçerli bir pozisyon gerekli.</span>}
         </div>

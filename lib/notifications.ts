@@ -1,9 +1,9 @@
 // lib/notifications.ts — 10.5 Bildirimler
-// Ayrı tablo yok: son 14 günün ödev/turnuva/duyuru kayıtlarından hesaplanır.
+// Ayrı tablo yok: son 14 günün ödev/turnuva/duyuru/yıldız kayıtlarından hesaplanır.
 // "Okundu" bilgisi cookie'de (bildirim_okundu = zaman damgası) tutulur.
 
 import { dbForClub } from "./tenant-db";
-import { AssignmentType, GameStatus, Role, TournamentStatus } from "./constants";
+import { AssignmentType, GameStatus, Role, StarReason, StarReasonLabel, TournamentStatus } from "./constants";
 import { assignmentWhere } from "./assignments";
 import { contentWhere, type Viewer } from "./content";
 import { daysAgo } from "./time";
@@ -14,7 +14,7 @@ export type Notification = { id: string; text: string; href: string; at: number;
 export async function getNotifications(v: Viewer): Promise<Notification[]> {
   const db = dbForClub(v.clubId);
   const since = daysAgo(14);
-  const [assignments, tournaments, announcements, tourGame] = await Promise.all([
+  const [assignments, tournaments, announcements, tourGame, stars] = await Promise.all([
     db.assignment.findMany({
       where: { AND: [await assignmentWhere(v), { createdAt: { gte: since } }, v.role === Role.STUDENT ? { submissions: { none: { studentId: v.userId } } } : { createdById: { not: v.userId } }] },
       select: { id: true, title: true, type: true, createdAt: true },
@@ -35,11 +35,16 @@ export async function getNotifications(v: Viewer): Promise<Notification[]> {
       where: { status: GameStatus.ACTIVE, pairingId: { not: null }, OR: [{ whiteId: v.userId }, { blackId: v.userId }] },
       select: { id: true, createdAt: true },
     }),
+    // 16.3: öğrencinin kazandığı yıldızlar
+    v.role === Role.STUDENT
+      ? db.starAward.findMany({ where: { studentId: v.userId, createdAt: { gte: since } }, select: { id: true, reason: true, createdAt: true }, take: 10 })
+      : [],
   ]);
   const items: Notification[] = [
     ...assignments.map((a) => ({ id: `a:${a.id}`, text: `${a.type === AssignmentType.PUZZLES ? "Yeni bulmaca ödevi" : "Yeni ödev"}: ${a.title}`, href: `/odevler/${a.id}`, at: a.createdAt.getTime() })),
     ...tournaments.map((t) => ({ id: `t:${t.id}`, text: `Turnuva kaydı açık: ${t.name}`, href: `/turnuvalar/${t.id}`, at: t.createdAt.getTime() })),
     ...announcements.map((a) => ({ id: `d:${a.id}`, text: `Duyuru: ${a.title}`, href: "/duyurular", at: a.createdAt.getTime() })),
+    ...stars.map((s) => ({ id: `s:${s.id}`, text: `⭐ Yıldız kazandın: ${StarReasonLabel[s.reason as StarReason] ?? s.reason}`, href: "/yildizlar", at: s.createdAt.getTime() })),
   ].sort((x, y) => y.at - x.at);
   if (tourGame) items.unshift({ id: `g:${tourGame.id}`, text: "Turnuva oyunun başladı — oynamaya git", href: `/oyna/${tourGame.id}`, at: tourGame.createdAt.getTime(), urgent: true });
   return items.slice(0, 15);

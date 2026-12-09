@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getClubDb, getCurrentUser, requireRole } from "@/lib/auth";
@@ -7,7 +8,8 @@ import { canManage, findLesson } from "@/lib/groups";
 import { prisma } from "@/lib/tenant-db";
 import { formatDate, formatTime } from "@/lib/time";
 import { ActionForm } from "../../action-form";
-import { Field, Loading, PageTitle, Section, dangerButtonClass, inputClass, secondaryButtonClass } from "../../ui";
+import { Field, Loading, PageTitle, Section, dangerButtonClass, inputClass, primaryButtonClass, secondaryButtonClass } from "../../ui";
+import { linkLessonAction } from "../../mufredat/actions";
 import { deleteLessonAction, markAllPresentAction, setAttendanceAction, updateLessonAction } from "../../siniflar/actions";
 
 export const metadata: Metadata = { title: "Ders — Kare64" };
@@ -41,7 +43,7 @@ async function Lesson({ params }: { params: Params }) {
   const db = await getClubDb();
 
   // Sınıftaki öğrenciler + (sınıftan sonradan çıkmış ama yoklaması olanlar)
-  const [students, records] = await Promise.all([
+  const [students, records, courses] = await Promise.all([
     db.clubMember.findMany({
       where: { role: Role.STUDENT, user: { memberships: { some: { groupId: lesson.groupId } } } },
       select: { user: { select: { id: true, name: true } } },
@@ -50,6 +52,11 @@ async function Lesson({ params }: { params: Params }) {
     prisma.attendance.findMany({
       where: { lessonId },
       select: { studentId: true, status: true, student: { select: { name: true } } },
+    }),
+    // 16.5: bağlanabilecek müfredat dersleri (Course kulübe kilitli; dersleri onun üzerinden)
+    db.course.findMany({
+      select: { id: true, title: true, lessons: { select: { id: true, title: true }, orderBy: { order: "asc" } } },
+      orderBy: [{ order: "asc" }, { createdAt: "asc" }],
     }),
   ]);
   const statusOf = new Map(records.map((r) => [r.studentId, r.status as AttendanceStatus]));
@@ -108,6 +115,26 @@ async function Lesson({ params }: { params: Params }) {
             </ul>
           </>
         )}
+      </Section>
+
+      <Section title="Müfredat" hint="Bu derste anlatılacak müfredat dersini seç; derste 📺 Anlat ile akıllı tahtada göster.">
+        {courses.length === 0 ? (
+          <p className="text-sm text-zinc-500">Henüz müfredat yok. <Link href="/mufredat" className="underline">Müfredat hazırla</Link></p>
+        ) : (
+          <ActionForm action={linkLessonAction.bind(null, lesson.id)} submitLabel="Kaydet" className="flex flex-wrap items-end gap-3">
+            <Field label="Müfredat dersi">
+              <select name="courseLessonId" defaultValue={lesson.courseLessonId ?? ""} className={inputClass}>
+                <option value="">— seçilmedi —</option>
+                {courses.map((c) => (
+                  <optgroup key={c.id} label={c.title}>
+                    {c.lessons.map((cl, i) => <option key={cl.id} value={cl.id}>{i + 1}. {cl.title}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </Field>
+          </ActionForm>
+        )}
+        {lesson.courseLessonId && <Link href={`/sunum?ders=${lesson.courseLessonId}`} className={`${primaryButtonClass} mt-3 inline-block`}>📺 Anlat</Link>}
       </Section>
 
       <Section title="Ders bilgisi">

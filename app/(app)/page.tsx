@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getActiveClub, getClubDb, getCurrentUser, getViewer } from "@/lib/auth";
 import { contentWhere } from "@/lib/content";
 import { dailyPuzzle, dailySolvers } from "@/lib/puzzles";
+import { latestHonor, periodLabel } from "@/lib/stars";
 import { toDateKey, zonedToUtc } from "@/lib/time";
 import { prisma } from "@/lib/tenant-db";
 import { Role, RoleLabel } from "@/lib/constants";
@@ -35,6 +36,7 @@ async function Dashboard() {
         {club?.role === Role.PARENT && <ParentPanel userId={user.id} />}
         {!club && user.isSuperAdmin && <SuperAdminPanel />}
       </div>
+      {club && <HonorCard />}
       {club && <DailyPuzzleCard />}
       {club && <LatestAnnouncements />}
     </div>
@@ -104,6 +106,23 @@ async function SuperAdminPanel() {
         </Link>
       </Card>
     </Grid>
+  );
+}
+
+// 16.3: ayın öğrencisi (yönetici seçtiyse; bu ay ya da geçen ay)
+async function HonorCard() {
+  const v = await getViewer();
+  const h = await latestHonor(v.clubId, v.tz);
+  if (!h) return null;
+  return (
+    <Link href={`/yildizlar?ay=${h.period}`} className="mt-6 flex items-center gap-4 rounded-xl border border-amber-300 bg-amber-50 p-4 transition hover:border-amber-500 dark:border-amber-800 dark:bg-amber-950/40">
+      <span className="text-3xl" aria-hidden>🏅</span>
+      <span>
+        <span className="block text-xs font-medium uppercase tracking-wide text-amber-700 dark:text-amber-400">Ayın öğrencisi · {periodLabel(h.period)}</span>
+        <span className="block text-lg font-semibold">{h.student.name}</span>
+        {h.note && <span className="block text-sm text-zinc-600 dark:text-zinc-400">{h.note}</span>}
+      </span>
+    </Link>
   );
 }
 

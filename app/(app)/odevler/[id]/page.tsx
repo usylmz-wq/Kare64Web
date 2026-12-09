@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -47,6 +48,7 @@ async function Assignment({ params, searchParams }: { params: Params; searchPara
           a.maxScore !== null ? `${a.maxScore} puan` : "puansız",
           `Veren: ${a.createdBy.name}`,
         ].join(" · ")}
+        action={manage && a.type === AssignmentType.PUZZLES ? <Link href={`/sunum?odev=${a.id}`} className={secondaryButtonClass}>📺 Sınıfta göster</Link> : undefined}
       />
       {(a.description || a.fileUrl) && (
         <Section>

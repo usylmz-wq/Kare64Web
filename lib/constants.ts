@@ -136,3 +136,27 @@ export function parseClubSettings(raw: string | null | undefined): ClubSettings 
     return {};
   }
 }
+
+// 16.3 Motivasyon: yıldız sebepleri (hazır liste; OTHER seçilirse not zorunlu)
+export const StarReason = {
+  ATTENDANCE: "ATTENDANCE",
+  GOOD_MOVE: "GOOD_MOVE",
+  HELPFUL: "HELPFUL",
+  HOMEWORK: "HOMEWORK",
+  TOURNAMENT: "TOURNAMENT",
+  OTHER: "OTHER",
+} as const;
+export type StarReason = (typeof StarReason)[keyof typeof StarReason];
+export const StarReasonLabel: Record<StarReason, string> = {
+  ATTENDANCE: "Derse katılım",
+  GOOD_MOVE: "Güzel hamle",
+  HELPFUL: "Yardımlaşma",
+  HOMEWORK: "Ödev",
+  TOURNAMENT: "Turnuva başarısı",
+  OTHER: "Diğer",
+};
+
+// 16.5 Müfredat adım türü: ANLATIM (hamleler ▶ ile oynatılır) · SORU (öğrenci hamleyi bulur)
+export const StepType = { EXPLAIN: "EXPLAIN", QUIZ: "QUIZ" } as const;
+export type StepType = (typeof StepType)[keyof typeof StepType];
+export const StepTypeLabel: Record<StepType, string> = { EXPLAIN: "Anlatım", QUIZ: "Soru" };

@@ -20,7 +20,7 @@ export default function KvkkPage() {
         </section>
         <section>
           <h2>2. İşlenen veriler</h2>
-          <p>Kimlik (ad soyad, doğum yılı), hesap (kullanıcı adı, şifrenin geri çevrilemez özeti), eğitim faaliyeti (sınıf, ders yoklaması, ödev teslimleri, bulmaca denemeleri, oyun ve turnuva kayıtları, kulüp puanı), varsa aidat ödeme durumu ve veli–öğrenci bağlantısı. Gereğinden fazla veri toplanmaz; e-posta, telefon veya T.C. kimlik numarası istenmez.</p>
+          <p>Kimlik (ad soyad, doğum yılı), hesap (kullanıcı adı, şifrenin geri çevrilemez özeti), eğitim faaliyeti (sınıf, ders yoklaması, ödev teslimleri, bulmaca denemeleri, oyun ve turnuva kayıtları, kulüp puanı, eğitmenin verdiği yıldızlar ve sebepleri), varsa aidat ödeme durumu ve veli–öğrenci bağlantısı. Gereğinden fazla veri toplanmaz; e-posta, telefon veya T.C. kimlik numarası istenmez.</p>
         </section>
         <section>
           <h2>3. Amaç ve hukuki sebep</h2>
