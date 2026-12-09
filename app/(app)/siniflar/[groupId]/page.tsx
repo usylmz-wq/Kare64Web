@@ -17,7 +17,7 @@ import {
   updateGroupAction,
 } from "../actions";
 
-export const metadata: Metadata = { title: "Grup — Kare64" };
+export const metadata: Metadata = { title: "Sınıf — Kare64" };
 type Params = Promise<{ groupId: string }>;
 
 export default function GroupPage({ params }: { params: Params }) {
@@ -37,7 +37,7 @@ async function GroupDetail({ params }: { params: Params }) {
   const group = await findGroup(club.clubId, groupId);
   if (!group) notFound();
   const actor = { userId: me.id, role: club.role };
-  if (!canManage(actor, group)) redirect("/yetkisiz"); // eğitmen başkasının grubunu göremez
+  if (!canManage(actor, group)) redirect("/yetkisiz"); // eğitmen başkasının sınıfını göremez
   const isAdmin = club.role === Role.ADMIN;
   const db = await getClubDb();
 
@@ -77,9 +77,9 @@ async function GroupDetail({ params }: { params: Params }) {
       <PageTitle
         title={group.name}
         sub={[group.level, isAdmin ? coach ?? (group.coachId ? "" : "Eğitmen yok") : null].filter(Boolean).join(" · ")}
-        back={["/gruplar", "Gruplar"]}
+        back={["/siniflar", "Sınıflar"]}
         action={
-          <Link href={`/yoklama/rapor?grup=${group.id}`} className={secondaryButtonClass}>
+          <Link href={`/yoklama/rapor?sinif=${group.id}`} className={secondaryButtonClass}>
             Yoklama raporu
           </Link>
         }
@@ -87,7 +87,7 @@ async function GroupDetail({ params }: { params: Params }) {
 
       <Section title={`Öğrenciler (${members.length})`}>
         {members.length === 0 ? (
-          <Empty>Grupta öğrenci yok.</Empty>
+          <Empty>Sınıfta öğrenci yok.</Empty>
         ) : (
           <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
             {members.map((m) => (
@@ -98,13 +98,13 @@ async function GroupDetail({ params }: { params: Params }) {
                 <div className="flex flex-wrap items-center gap-2">
                   {otherGroups.length > 0 && (
                     <ActionForm action={moveStudentAction.bind(null, group.id, m.user.id)} submitLabel="Taşı" className="flex items-center gap-2" buttonClassName={secondaryButtonClass}>
-                      <select name="toGroupId" defaultValue="" className={`${inputClass} w-40 py-1.5`} aria-label="Hedef grup">
-                        <option value="" disabled>Gruba taşı…</option>
+                      <select name="toGroupId" defaultValue="" className={`${inputClass} w-40 py-1.5`} aria-label="Hedef sınıf">
+                        <option value="" disabled>Sınıfa taşı…</option>
                         {otherGroups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
                       </select>
                     </ActionForm>
                   )}
-                  <ActionForm action={removeStudentAction.bind(null, group.id, m.user.id)} submitLabel="Çıkar" className="flex items-center gap-2" buttonClassName={dangerButtonClass} confirmText={`${m.user.name} gruptan çıkarılsın mı?`} />
+                  <ActionForm action={removeStudentAction.bind(null, group.id, m.user.id)} submitLabel="Çıkar" className="flex items-center gap-2" buttonClassName={dangerButtonClass} confirmText={`${m.user.name} sınıftan çıkarılsın mı?`} />
                 </div>
               </li>
             ))}
@@ -141,13 +141,13 @@ async function GroupDetail({ params }: { params: Params }) {
 
       {isAdmin && (
         <>
-          <Section title="Grubu düzenle">
+          <Section title="Sınıfı düzenle">
             <ActionForm action={updateGroupAction.bind(null, group.id)} submitLabel="Kaydet" className="grid gap-4 sm:grid-cols-2">
               <GroupFields coaches={coaches.map((c) => c.user)} value={group} />
             </ActionForm>
           </Section>
-          <Section title="Grubu sil" hint="Sadece hiç dersi olmayan grup silinebilir (yoklama geçmişi korunur).">
-            <ActionForm action={deleteGroupAction.bind(null, group.id)} submitLabel="Grubu sil" buttonClassName={dangerButtonClass} confirmText="Grup silinsin mi?" />
+          <Section title="Sınıfı sil" hint="Sadece hiç dersi olmayan sınıf silinebilir (yoklama geçmişi korunur).">
+            <ActionForm action={deleteGroupAction.bind(null, group.id)} submitLabel="Sınıfı sil" buttonClassName={dangerButtonClass} confirmText="Sınıf silinsin mi?" />
           </Section>
         </>
       )}

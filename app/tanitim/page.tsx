@@ -186,7 +186,7 @@ function Glimpses() {
     <div className="grid gap-5 lg:grid-cols-3">
       <div className={card}>
         <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">Yoklama · Cumartesi 10:00</p>
-        <p className="mt-1 font-semibold">Başlangıç Grubu</p>
+        <p className="mt-1 font-semibold">Başlangıç Sınıfı</p>
         <ul className="mt-4 flex flex-col gap-2.5 text-sm">
           {[["Öğrenci A", 0], ["Öğrenci B", 0], ["Öğrenci C", 2], ["Öğrenci D", 1]].map(([n, s]) => (
             <li key={n as string} className="flex items-center justify-between gap-2">
@@ -228,7 +228,7 @@ function Steps() {
   const steps = [
     ["Kulübünüzü açıyoruz", "Demo talebinizden sonra kulübünüzü sistemde oluşturur, yönetici hesabınızı veririz."],
     ["Öğrencileri yüklüyorsunuz", "Excel listesini yapıştırın; kullanıcı adları ve geçici şifreler otomatik oluşur, yazdırıp dağıtırsınız."],
-    ["Derslere başlıyorsunuz", "Gruplarınızı ve ders programınızı kurun; yoklama, ödev ve bulmacalar hemen kullanılabilir."],
+    ["Derslere başlıyorsunuz", "Sınıflarınızı ve ders programınızı kurun; yoklama, ödev ve bulmacalar hemen kullanılabilir."],
   ];
   return (
     <ol className="grid gap-6 md:grid-cols-3">

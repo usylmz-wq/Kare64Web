@@ -1,5 +1,5 @@
 // prisma/seed.ts
-// Geliştirme için örnek veri: 1 süper admin + 1 demo kulüp (admin, eğitmen, 3 öğrenci, 1 veli, 1 grup).
+// Geliştirme için örnek veri: 1 süper admin + 1 demo kulüp (admin, eğitmen, 3 öğrenci, 1 veli, 1 sınıf).
 // Çalıştırma: npx prisma db seed
 // Birden fazla çalıştırmak güvenlidir (upsert): kayıtlar tekrar oluşmaz, güncellenir.
 
@@ -66,8 +66,8 @@ async function main() {
     create: { parentId: parent.id, studentId: students[0].id },
   });
 
-  // 6) Grup + 3 öğrenci (Group'ta benzersiz alan yok → önce ara, yoksa oluştur)
-  const groupName = "Başlangıç Grubu";
+  // 6) Sınıf + 3 öğrenci (Group'ta benzersiz alan yok → önce ara, yoksa oluştur)
+  const groupName = "Başlangıç Sınıfı";
   const group =
     (await db.group.findFirst({ where: { name: groupName } })) ??
     (await db.group.create({

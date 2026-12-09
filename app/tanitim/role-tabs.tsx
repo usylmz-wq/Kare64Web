@@ -7,9 +7,9 @@ const ROLES = [
     id: "admin", label: "Kulüp yöneticisi", title: "Kulübü tek ekrandan yönetin",
     items: [
       "Öğrencileri Excel'den toplu ekleyin, kullanıcı adı ve şifreler otomatik oluşsun",
-      "Grupları, eğitmenleri ve haftalık ders programını planlayın",
+      "Sınıfları, eğitmenleri ve haftalık ders programını planlayın",
       "Aidat dönemlerini açın, kimin ödediğini ve borçluları anında görün",
-      "Duyurularınızı tüm kulübe ya da tek bir gruba gönderin",
+      "Duyurularınızı tüm kulübe ya da tek bir sınıfa gönderin",
       "Devam raporları ve öğrenci ilerlemesiyle velilere net bilgi verin",
     ],
   },

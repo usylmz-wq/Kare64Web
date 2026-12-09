@@ -1,7 +1,7 @@
 // lib/content.ts
-// Faz 5: duyurular ve materyaller. Kulüp geneli (groupId = null) veya bir gruba ait.
-// Görünürlük: herkes kulüp genelini + kendi gruplarınınkini görür; yönetici hepsini.
-// Yazma: yönetici her yere; eğitmen sadece kendi gruplarına.
+// Faz 5: duyurular ve materyaller. Kulüp geneli (groupId = null) veya bir sınıfa ait.
+// Görünürlük: herkes kulüp genelini + kendi sınıflarınınkini görür; yönetici hepsini.
+// Yazma: yönetici her yere; eğitmen sadece kendi sınıflarına.
 
 import { dbForClub } from "./tenant-db";
 import { Role } from "./constants";
@@ -44,7 +44,7 @@ export async function createAnnouncement(
   if (title.length < 2 || title.length > 300) return fail("Başlık 2-300 karakter olmalı.");
   if (body.length < 2) return fail("Duyuru metni boş olamaz.");
   if (!(await canPostTo(v, groupId))) {
-    return fail(v.role === Role.COACH ? "Eğitmenler sadece kendi gruplarına duyuru yapabilir." : "Bu hedefe duyuru yapamazsın.");
+    return fail(v.role === Role.COACH ? "Eğitmenler sadece kendi sınıflarına duyuru yapabilir." : "Bu hedefe duyuru yapamazsın.");
   }
   await dbForClub(v.clubId).announcement.create({
     data: {

@@ -1,6 +1,6 @@
 // lib/groups.ts
-// Faz 4 iş mantığı: gruplar, ders programı, yoklama, rapor.
-// Kural 1: GroupMember / Attendance'ta clubId yok → her işlemde önce grubun/dersin BU kulübe ait
+// Faz 4 iş mantığı: sınıflar, ders programı, yoklama, rapor.
+// Kural 1: GroupMember / Attendance'ta clubId yok → her işlemde önce sınıfın/dersin BU kulübe ait
 // olduğu dbForClub ile doğrulanır.
 
 import { prisma, dbForClub } from "./tenant-db";
@@ -11,7 +11,7 @@ import type { Result } from "./members";
 const fail = (error: string): Result => ({ ok: false, error });
 const ok = (message: string): Result => ({ ok: true, message });
 
-// Kim bu grubu yönetebilir? Yönetici her grubu, eğitmen sadece kendi grubunu.
+// Kim bu sınıfı yönetebilir? Yönetici her sınıfı, eğitmen sadece kendi sınıfını.
 export type Actor = { userId: string; role: string };
 export const canManage = (actor: Actor, group: { coachId: string | null }) =>
   actor.role === Role.ADMIN || (actor.role === Role.COACH && group.coachId === actor.userId);
@@ -29,64 +29,64 @@ async function validCoach(clubId: string, coachUserId: string | null) {
   return !!m;
 }
 
-// ── 4.1 Grup CRUD ───────────────────────────────
+// ── 4.1 Sınıf CRUD ───────────────────────────────
 
 export type GroupInput = { name: string; level: string; description: string; coachId: string };
 
 export async function saveGroup(clubId: string, groupId: string | null, input: GroupInput): Promise<Result> {
   const name = input.name.trim();
-  if (name.length < 2) return fail("Grup adı en az 2 karakter olmalı.");
+  if (name.length < 2) return fail("Sınıf adı en az 2 karakter olmalı.");
   const coachId = input.coachId || null;
   if (!(await validCoach(clubId, coachId))) return fail("Seçilen eğitmen bu kulüpte bulunamadı.");
   const data = { name, level: input.level.trim() || null, description: input.description.trim() || null, coachId };
 
   const db = dbForClub(clubId);
   if (groupId) {
-    if (!(await findGroup(clubId, groupId))) return fail("Grup bulunamadı.");
+    if (!(await findGroup(clubId, groupId))) return fail("Sınıf bulunamadı.");
     await db.group.update({ where: { id: groupId }, data });
-    return ok("Grup kaydedildi.");
+    return ok("Sınıf kaydedildi.");
   }
   await db.group.create({ data: { ...data, clubId } });
-  return ok(`"${name}" grubu oluşturuldu.`);
+  return ok(`"${name}" sınıfı oluşturuldu.`);
 }
 
 export async function deleteGroup(clubId: string, groupId: string): Promise<Result> {
   const group = await findGroup(clubId, groupId);
-  if (!group) return fail("Grup bulunamadı.");
-  // Geçmiş yoklama kayıtları kaybolmasın: dersi olan grup silinemez
+  if (!group) return fail("Sınıf bulunamadı.");
+  // Geçmiş yoklama kayıtları kaybolmasın: dersi olan sınıf silinemez
   const lessons = await dbForClub(clubId).lesson.count({ where: { groupId } });
-  if (lessons > 0) return fail(`Bu grubun ${lessons} dersi var; yoklama geçmişi kaybolmasın diye silinemez.`);
+  if (lessons > 0) return fail(`Bu sınıfın ${lessons} dersi var; yoklama geçmişi kaybolmasın diye silinemez.`);
   await dbForClub(clubId).group.delete({ where: { id: groupId } });
-  return ok("Grup silindi.");
+  return ok("Sınıf silindi.");
 }
 
-// ── 4.2 Gruba öğrenci ekleme / çıkarma / taşıma ──
+// ── 4.2 Sınıfa öğrenci ekleme / çıkarma / taşıma ──
 
 async function activeStudent(clubId: string, userId: string) {
   return dbForClub(clubId).clubMember.findFirst({ where: { userId, role: Role.STUDENT, isActive: true } });
 }
 
 export async function addStudent(clubId: string, groupId: string, userId: string): Promise<Result> {
-  if (!(await findGroup(clubId, groupId))) return fail("Grup bulunamadı.");
+  if (!(await findGroup(clubId, groupId))) return fail("Sınıf bulunamadı.");
   if (!(await activeStudent(clubId, userId))) return fail("Öğrenci bu kulüpte bulunamadı.");
   await prisma.groupMember.upsert({
     where: { groupId_userId: { groupId, userId } },
     update: {},
     create: { groupId, userId },
   });
-  return ok("Öğrenci gruba eklendi.");
+  return ok("Öğrenci sınıfa eklendi.");
 }
 
 export async function removeStudent(clubId: string, groupId: string, userId: string): Promise<Result> {
-  if (!(await findGroup(clubId, groupId))) return fail("Grup bulunamadı.");
+  if (!(await findGroup(clubId, groupId))) return fail("Sınıf bulunamadı.");
   await prisma.groupMember.deleteMany({ where: { groupId, userId } });
-  return ok("Öğrenci gruptan çıkarıldı.");
+  return ok("Öğrenci sınıftan çıkarıldı.");
 }
 
 export async function moveStudent(clubId: string, fromId: string, toId: string, userId: string): Promise<Result> {
-  if (fromId === toId) return fail("Aynı grup seçildi.");
+  if (fromId === toId) return fail("Aynı sınıf seçildi.");
   const [from, to] = await Promise.all([findGroup(clubId, fromId), findGroup(clubId, toId)]);
-  if (!from || !to) return fail("Grup bulunamadı.");
+  if (!from || !to) return fail("Sınıf bulunamadı.");
   if (!(await activeStudent(clubId, userId))) return fail("Öğrenci bu kulüpte bulunamadı.");
   await prisma.$transaction([
     prisma.groupMember.deleteMany({ where: { groupId: fromId, userId } }),
@@ -96,7 +96,7 @@ export async function moveStudent(clubId: string, fromId: string, toId: string, 
       create: { groupId: toId, userId },
     }),
   ]);
-  return ok(`Öğrenci "${to.name}" grubuna taşındı.`);
+  return ok(`Öğrenci "${to.name}" sınıfına taşındı.`);
 }
 
 // ── 4.3 Ders programı ───────────────────────────
@@ -112,7 +112,7 @@ export type RecurringInput = {
 };
 
 export async function createRecurringLessons(clubId: string, tz: string, input: RecurringInput): Promise<Result> {
-  if (!(await findGroup(clubId, input.groupId))) return fail("Grup bulunamadı.");
+  if (!(await findGroup(clubId, input.groupId))) return fail("Sınıf bulunamadı.");
   const weekday = Number(input.weekday);
   const duration = Number(input.durationMin);
   const weeks = Number(input.weeks);
@@ -168,12 +168,12 @@ export async function setAttendance(clubId: string, lessonId: string, studentId:
   if (!STATUSES.includes(status)) return fail("Geçersiz durum.");
   const lesson = await findLesson(clubId, lessonId);
   if (!lesson) return fail("Ders bulunamadı.");
-  // Öğrenci grupta olmalı (ya da daha önce yoklaması alınmış olmalı: sonradan gruptan çıkmış olabilir)
+  // Öğrenci sınıfta olmalı (ya da daha önce yoklaması alınmış olmalı: sonradan sınıftan çıkmış olabilir)
   const [inGroup, existing] = await Promise.all([
     prisma.groupMember.findUnique({ where: { groupId_userId: { groupId: lesson.groupId, userId: studentId } } }),
     prisma.attendance.findUnique({ where: { lessonId_studentId: { lessonId, studentId } } }),
   ]);
-  if (!inGroup && !existing) return fail("Öğrenci bu grupta değil.");
+  if (!inGroup && !existing) return fail("Öğrenci bu sınıfta değil.");
   await prisma.attendance.upsert({
     where: { lessonId_studentId: { lessonId, studentId } },
     update: { status },

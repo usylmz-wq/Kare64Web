@@ -10,7 +10,7 @@ import { createAnnouncementAction, deleteAnnouncementAction, pinAnnouncementActi
 
 export const metadata: Metadata = { title: "Duyurular — Kare64" };
 
-// 5.1 Duyurular: kulüp geneli veya gruba, sabitleme
+// 5.1 Duyurular: kulüp geneli veya sınıfa, sabitleme
 export default function AnnouncementsPage() {
   return (
     <div className="mx-auto max-w-3xl">

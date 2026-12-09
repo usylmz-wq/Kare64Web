@@ -88,7 +88,7 @@ async function Assignments() {
         <Section title="Yeni ödev">
           <ActionForm action={createAssignmentAction} submitLabel="Ödev oluştur" className="grid gap-4 sm:grid-cols-2">
             <Field label="Başlık"><input name="title" required maxLength={300} className={inputClass} /></Field>
-            <Field label="Grup">
+            <Field label="Sınıf">
               <select name="groupId" defaultValue={v.role === Role.ADMIN ? "" : groups[0]?.id} className={inputClass}>
                 {v.role === Role.ADMIN && <option value="">Tüm kulüp</option>}
                 {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}

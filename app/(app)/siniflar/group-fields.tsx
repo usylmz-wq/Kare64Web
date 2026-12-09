@@ -1,6 +1,6 @@
 import { Field, inputClass } from "../ui";
 
-// Grup oluşturma ve düzenleme formlarında ortak alanlar
+// Sınıf oluşturma ve düzenleme formlarında ortak alanlar
 export function GroupFields({
   coaches,
   value,
@@ -10,7 +10,7 @@ export function GroupFields({
 }) {
   return (
     <>
-      <Field label="Grup adı"><input name="name" required defaultValue={value?.name} className={inputClass} /></Field>
+      <Field label="Sınıf adı"><input name="name" required defaultValue={value?.name} className={inputClass} /></Field>
       <Field label="Seviye" hint="Ör. Başlangıç, Orta, İleri">
         <input name="level" defaultValue={value?.level ?? ""} className={inputClass} />
       </Field>

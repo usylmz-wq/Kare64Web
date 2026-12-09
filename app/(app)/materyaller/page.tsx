@@ -10,9 +10,9 @@ import { deleteMaterialAction } from "../duyurular/actions";
 import { MaterialForm } from "./material-form";
 
 export const metadata: Metadata = { title: "Materyaller — Kare64" };
-type Search = Promise<{ grup?: string }>;
+type Search = Promise<{ sinif?: string }>;
 
-// 5.2 Materyal kütüphanesi (bağlantı, PGN, dosya; gruba göre)
+// 5.2 Materyal kütüphanesi (bağlantı, PGN, dosya; sınıfa göre)
 export default function MaterialsPage({ searchParams }: { searchParams: Search }) {
   return (
     <div className="mx-auto max-w-4xl">
@@ -26,13 +26,13 @@ export default function MaterialsPage({ searchParams }: { searchParams: Search }
 async function Materials({ searchParams }: { searchParams: Search }) {
   const v = await getViewer();
   const db = await getClubDb();
-  const { grup = "" } = await searchParams;
+  const { sinif = "" } = await searchParams;
   const isStaff = v.role === Role.ADMIN || v.role === Role.COACH;
   const base = await contentWhere(v);
 
   const [items, myGroups] = await Promise.all([
     db.material.findMany({
-      where: { AND: [base, grup ? { groupId: grup === "genel" ? null : grup } : {}] },
+      where: { AND: [base, sinif ? { groupId: sinif === "genel" ? null : sinif } : {}] },
       select: {
         id: true, title: true, description: true, url: true, pgn: true, createdAt: true, createdById: true,
         createdBy: { select: { name: true } }, group: { select: { name: true } },
@@ -49,7 +49,7 @@ async function Materials({ searchParams }: { searchParams: Search }) {
     <>
       <PageTitle title="Materyaller" sub="Ders notları, bağlantılar, PGN'ler ve dosyalar" />
       <form method="get" className="mb-4 flex gap-2">
-        <select name="grup" defaultValue={grup} className={`${inputClass} w-56`}>
+        <select name="sinif" defaultValue={sinif} className={`${inputClass} w-56`}>
           <option value="">Hepsi</option>
           <option value="genel">Tüm kulüp</option>
           {(isStaff ? myGroups : []).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}

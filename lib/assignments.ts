@@ -1,8 +1,8 @@
 // lib/assignments.ts
 // Faz 6: ödevler, teslimler, puanlama.
-// - Ödev bir gruba (veya yönetici için tüm kulübe) verilir.
-// - Yönetebilen: yönetici, ödevi oluşturan eğitmen, grubun eğitmeni.
-// - Öğrenci: kendi gruplarının + kulüp geneli ödevlerini görür, sadece kendi teslimini yapar/görür.
+// - Ödev bir sınıfa (veya yönetici için tüm kulübe) verilir.
+// - Yönetebilen: yönetici, ödevi oluşturan eğitmen, sınıfın eğitmeni.
+// - Öğrenci: kendi sınıflarının + kulüp geneli ödevlerini görür, sadece kendi teslimini yapar/görür.
 
 import { dbForClub } from "./tenant-db";
 import { AssignmentType, Role } from "./constants";
@@ -47,10 +47,10 @@ export async function createAssignment(v: Viewer, tz: string, input: AssignmentI
   if (!([AssignmentType.HOMEWORK, AssignmentType.TASK, AssignmentType.PUZZLES] as string[]).includes(type)) return fail("Geçersiz ödev türü.");
 
   const groupId = input.groupId || null;
-  if (v.role !== Role.ADMIN && !groupId) return fail("Grup seç.");
+  if (v.role !== Role.ADMIN && !groupId) return fail("Sınıf seç.");
   if (groupId) {
     const g = await dbForClub(v.clubId).group.findFirst({ where: { id: groupId } });
-    if (!g || (v.role === Role.COACH && g.coachId !== v.userId)) return fail("Bu gruba ödev veremezsin.");
+    if (!g || (v.role === Role.COACH && g.coachId !== v.userId)) return fail("Bu sınıfa ödev veremezsin.");
   }
 
   let dueAt: Date | null = null;
@@ -92,7 +92,7 @@ export async function deleteAssignment(v: Viewer, id: string): Promise<Result> {
   return { ok: true, message: "Ödev silindi." };
 }
 
-// Ödevin hedef öğrencileri: grubun öğrencileri (grup yoksa kulübün tüm aktif öğrencileri)
+// Ödevin hedef öğrencileri: sınıfın öğrencileri (sınıf yoksa kulübün tüm aktif öğrencileri)
 export async function assignmentStudents(clubId: string, groupId: string | null) {
   return dbForClub(clubId).clubMember.findMany({
     where: { role: Role.STUDENT, isActive: true, ...(groupId ? { user: { memberships: { some: { groupId } } } } : {}) },

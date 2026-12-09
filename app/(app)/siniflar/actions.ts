@@ -1,5 +1,5 @@
 "use server";
-// Faz 4 action'ları. Yönetici her grubu, eğitmen sadece kendi grubunu yönetir (canManage).
+// Faz 4 action'ları. Yönetici her sınıfı, eğitmen sadece kendi sınıfını yönetir (canManage).
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
@@ -36,7 +36,7 @@ async function staff() {
   return { clubId: club.clubId, tz: club.timezone, actor: { userId: user.id, role: club.role } };
 }
 
-// Grubu yönetme yetkisi yoksa null (eğitmen başkasının grubuna dokunamaz)
+// Sınıfı yönetme yetkisi yoksa null (eğitmen başkasının sınıfına dokunamaz)
 async function managedGroup(groupId: string) {
   const s = await staff();
   const group = await findGroup(s.clubId, groupId);
@@ -63,13 +63,13 @@ export async function deleteGroupAction(groupId: string): Promise<ActionState> {
   const { clubId } = await requireRole([Role.ADMIN]);
   const r = await deleteGroup(clubId, groupId);
   if (!r.ok) return { error: r.error };
-  redirect("/gruplar");
+  redirect("/siniflar");
 }
 
 // ── 4.2 ──
 export async function addStudentAction(groupId: string, _p: ActionState, fd: FormData): Promise<ActionState> {
   const g = await managedGroup(groupId);
-  if (!g) return { error: "Bu grubu yönetme yetkin yok." };
+  if (!g) return { error: "Bu sınıfı yönetme yetkin yok." };
   const userId = f(fd, "userId");
   if (!userId) return { error: "Öğrenci seç." };
   return toState(await addStudent(g.clubId, groupId, userId));
@@ -77,22 +77,22 @@ export async function addStudentAction(groupId: string, _p: ActionState, fd: For
 
 export async function removeStudentAction(groupId: string, userId: string): Promise<ActionState> {
   const g = await managedGroup(groupId);
-  if (!g) return { error: "Bu grubu yönetme yetkin yok." };
+  if (!g) return { error: "Bu sınıfı yönetme yetkin yok." };
   return toState(await removeStudent(g.clubId, groupId, userId));
 }
 
 export async function moveStudentAction(groupId: string, userId: string, _p: ActionState, fd: FormData): Promise<ActionState> {
   const g = await managedGroup(groupId);
   const toId = f(fd, "toGroupId");
-  const target = toId ? await managedGroup(toId) : null; // hedef grubu da yönetebilmeli
-  if (!g || !target) return { error: "Bu gruplar arasında taşıma yetkin yok." };
+  const target = toId ? await managedGroup(toId) : null; // hedef sınıfı da yönetebilmeli
+  if (!g || !target) return { error: "Bu sınıflar arasında taşıma yetkin yok." };
   return toState(await moveStudent(g.clubId, groupId, toId, userId));
 }
 
 // ── 4.3 ──
 export async function createLessonsAction(_p: ActionState, fd: FormData): Promise<ActionState> {
   const g = await managedGroup(f(fd, "groupId"));
-  if (!g) return { error: "Bu grup için ders oluşturma yetkin yok." };
+  if (!g) return { error: "Bu sınıf için ders oluşturma yetkin yok." };
   return toState(await createRecurringLessons(g.clubId, g.tz, {
     groupId: g.group.id, weekday: f(fd, "weekday"), time: f(fd, "time"), durationMin: f(fd, "durationMin"),
     startDate: f(fd, "startDate"), weeks: f(fd, "weeks"), topic: f(fd, "topic"),

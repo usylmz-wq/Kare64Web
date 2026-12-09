@@ -8,7 +8,7 @@ import { addDays, isDateKey, toDateKey, zonedToUtc } from "@/lib/time";
 import { Field, Loading, PageTitle, inputClass, secondaryButtonClass } from "../../ui";
 
 export const metadata: Metadata = { title: "Yoklama raporu — Kare64" };
-type Search = Promise<{ grup?: string; bas?: string; bit?: string }>;
+type Search = Promise<{ sinif?: string; bas?: string; bit?: string }>;
 
 // 4.5 Öğrenci bazında devam oranı
 export default function ReportPage({ searchParams }: { searchParams: Search }) {
@@ -33,8 +33,8 @@ async function Report({ searchParams }: { searchParams: Search }) {
   const today = toDateKey(new Date(), tz);
   const from = sp.bas && isDateKey(sp.bas) ? sp.bas : addDays(today, -30);
   const to = sp.bit && isDateKey(sp.bit) ? sp.bit : today;
-  // Sadece izinli gruplar: eğitmen başka grubun id'sini adrese yazsa bile rapora girmez
-  const groupIds = sp.grup && allowed.includes(sp.grup) ? [sp.grup] : allowed;
+  // Sadece izinli sınıflar: eğitmen başka sınıfın id'sini adrese yazsa bile rapora girmez
+  const groupIds = sp.sinif && allowed.includes(sp.sinif) ? [sp.sinif] : allowed;
 
   const rows = await attendanceReport(club.clubId, {
     groupIds,
@@ -46,9 +46,9 @@ async function Report({ searchParams }: { searchParams: Search }) {
     <>
       <PageTitle title="Yoklama raporu" sub="Devam oranı = (Var + Geç) / (toplam − İzinli)" back={["/yoklama", "Yoklama"]} />
       <form method="get" className="flex flex-wrap items-end gap-3">
-        <Field label="Grup">
-          <select name="grup" defaultValue={sp.grup ?? ""} className={`${inputClass} w-52`}>
-            <option value="">Tüm gruplarım</option>
+        <Field label="Sınıf">
+          <select name="sinif" defaultValue={sp.sinif ?? ""} className={`${inputClass} w-52`}>
+            <option value="">Tüm sınıflarım</option>
             {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
           </select>
         </Field>

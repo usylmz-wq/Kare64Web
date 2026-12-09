@@ -46,7 +46,7 @@ export async function addLevelAction(worldId: string, _p: ActionState, fd: FormD
   return { success: r.message, at: Date.now() };
 }
 
-// 13.4 Dünyayı gruba ödev olarak ver
+// 13.4 Dünyayı sınıfa ödev olarak ver
 export async function assignWorldAction(_p: ActionState, fd: FormData): Promise<ActionState> {
   const v = await getViewer([Role.ADMIN, Role.COACH]);
   const due = f(fd, "dueDate");

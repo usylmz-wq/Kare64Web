@@ -28,7 +28,7 @@ async function Stats({ searchParams }: { searchParams: Search }) {
   const { ogrenci } = await searchParams;
   const isStaff = v.role === Role.ADMIN || v.role === Role.COACH;
 
-  // Eğitmen/yönetici: görebildiği gruplardaki öğrenciler (veya tüm kulüp öğrencileri — yönetici)
+  // Eğitmen/yönetici: görebildiği sınıflardaki öğrenciler (veya tüm kulüp öğrencileri — yönetici)
   const students = isStaff
     ? await db.clubMember.findMany({
         where: {

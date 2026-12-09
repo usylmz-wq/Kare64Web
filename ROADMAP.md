@@ -165,6 +165,19 @@ _(Kulüpler arası online turnuva: platformda birden fazla kulüp olunca ayrı f
 - [x] **15.2 Açık turnuva kaydı**: herkese açık bağlantı + kayıt formu (veli onayı, KVKK), düzenleyen onaylar/reddeder
 - [x] **15.3 Herkese açık sonuç sayfası**: eşlendirme, sonuçlar, puan tablosu girişsiz; ad gösterimi (kısaltılmış/tam) turnuvaya göre
 
+## Faz 16 — Antrenör deneyimi (kampüs tarzı)
+_(Ürün kararı 2026-12-09: "Grup" → "Sınıf" (arayüz + `/siniflar`; kodda `Group` kalır). Menü yanda kalır —
+fikir ilhamı alınan sistemden farklı olsun. Özellik fikirleri alınır; ad, logo, maskot, içerik kopyalanmaz.)_
+
+- [x] **16.1 Antrenör ana sayfası**: renkli hızlı işlem kartları, 4 sayaç (sınıf, öğrenci, bu hafta ders, not bekleyen),
+  haftalık ders grafiği, sınıflara göre öğrenci, bugünkü dersler (yoklama durumu), yaklaşan ödevler
+- [ ] **16.2 Yönetici ana sayfası** aynı düzende (tüm kulüp: sınıflar, eğitmenler, aidat özeti)
+- [ ] **16.3 Motivasyon**: eğitmen öğrenciye yıldız verir (sebep ile), aylık yıldız sıralaması, "ayın öğrencisi" (şema değişikliği)
+- [ ] **16.4 Sunum modu**: bulmacayı/pozisyonu büyük ekranda sınıfa göster, çözümü adım adım aç (akıllı tahta için)
+- [ ] **16.5 Müfredat + Ders Anlat**: konu → ders → adımlar (pozisyon + açıklama); eğitmen derste sunum modunda anlatır,
+  ders programındaki derse bağlanır (şema değişikliği)
+- [ ] **16.6 Açılışlar**: açılış kütüphanesi (kulübe ait), hamle ağacı, öğrenciye açılış antrenmanı
+
 ## Ertelenenler
 
 - Herkese açık üyelik, Google ile giriş, e-postayla şifre sıfırlama, bireysel premium abonelik

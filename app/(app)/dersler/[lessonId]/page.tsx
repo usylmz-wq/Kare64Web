@@ -8,7 +8,7 @@ import { prisma } from "@/lib/tenant-db";
 import { formatDate, formatTime } from "@/lib/time";
 import { ActionForm } from "../../action-form";
 import { Field, Loading, PageTitle, Section, dangerButtonClass, inputClass, secondaryButtonClass } from "../../ui";
-import { deleteLessonAction, markAllPresentAction, setAttendanceAction, updateLessonAction } from "../../gruplar/actions";
+import { deleteLessonAction, markAllPresentAction, setAttendanceAction, updateLessonAction } from "../../siniflar/actions";
 
 export const metadata: Metadata = { title: "Ders — Kare64" };
 type Params = Promise<{ lessonId: string }>;
@@ -40,7 +40,7 @@ async function Lesson({ params }: { params: Params }) {
   const tz = club.timezone;
   const db = await getClubDb();
 
-  // Gruptaki öğrenciler + (gruptan sonradan çıkmış ama yoklaması olanlar)
+  // Sınıftaki öğrenciler + (sınıftan sonradan çıkmış ama yoklaması olanlar)
   const [students, records] = await Promise.all([
     db.clubMember.findMany({
       where: { role: Role.STUDENT, user: { memberships: { some: { groupId: lesson.groupId } } } },
@@ -74,7 +74,7 @@ async function Lesson({ params }: { params: Params }) {
         hint={`${records.length}/${list.length} işaretlendi · Var ${counts.PRESENT} · Yok ${counts.ABSENT} · Geç ${counts.LATE} · İzinli ${counts.EXCUSED}`}
       >
         {list.length === 0 ? (
-          <p className="text-sm text-zinc-500">Grupta öğrenci yok.</p>
+          <p className="text-sm text-zinc-500">Sınıfta öğrenci yok.</p>
         ) : (
           <>
             <form action={markAllPresentAction.bind(null, lesson.id)} className="mb-3">

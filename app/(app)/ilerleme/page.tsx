@@ -29,7 +29,7 @@ async function Progress({ searchParams }: { searchParams: Search }) {
   const { ogrenci } = await searchParams;
   const studentId = ogrenci ?? v.userId;
   if (!(await canViewStudent(v, studentId))) {
-    return <p className="text-sm text-zinc-500">{v.role === Role.STUDENT ? "Öğrenci bulunamadı." : "Bir öğrenci seç (Üyeler, Gruplar veya Çocuğum sayfasından)."}</p>;
+    return <p className="text-sm text-zinc-500">{v.role === Role.STUDENT ? "Öğrenci bulunamadı." : "Bir öğrenci seç (Üyeler, Sınıflar veya Çocuğum sayfasından)."}</p>;
   }
   const db = await getClubDb();
   const [member, history, attend, puzzles, games, tours, badges] = await Promise.all([

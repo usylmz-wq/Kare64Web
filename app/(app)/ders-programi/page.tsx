@@ -7,7 +7,7 @@ import { visibleGroupIds } from "@/lib/visibility";
 import { WEEKDAYS, addDays, formatDateKey, formatTime, isDateKey, mondayOf, toDateKey, zonedToUtc } from "@/lib/time";
 import { ActionForm } from "../action-form";
 import { Field, Loading, PageTitle, Section, inputClass, secondaryButtonClass } from "../ui";
-import { createLessonsAction } from "../gruplar/actions";
+import { createLessonsAction } from "../siniflar/actions";
 
 export const metadata: Metadata = { title: "Ders programı — Kare64" };
 type Search = Promise<{ hafta?: string }>;
@@ -105,7 +105,7 @@ async function Schedule({ searchParams }: { searchParams: Search }) {
       {canCreate && myGroups.length > 0 && (
         <Section title="Tekrarlayan ders ekle" hint="Seçilen gün ve saatte, başlangıç tarihinden itibaren her hafta bir ders oluşturulur.">
           <ActionForm action={createLessonsAction} submitLabel="Dersleri oluştur" className="grid gap-4 sm:grid-cols-3">
-            <Field label="Grup">
+            <Field label="Sınıf">
               <select name="groupId" required defaultValue="" className={inputClass}>
                 <option value="" disabled>Seç…</option>
                 {myGroups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}

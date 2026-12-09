@@ -11,7 +11,7 @@ export function MaterialForm({ groups, allowClubWide }: { groups: { id: string; 
     <ActionForm action={createMaterialAction} submitLabel="Materyal ekle" pendingLabel="Yükleniyor…" resetOnSuccess>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Başlık"><input name="title" required maxLength={300} className={inputClass} /></Field>
-        <Field label="Grup">
+        <Field label="Sınıf">
           <select name="groupId" defaultValue={allowClubWide ? "" : groups[0]?.id} className={inputClass}>
             {allowClubWide && <option value="">Tüm kulüp</option>}
             {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}

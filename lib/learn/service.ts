@@ -140,7 +140,7 @@ export async function createLearnAssignment(v: Viewer, input: { worldId: string;
   const world = await getWorld(v.clubId, input.worldId);
   if (!world) return fail("Dünya bulunamadı.");
   const g = await dbForClub(v.clubId).group.findFirst({ where: { id: input.groupId } });
-  if (!g || (v.role === Role.COACH && g.coachId !== v.userId)) return fail("Bu gruba ödev veremezsin.");
+  if (!g || (v.role === Role.COACH && g.coachId !== v.userId)) return fail("Bu sınıfa ödev veremezsin.");
   const a = await dbForClub(v.clubId).assignment.create({
     data: { clubId: v.clubId, title: `Öğrenme yolu: ${world.title}`, type: AssignmentType.LEARN, groupId: g.id, createdById: v.userId, learnWorldId: world.id, dueAt: input.dueAt },
   });

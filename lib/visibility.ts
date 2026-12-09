@@ -1,6 +1,6 @@
 // lib/visibility.ts
-// Bir kullanıcının aktif kulüpte "kendi" saydığı gruplar (ders programı, rapor vb. için).
-// Yönetici: hepsi · Eğitmen: eğitmeni olduğu · Öğrenci: üyesi olduğu · Veli: çocuklarının grupları
+// Bir kullanıcının aktif kulüpte "kendi" saydığı sınıflar (ders programı, rapor vb. için).
+// Yönetici: hepsi · Eğitmen: eğitmeni olduğu · Öğrenci: üyesi olduğu · Veli: çocuklarının sınıfları
 
 import { dbForClub } from "./tenant-db";
 import { Role } from "./constants";

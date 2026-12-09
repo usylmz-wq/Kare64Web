@@ -8,9 +8,9 @@ import { Loading, PageTitle, Section } from "../ui";
 import { createGroupAction } from "./actions";
 import { GroupFields } from "./group-fields";
 
-export const metadata: Metadata = { title: "Gruplar — Kare64" };
+export const metadata: Metadata = { title: "Sınıflar — Kare64" };
 
-// 4.1 Grup listesi (yönetici: hepsi + oluşturma, eğitmen: kendi grupları)
+// 4.1 Sınıf listesi (yönetici: hepsi + oluşturma, eğitmen: kendi sınıfları)
 export default function GroupsPage() {
   return (
     <div className="mx-auto max-w-5xl">
@@ -48,13 +48,13 @@ async function Groups() {
 
   return (
     <>
-      <PageTitle title={isAdmin ? "Gruplar" : "Gruplarım"} sub={`${groups.length} grup`} />
+      <PageTitle title={isAdmin ? "Sınıflar" : "Sınıflarım"} sub={`${groups.length} sınıf`} />
       {groups.length === 0 ? (
-        <p className="text-sm text-zinc-500">Henüz grup yok.</p>
+        <p className="text-sm text-zinc-500">Henüz sınıf yok.</p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((g) => (
-            <Link key={g.id} href={`/gruplar/${g.id}`} className="rounded-xl border border-zinc-200 p-4 transition hover:border-zinc-900 dark:border-zinc-800 dark:hover:border-zinc-300">
+            <Link key={g.id} href={`/siniflar/${g.id}`} className="rounded-xl border border-zinc-200 p-4 transition hover:border-zinc-900 dark:border-zinc-800 dark:hover:border-zinc-300">
               <p className="font-medium">{g.name}</p>
               <p className="mt-1 text-sm text-zinc-500">{g.level ?? "Seviye belirtilmedi"}</p>
               <p className="mt-3 text-sm">
@@ -66,8 +66,8 @@ async function Groups() {
       )}
 
       {isAdmin && (
-        <Section title="Yeni grup">
-          <ActionForm action={createGroupAction} submitLabel="Grup oluştur" resetOnSuccess className="grid gap-4 sm:grid-cols-2">
+        <Section title="Yeni sınıf">
+          <ActionForm action={createGroupAction} submitLabel="Sınıf oluştur" resetOnSuccess className="grid gap-4 sm:grid-cols-2">
             <GroupFields coaches={coaches.map((c) => c.user)} />
           </ActionForm>
         </Section>

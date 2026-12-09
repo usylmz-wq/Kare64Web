@@ -6,6 +6,7 @@ import { dailyPuzzle, dailySolvers } from "@/lib/puzzles";
 import { toDateKey, zonedToUtc } from "@/lib/time";
 import { prisma } from "@/lib/tenant-db";
 import { Role, RoleLabel } from "@/lib/constants";
+import { CoachDashboard } from "./coach-dashboard";
 
 // Panel (dashboard): role göre farklı içerik. Kartlar şimdilik basit; ilgili fazlarda dolacak.
 export default function DashboardPage() {
@@ -20,7 +21,7 @@ async function Dashboard() {
   const [user, club] = await Promise.all([getCurrentUser(), getActiveClub()]);
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-6xl">
       <h1 className="text-2xl font-semibold">Hoş geldin, {user.name.split(" ")[0]}</h1>
       <p className="mt-1 text-sm text-zinc-500">
         {club ? `${club.name} · ${RoleLabel[club.role]}` : "Platform yöneticisi"}
@@ -28,7 +29,7 @@ async function Dashboard() {
 
       <div className="mt-6">
         {club?.role === Role.ADMIN && <AdminPanel />}
-        {club?.role === Role.COACH && <CoachPanel userId={user.id} />}
+        {club?.role === Role.COACH && <CoachDashboard />}
         {club?.role === Role.STUDENT && <StudentPanel userId={user.id} />}
         {club?.role === Role.PARENT && <ParentPanel userId={user.id} />}
         {!club && user.isSuperAdmin && <SuperAdminPanel />}
@@ -54,7 +55,7 @@ async function AdminPanel() {
       <StatCard label="Öğrenci" value={count(Role.STUDENT)} />
       <StatCard label="Eğitmen" value={count(Role.COACH)} />
       <StatCard label="Veli" value={count(Role.PARENT)} />
-      <StatCard label="Grup" value={groupCount} />
+      <StatCard label="Sınıf" value={groupCount} />
       <Card title="Hızlı erişim">
         <div className="flex flex-col gap-1 text-sm font-medium">
           <Link href="/uyeler" className="underline underline-offset-4">Üyeleri yönet →</Link>
@@ -67,30 +68,9 @@ async function AdminPanel() {
   );
 }
 
-async function CoachPanel({ userId }: { userId: string }) {
-  const db = await getClubDb();
-  const groups = await db.group.findMany({
-    where: { coachId: userId },
-    select: { id: true, name: true, _count: { select: { members: true } } },
-    orderBy: { name: "asc" },
-  });
-
-  return (
-    <Grid>
-      <StatCard label="Grubum" value={groups.length} />
-      <StatCard label="Öğrencim" value={groups.reduce((s, g) => s + g._count.members, 0)} />
-      <Card title="Gruplarım">
-        <List items={groups.map((g) => `${g.name} · ${g._count.members} öğrenci`)} empty="Henüz grubun yok." />
-      </Card>
-      <SoonCard title="Bugünkü dersler" />
-      <SoonCard title="Teslim bekleyen ödevler" />
-    </Grid>
-  );
-}
-
 async function StudentPanel({ userId }: { userId: string }) {
   const db = await getClubDb();
-  // GroupMember'da clubId yok → bu kulübün grupları üzerinden sorgula (kural 1)
+  // GroupMember'da clubId yok → bu kulübün sınıfları üzerinden sorgula (kural 1)
   const [groups, membership] = await Promise.all([
     db.group.findMany({
       where: { members: { some: { userId } } },
@@ -102,11 +82,11 @@ async function StudentPanel({ userId }: { userId: string }) {
   return (
     <Grid>
       <StatCard label="Kulüp puanım" value={membership?.rating ?? "—"} />
-      <StatCard label="Grup" value={groups.length} />
-      <Card title="Grubum">
+      <StatCard label="Sınıf" value={groups.length} />
+      <Card title="Sınıfım">
         <List
           items={groups.map((g) => (g.coach ? `${g.name} · Eğitmen: ${g.coach.name}` : g.name))}
-          empty="Henüz bir gruba eklenmedin."
+          empty="Henüz bir sınıfa eklenmedin."
         />
       </Card>
       <SoonCard title="Ödevlerim" />

@@ -9,7 +9,7 @@ import { Field, Loading, PageTitle, Section, inputClass } from "../../ui";
 import { assignWorldAction } from "../actions";
 
 export const metadata: Metadata = { title: "Öğrenme yolu ilerlemesi — Kare64" };
-type Search = Promise<{ grup?: string }>;
+type Search = Promise<{ sinif?: string }>;
 
 // 13.4 Eğitmen paneli: öğrenci × dünya ilerleme tablosu + dünyayı ödev olarak verme
 export default function ClassProgressPage({ searchParams }: { searchParams: Search }) {
@@ -28,8 +28,8 @@ async function Table({ searchParams }: { searchParams: Search }) {
   const db = await getClubDb();
   const allowed = await visibleGroupIds(v.clubId, v.userId, v.role);
   const groups = await db.group.findMany({ where: { id: { in: allowed } }, select: { id: true, name: true }, orderBy: { name: "asc" } });
-  const { grup } = await searchParams;
-  const groupId = grup && allowed.includes(grup) ? grup : undefined;
+  const { sinif } = await searchParams;
+  const groupId = sinif && allowed.includes(sinif) ? sinif : undefined;
   const students = await db.clubMember.findMany({
     where: {
       role: Role.STUDENT, isActive: true,
@@ -43,8 +43,8 @@ async function Table({ searchParams }: { searchParams: Search }) {
   return (
     <>
       <form method="get" className="mb-4 flex gap-2">
-        <select name="grup" defaultValue={groupId ?? ""} className={`${inputClass} w-56`}>
-          <option value="">{v.role === Role.ADMIN ? "Tüm öğrenciler" : "Tüm gruplarım"}</option>
+        <select name="sinif" defaultValue={groupId ?? ""} className={`${inputClass} w-56`}>
+          <option value="">{v.role === Role.ADMIN ? "Tüm öğrenciler" : "Tüm sınıflarım"}</option>
           {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
         </select>
         <button className="rounded-lg border border-zinc-300 px-3 text-sm dark:border-zinc-700">Göster</button>
@@ -85,7 +85,7 @@ async function Table({ searchParams }: { searchParams: Search }) {
             <Field label="Dünya">
               <select name="worldId" required className={inputClass}>{worlds.map((w) => <option key={w.id} value={w.id}>{w.icon} {w.title}</option>)}</select>
             </Field>
-            <Field label="Grup">
+            <Field label="Sınıf">
               <select name="groupId" required className={inputClass}>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
             </Field>
             <Field label="Son tarih (isteğe bağlı)"><input name="dueDate" type="date" className={inputClass} /></Field>

@@ -40,7 +40,7 @@ export async function studentBadges(clubId: string, userId: string) {
   });
 }
 
-// Bu kişi bu öğrencinin ilerlemesini görebilir mi? (kendisi, yönetici, grubunun eğitmeni, velisi)
+// Bu kişi bu öğrencinin ilerlemesini görebilir mi? (kendisi, yönetici, sınıfının eğitmeni, velisi)
 export async function canViewStudent(v: Viewer, studentId: string) {
   const db = dbForClub(v.clubId);
   const student = await db.clubMember.findFirst({ where: { userId: studentId, role: Role.STUDENT } });

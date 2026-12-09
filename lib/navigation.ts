@@ -15,7 +15,7 @@ export type NavSection = { title?: string; items: NavItem[] };
 
 const I = {
   members: { href: "/uyeler", label: "Üyeler", icon: "users" },
-  groups: { href: "/gruplar", label: "Gruplar", icon: "groups" },
+  groups: { href: "/siniflar", label: "Sınıflar", icon: "groups" },
   schedule: { href: "/ders-programi", label: "Ders programı", icon: "calendar" },
   attendance: { href: "/yoklama", label: "Yoklama", icon: "check" },
   announcements: { href: "/duyurular", label: "Duyurular", icon: "megaphone" },
@@ -33,7 +33,7 @@ const I = {
 
 const BY_ROLE: Record<Role, NavItem[]> = {
   ADMIN: [I.members, I.groups, I.schedule, I.attendance, I.announcements, I.materials, I.assignments, I.learn, I.puzzles, I.play, I.analysis, I.tournaments, I.leaderboard, I.fees, I.settings],
-  COACH: [{ ...I.groups, label: "Gruplarım" }, I.schedule, I.attendance, I.announcements, I.materials, I.assignments, I.learn, I.puzzles, I.play, I.analysis, I.tournaments, I.leaderboard],
+  COACH: [{ ...I.groups, label: "Sınıflarım" }, I.schedule, I.attendance, I.announcements, I.materials, I.assignments, I.learn, I.puzzles, I.play, I.analysis, I.tournaments, I.leaderboard],
   STUDENT: [
     { href: "/ilerleme", label: "İlerlemem", icon: "chart" },
     { ...I.schedule, label: "Ders programım" },
