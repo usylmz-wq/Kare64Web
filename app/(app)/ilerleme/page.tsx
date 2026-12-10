@@ -44,7 +44,7 @@ async function Progress({ searchParams }: { searchParams: Search }) {
   const start = history.length ? history[0].rating - history[0].change : member?.rating ?? 1200;
   const points = history.map((h) => ({ rating: h.rating, change: h.change, date: formatDate(h.createdAt, v.tz, false) }));
   const tile = (label: string, value: string | number, sub?: string) => (
-    <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+    <div className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 dark:border-zinc-800">
       <p className="text-sm text-zinc-500">{label}</p>
       <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
       {sub && <p className="text-xs text-zinc-500">{sub}</p>}

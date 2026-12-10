@@ -18,7 +18,7 @@ export function QuickActions({ actions }: { actions: QuickAction[] }) {
         <Link
           key={a.href}
           href={a.href}
-          className="flex items-center gap-3 rounded-xl border border-zinc-200 p-3 transition hover:-translate-y-0.5 hover:border-zinc-400 hover:shadow-sm dark:border-zinc-800 dark:hover:border-zinc-600"
+          className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-3 transition hover:-translate-y-0.5 hover:border-zinc-400 hover:shadow-sm dark:border-zinc-800 dark:hover:border-zinc-600"
         >
           <span className={`grid size-10 shrink-0 place-items-center rounded-lg text-white ${a.color}`}>
             <Icon name={a.icon} />
@@ -45,7 +45,7 @@ export function Stat({ icon, tint, label, value, href }: { icon: IconName; tint:
       </span>
     </>
   );
-  const cls = "flex items-center gap-4 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800";
+  const cls = "flex items-center gap-4 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 dark:border-zinc-800";
   return href ? (
     <Link href={href} className={`${cls} transition hover:border-zinc-400 dark:hover:border-zinc-600`}>{body}</Link>
   ) : (
@@ -55,7 +55,7 @@ export function Stat({ icon, tint, label, value, href }: { icon: IconName; tint:
 
 export function Panel({ title, more, children }: { title: string; more?: [string, string]; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+    <section className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 dark:border-zinc-800">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="font-semibold">{title}</h2>
         {more && <Link href={more[0]} className="text-sm text-zinc-500 hover:underline">{more[1]}</Link>}
@@ -95,7 +95,7 @@ export function WeekBars({ days }: { days: { label: string; today: boolean; coun
         <div key={d.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
           <span className="text-xs tabular-nums text-zinc-500">{d.count || ""}</span>
           <div
-            className={`w-full max-w-10 rounded-t-md ${d.today ? "bg-sky-500" : "bg-sky-500/35"}`}
+            className={`w-full max-w-10 rounded-t-md ${d.today ? "bg-brand" : "bg-brand/30"}`}
             style={{ height: `${(d.count / max) * 80}%`, minHeight: 3 }}
           />
           <span className={`text-xs ${d.today ? "font-semibold" : "text-zinc-500"}`}>{d.label}</span>
@@ -106,7 +106,7 @@ export function WeekBars({ days }: { days: { label: string; today: boolean; coun
 }
 
 // Yatay çubuklar (sınıf başına öğrenci vb.), sayı çubuğun yanında
-export function HBars({ rows, color = "bg-emerald-500" }: { rows: { name: string; count: number; href: string; sub?: string }[]; color?: string }) {
+export function HBars({ rows, color = "bg-brand" }: { rows: { name: string; count: number; href: string; sub?: string }[]; color?: string }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
     <ul className="flex flex-col gap-2.5">

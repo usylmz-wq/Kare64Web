@@ -80,7 +80,7 @@ async function ClubDetail({ params }: { params: Promise<{ clubId: string }> }) {
 
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {([Role.ADMIN, Role.COACH, Role.STUDENT, Role.PARENT] as const).map((r) => (
-          <div key={r} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+          <div key={r} className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 dark:border-zinc-800">
             <p className="text-sm text-zinc-500">{RoleLabel[r]}</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">
               {byRole.find((x) => x.role === r)?._count ?? 0}
@@ -89,7 +89,7 @@ async function ClubDetail({ params }: { params: Promise<{ clubId: string }> }) {
         ))}
       </div>
 
-      <section className="mt-8 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
+      <section className="mt-8 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-5 dark:border-zinc-800">
         <h2 className="font-semibold">Kulüp yöneticileri</h2>
         {admins.length === 0 ? (
           <p className="mt-2 text-sm text-amber-600 dark:text-amber-400">Henüz yönetici atanmadı.</p>

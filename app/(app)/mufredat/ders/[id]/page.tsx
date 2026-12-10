@@ -70,7 +70,7 @@ async function CourseLesson({ params, searchParams }: { params: Params; searchPa
         )}
       </Section>
 
-      <section id="editor" className="mt-6 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
+      <section id="editor" className="mt-6 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-5 dark:border-zinc-800">
         <h2 className="mb-3 font-semibold">{editing ? `Adımı düzenle: ${editing.title}` : "Adım ekle"}</h2>
         <StepEditor
           key={editing?.id ?? "new"}

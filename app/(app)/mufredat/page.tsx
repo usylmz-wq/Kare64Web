@@ -37,7 +37,7 @@ async function Courses() {
       ) : (
         <ul className="flex flex-col gap-2">
           {courses.map((c, i) => (
-            <li key={c.id} className="flex items-center gap-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+            <li key={c.id} className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 dark:border-zinc-800">
               <MoveButtons up={i > 0 ? moveCourseAction.bind(null, c.id, -1) : null} down={i < courses.length - 1 ? moveCourseAction.bind(null, c.id, 1) : null} />
               <Link href={`/mufredat/${c.id}`} className="min-w-0 flex-1 hover:underline">
                 <span className="block font-semibold">{c.title}</span>

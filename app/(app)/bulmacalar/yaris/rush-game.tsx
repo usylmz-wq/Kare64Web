@@ -68,10 +68,10 @@ export function RushGame({ bests }: { bests: Record<string, number> }) {
       <div className="flex flex-col gap-6 lg:flex-row">
         <QuickPuzzle key={run.puzzle.id} puzzle={run.puzzle} onDone={(p) => void answer(p)} disabled={busy || left === 0} />
         <div className="flex flex-col gap-4 lg:w-56">
-          <div className={`rounded-xl p-4 text-center font-mono text-4xl tabular-nums ${s <= 15 ? "bg-red-600 text-white" : "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"}`}>
+          <div className={`rounded-xl p-4 text-center font-mono text-4xl tabular-nums ${s <= 15 ? "bg-red-600 text-white" : "bg-brand text-white"}`}>
             {Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}
           </div>
-          <div className="rounded-xl border border-zinc-200 p-4 text-center dark:border-zinc-800">
+          <div className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 text-center dark:border-zinc-800">
             <p className="text-sm text-zinc-500">Skor</p>
             <p className="text-4xl font-bold tabular-nums">{run.score}</p>
           </div>
@@ -87,7 +87,7 @@ export function RushGame({ bests }: { bests: Record<string, number> }) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-5 rounded-xl border border-zinc-200 p-8 text-center dark:border-zinc-800">
+    <div className="flex flex-col items-center gap-5 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-8 text-center dark:border-zinc-800">
       {end ? (
         <>
           <p className="text-sm text-zinc-500">{end.reason}</p>
@@ -104,7 +104,7 @@ export function RushGame({ bests }: { bests: Record<string, number> }) {
       )}
       <div className="flex gap-2">
         {(["RUSH3", "RUSH5"] as const).map((m) => (
-          <button key={m} onClick={() => setMode(m)} className={`rounded-lg px-4 py-2 text-sm font-medium ${mode === m ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "border border-zinc-300 dark:border-zinc-700"}`}>
+          <button key={m} onClick={() => setMode(m)} className={`rounded-lg px-4 py-2 text-sm font-medium ${mode === m ? "bg-brand text-white" : "border border-zinc-300 dark:border-zinc-700"}`}>
             {m === "RUSH3" ? "3 dakika" : "5 dakika"} {bests[m] ? `· rekor ${bests[m]}` : ""}
           </button>
         ))}

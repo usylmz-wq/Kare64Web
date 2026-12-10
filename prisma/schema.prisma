@@ -72,6 +72,8 @@ model Club {
   payments       Payment[]
   starAwards     StarAward[]
   courses        Course[]
+  openings       Opening[]
+  simuls         Simul[]
   monthlyHonors  MonthlyHonor[]
 }
 
@@ -156,6 +158,8 @@ model User {
   honors             MonthlyHonor[]     @relation("HonorStudent")
   honorsChosen       MonthlyHonor[]     @relation("HonorChooser")
   coursesCreated     Course[]           @relation("CourseCreator")
+  openingsCreated    Opening[]          @relation("OpeningCreator")
+  simulsHosted       Simul[]            @relation("SimulHost")
 
   @@index([email])
 }
@@ -542,6 +546,7 @@ model Game {
   whiteId      String
   blackId      String
   pairingId    String?
+  simulId      String? // 17.6 simultane tahtası (saatsiz: initialSec = 0)
   initialSec   Int
   incrementSec Int     @default(0)
   rated        Boolean @default(true)
@@ -567,12 +572,14 @@ model Game {
   white        User            @relation("WhiteGames", fields: [whiteId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   black        User            @relation("BlackGames", fields: [blackId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   pairing      Pairing?        @relation(fields: [pairingId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  simul        Simul?          @relation(fields: [simulId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   ratingEvents RatingHistory[]
 
   @@index([clubId, status])
   @@index([whiteId])
   @@index([blackId])
   @@index([pairingId])
+  @@index([simulId])
 }
 
 model RatingHistory {
@@ -723,4 +730,52 @@ model CourseStep {
   moves          String       @default("") @db.VarChar(1000) // UCI, boşlukla ayrılmış
 
   @@index([courseLessonId, order])
+}
+
+// ─────────────────────────────────────────────
+// 16.6 AÇILIŞLAR: kulübün açılış kütüphanesi. Hamle ağacı varyantlardan (OpeningLine) hesaplanır.
+// ─────────────────────────────────────────────
+
+model Opening {
+  id          String        @id @default(cuid())
+  clubId      String
+  club        Club          @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  name        String        @db.NVarChar(200)
+  color       String        @db.VarChar(1) // öğrencinin oynadığı renk: "w" | "b"
+  level       String        @default("BASIC") @db.VarChar(20) // OpeningLevel: BASIC | ADVANCED | MASTER
+  description String?       @db.NVarChar(1000)
+  createdById String
+  createdBy   User          @relation("OpeningCreator", fields: [createdById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt   DateTime      @default(now())
+  lines       OpeningLine[]
+
+  @@index([clubId])
+}
+
+// Varyant: başlangıç pozisyonundan itibaren UCI hamleleri ("e2e4 e7e5 g1f3")
+model OpeningLine {
+  id        String   @id @default(cuid())
+  openingId String
+  opening   Opening  @relation(fields: [openingId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  moves     String   @db.VarChar(1000)
+  createdAt DateTime @default(now())
+
+  @@index([openingId])
+}
+
+// 17.6 Simultane: eğitmen aynı anda birçok öğrenciyle oynar. Her tahta ayrı bir Game (simulId ile bağlı).
+model Simul {
+  id        String    @id @default(cuid())
+  clubId    String
+  club      Club      @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  name      String    @db.NVarChar(200)
+  hostId    String
+  host      User      @relation("SimulHost", fields: [hostId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  hostColor String    @db.VarChar(1) // eğitmenin rengi: "w" | "b"
+  status    String    @default("ACTIVE") @db.VarChar(20) // SimulStatus: ACTIVE | FINISHED
+  createdAt DateTime  @default(now())
+  endedAt   DateTime?
+  games     Game[]
+
+  @@index([clubId, status])
 }

@@ -62,7 +62,7 @@ async function Materials({ searchParams }: { searchParams: Search }) {
       ) : (
         <ul className="flex flex-col gap-3">
           {items.map((m) => (
-            <li key={m.id} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+            <li key={m.id} className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 dark:border-zinc-800">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-medium">{m.title}</p>
@@ -73,7 +73,7 @@ async function Materials({ searchParams }: { searchParams: Search }) {
                 </div>
                 <div className="flex shrink-0 gap-2">
                   {m.url && (
-                    <a href={m.url} target={m.url.startsWith("/") ? undefined : "_blank"} rel="noopener noreferrer" className="rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">
+                    <a href={m.url} target={m.url.startsWith("/") ? undefined : "_blank"} rel="noopener noreferrer" className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white transition hover:brightness-110">
                       {m.url.startsWith("/dosya/") ? "İndir" : "Aç"}
                     </a>
                   )}

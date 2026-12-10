@@ -43,7 +43,7 @@ async function Games() {
         const mineChange = g.whiteId === v.userId ? g.whiteRatingChange : g.blackRatingChange;
         return (
           <li key={g.id}>
-            <Link href={`/oyunlar/${g.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 p-3 text-sm hover:border-zinc-900 dark:border-zinc-800 dark:hover:border-zinc-300">
+            <Link href={`/oyunlar/${g.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-3 text-sm hover:border-zinc-900 dark:border-zinc-800 dark:hover:border-zinc-300">
               <span>
                 <span className="font-medium">♔ {g.white.name} – ♚ {g.black.name}</span>
                 <span className="block text-zinc-500">{g.endedAt && `${formatDate(g.endedAt, v.tz, false)} ${formatTime(g.endedAt, v.tz)}`} · {g.initialSec / 60}+{g.incrementSec}{g.rated ? "" : " · puansız"}</span>

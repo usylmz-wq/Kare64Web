@@ -6,7 +6,7 @@ import { AssignmentType, Role } from "@/lib/constants";
 import { assignmentWhere } from "@/lib/assignments";
 import { formatDate, formatTime, toDateKey } from "@/lib/time";
 import { ActionForm } from "../action-form";
-import { Empty, Field, Loading, PageTitle, Section, inputClass } from "../ui";
+import { Empty, Field, Loading, PageTitle, Section, inputClass, secondaryButtonClass } from "../ui";
 import { createAssignmentAction } from "./actions";
 
 export const metadata: Metadata = { title: "Ödevler — Kare64" };
@@ -57,7 +57,7 @@ async function Assignments() {
 
   return (
     <>
-      <PageTitle title={isStudent ? "Ödevlerim" : "Ödevler"} />
+      <PageTitle title={isStudent ? "Ödevlerim" : "Ödevler"} action={isStaff && groups.length > 0 ? <Link href="/odevler/takip" className={secondaryButtonClass}>📊 Takip tablosu</Link> : undefined} />
       {items.length === 0 ? (
         <Empty>Ödev yok.</Empty>
       ) : (
@@ -66,7 +66,7 @@ async function Assignments() {
             const [label, cls] = isStudent ? status(a) : [`${a._count.submissions}/${a.group?._count.members ?? "—"} teslim`, "text-zinc-500"];
             return (
               <li key={a.id}>
-                <Link href={`/odevler/${a.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 p-4 transition hover:border-zinc-900 dark:border-zinc-800 dark:hover:border-zinc-300">
+                <Link href={`/odevler/${a.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 transition hover:border-zinc-900 dark:border-zinc-800 dark:hover:border-zinc-300">
                   <span>
                     <span className="font-medium">{a.title}</span>
                     {a.type === AssignmentType.PUZZLES && <span className="ml-2 rounded bg-zinc-100 px-1.5 py-0.5 text-xs dark:bg-zinc-800">Bulmaca</span>}

@@ -45,7 +45,7 @@ async function Course({ params }: { params: Params }) {
       ) : (
         <ol className="flex flex-col gap-2">
           {lessons.map((l, i) => (
-            <li key={l.id} className="flex items-center gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
+            <li key={l.id} className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-3 dark:border-zinc-800">
               <MoveButtons up={i > 0 ? moveCourseLessonAction.bind(null, l.id, -1) : null} down={i < lessons.length - 1 ? moveCourseLessonAction.bind(null, l.id, 1) : null} />
               <span className="w-6 shrink-0 text-right text-sm tabular-nums text-zinc-500">{i + 1}.</span>
               <Link href={`/mufredat/ders/${l.id}`} className="min-w-0 flex-1 hover:underline">

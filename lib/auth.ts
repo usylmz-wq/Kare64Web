@@ -138,7 +138,9 @@ export async function createSession(payload: SessionPayload) {
   const token = await encryptSession(payload);
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true, // JavaScript okuyamaz → XSS ile çalınamaz
-    secure: process.env.NODE_ENV === "production", // canlıda sadece HTTPS
+    // Canlıda sadece HTTPS. İstisna: ALLOW_HTTP=1 → yerel ağ denemesi (HTTPS yok). İnternete açık sunucuda KULLANMA:
+    // şifresiz HTTP'de oturum anahtarı aynı ağdaki biri tarafından okunabilir.
+    secure: process.env.NODE_ENV === "production" && process.env.ALLOW_HTTP !== "1",
     sameSite: "lax", // başka sitelerden gelen form gönderimlerinde cookie gitmez
     path: "/",
     maxAge: SESSION_MAX_AGE_SEC,

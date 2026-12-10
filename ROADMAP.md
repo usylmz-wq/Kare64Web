@@ -137,6 +137,7 @@ Biten adımı test et, git commit at, sonra sonrakine geç.
 - [ ] **11.3 Alan adı + HTTPS** (WebSocket desteği olan reverse proxy, ör. Caddy/Nginx) _(Caddyfile hazır — alan adı alınınca)_
 - [x] **11.4 Otomatik veritabanı yedeği**
 - [x] **11.5 KVKK**: aydınlatma metni, veli onayı akışı, veri silme (anonimleştirme)
+- [x] **11.6 Yerel ağda deneme**: `scripts/start-lan.ps1` (canlı mod, `ALLOW_HTTP=1`), bkz. DEPLOY.md "Seçenek 0"
 
 ## Faz 12 — Bulmaca oyunları
 _(Ürün kararı 2026-11-28: kulüp sistemi kalır; satranc365 tarzı öğrenme özellikleri kulüp üyelerine eklenir.)_
@@ -176,7 +177,19 @@ fikir ilhamı alınan sistemden farklı olsun. Özellik fikirleri alınır; ad, 
 - [x] **16.4 Sunum modu**: bulmacayı/pozisyonu büyük ekranda sınıfa göster, çözümü adım adım aç (akıllı tahta için)
 - [x] **16.5 Müfredat + Ders Anlat**: konu → ders → adımlar (pozisyon + açıklama); eğitmen derste sunum modunda anlatır,
   ders programındaki derse bağlanır (şema değişikliği)
-- [ ] **16.6 Açılışlar**: açılış kütüphanesi (kulübe ait), hamle ağacı, öğrenciye açılış antrenmanı
+- [x] **16.6 Açılışlar**: açılış kütüphanesi (kulübe ait), hamle ağacı, öğrenciye açılış antrenmanı
+
+## Faz 17 — Eksikler ve görünüm (örnek sistemle karşılaştırma)
+_(Karar 2026-12-09: önce görünüm, sonra özellikler. Ana renk = kulübün rengi (`Club.primaryColor`).
+Mesajlaşma şimdilik yok. Dil seçimi ve maskot yapılmayacak.)_
+
+- [x] **17.1 Görsel yenileme**: açık gri zemin + gölgeli beyaz kartlar, kulüp rengiyle vurgu (düğme, seçili menü), renkli ikonlar, avatar
+- [x] **17.2 Menü gruplama**: yan menü başlıklar altında (Öğretim, Açılış & Kütüphane, Ödev, Analiz, Canlı, Kulüp)
+- [x] **17.3 Ders İlerlemesi**: sınıf × müfredat dersi — hangisi işlendi (ders programı bağlantısından)
+- [x] **17.4 Ödev Takip tablosu**: öğrenciler × ödevler (yaptı / yapmadı / not)
+- [x] **17.5 Açılış seviyeleri**: Temel / İleri / Usta Hazırlık (şema değişikliği)
+- [x] **17.6 Simultane**: eğitmen tüm sınıfa karşı aynı anda (her öğrenciye tahta, saatsiz + puansız, oyunlar kaydedilir; /simultane)
+- [x] **17.7 Hafıza Oyunu**: pozisyonu birkaç saniye göster, öğrenci taşları yerine koysun
 
 ## Ertelenenler
 

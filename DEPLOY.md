@@ -4,6 +4,20 @@
 `.env.example` dosyasına bak. Gerekenler: `DATABASE_URL`, `SESSION_SECRET` (uzun rastgele anahtar).
 Canlıda `SESSION_SECRET` geliştirmedekinden **farklı** olmalı.
 
+## Seçenek 0 — Yerel ağda deneme (internet yok, HTTPS yok)
+Kulüpte aynı Wi-Fi'deki cihazlarla (akıllı tahta, tabletler) gerçek kullanım denemesi için.
+
+1. Bir kez, **yönetici** PowerShell'de güvenlik duvarı izni:
+   ```powershell
+   New-NetFirewallRule -DisplayName "Kare64 (yerel ağ)" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Private,Public -RemoteAddress LocalSubnet
+   ```
+   (`-RemoteAddress LocalSubnet`: sadece aynı ağdaki cihazlar bağlanabilir, internetten değil.)
+2. Başlat: `powershell -ExecutionPolicy Bypass -File scripts\start-lan.ps1` → ekranda yazan
+   `http://192.168.x.x:3000` adresini cihazlarda aç.
+3. `ALLOW_HTTP=1` sayesinde HTTPS olmadan giriş yapılabilir. Bu yüzden **sadece güvendiğin kulüp ağında** kullan;
+   açık/misafir Wi-Fi'de aynı ağdaki biri oturum anahtarını okuyabilir.
+4. Bilgisayar kapanınca / uykuya geçince site de kapanır (Güç ayarlarından uykuyu kapat).
+
 ## Seçenek A — VPS + Docker (önerilen)
 Gerekenler: Linux VPS (2 GB+ RAM; SQL Server en az 2 GB ister), Docker, alan adı.
 

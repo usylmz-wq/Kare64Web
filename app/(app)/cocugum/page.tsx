@@ -87,7 +87,7 @@ async function Child({ id, name, rating, clubId, tz, payments }: { id: string; n
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[["Kulüp puanı", rating], ["Devam (60 gün)", attend.rate === null ? "—" : `%${attend.rate}`], ["Gelmediği ders", attend.absent], ["Bekleyen ödev", assignments.filter((a) => !a.submission && (!a.dueAt || a.dueAt >= now)).length]].map(([l, x]) => (
-          <div key={l} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800"><p className="text-sm text-zinc-500">{l}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{x}</p></div>
+          <div key={l} className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 dark:border-zinc-800"><p className="text-sm text-zinc-500">{l}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{x}</p></div>
         ))}
       </div>
       <div className="grid gap-x-6 md:grid-cols-2">

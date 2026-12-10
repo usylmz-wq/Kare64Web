@@ -44,7 +44,7 @@ export function StepEditor({ courseLessonId, initial, onCancelHref }: { courseLe
   }
 
   const tab = (p: "setup" | "moves", label: string) => (
-    <button type="button" onClick={() => setPhase(p)} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${phase === p ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "border border-zinc-300 dark:border-zinc-700"}`}>
+    <button type="button" onClick={() => setPhase(p)} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${phase === p ? "bg-brand text-white" : "border border-zinc-300 dark:border-zinc-700"}`}>
       {label}
     </button>
   );

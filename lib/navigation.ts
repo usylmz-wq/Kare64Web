@@ -8,7 +8,7 @@ import { Role } from "./constants";
 
 export type IconName =
   | "home" | "settings" | "users" | "groups" | "calendar" | "check"
-  | "book" | "puzzle" | "game" | "trophy" | "megaphone" | "child" | "shield" | "wallet" | "chart" | "star" | "learn" | "award" | "layers";
+  | "book" | "puzzle" | "game" | "trophy" | "megaphone" | "child" | "shield" | "wallet" | "chart" | "star" | "learn" | "award" | "layers" | "branch";
 
 export type NavItem = { href: string; label: string; icon: IconName; soon?: boolean };
 export type NavSection = { title?: string; items: NavItem[] };
@@ -21,11 +21,14 @@ const I = {
   announcements: { href: "/duyurular", label: "Duyurular", icon: "megaphone" },
   materials: { href: "/materyaller", label: "Materyaller", icon: "book" },
   curriculum: { href: "/mufredat", label: "Müfredat", icon: "layers" },
+  progress: { href: "/ders-ilerlemesi", label: "Ders ilerlemesi", icon: "chart" },
   assignments: { href: "/odevler", label: "Ödevler", icon: "check" },
   learn: { href: "/ogren", label: "Öğren", icon: "learn" },
   puzzles: { href: "/bulmacalar", label: "Bulmacalar", icon: "puzzle" },
+  openings: { href: "/acilislar", label: "Açılışlar", icon: "branch" },
   analysis: { href: "/analiz", label: "Analiz", icon: "chart" },
   play: { href: "/oyna", label: "Canlı oyun", icon: "game" },
+  simul: { href: "/simultane", label: "Simultane", icon: "groups" },
   tournaments: { href: "/turnuvalar", label: "Turnuvalar", icon: "trophy" },
   leaderboard: { href: "/liderlik", label: "Liderlik", icon: "star" },
   stars: { href: "/yildizlar", label: "Yıldızlar", icon: "award" },
@@ -33,21 +36,40 @@ const I = {
   settings: { href: "/ayarlar", label: "Kulüp ayarları", icon: "settings" },
 } satisfies Record<string, NavItem>;
 
-const BY_ROLE: Record<Role, NavItem[]> = {
-  ADMIN: [I.members, I.groups, I.schedule, I.attendance, I.curriculum, I.announcements, I.materials, I.assignments, I.learn, I.puzzles, I.play, I.analysis, I.tournaments, I.leaderboard, I.stars, I.fees, I.settings],
-  COACH: [{ ...I.groups, label: "Sınıflarım" }, I.schedule, I.attendance, I.curriculum, I.announcements, I.materials, I.assignments, I.learn, I.puzzles, I.play, I.analysis, I.tournaments, I.leaderboard, I.stars],
-  STUDENT: [
-    { href: "/ilerleme", label: "İlerlemem", icon: "chart" },
-    { ...I.schedule, label: "Ders programım" },
-    { ...I.assignments, label: "Ödevlerim" },
-    I.learn, I.puzzles, I.play, I.analysis, I.tournaments, I.leaderboard, I.stars, I.announcements, I.materials,
+// 17.2 Menü grupları: uzun düz liste yerine başlıklar altında (Öğretim, Çalışma, Oyun, Kulüp…)
+const BY_ROLE: Record<Role, NavSection[]> = {
+  ADMIN: [
+    { title: "Öğretim", items: [I.groups, I.schedule, I.attendance, I.curriculum, I.progress, I.assignments, I.stars] },
+    { title: "Çalışma", items: [I.learn, I.puzzles, I.openings, I.analysis] },
+    { title: "Oyun", items: [I.play, I.simul, I.tournaments, I.leaderboard] },
+    { title: "Kulüp", items: [I.members, I.announcements, I.materials, I.fees, I.settings] },
   ],
-  PARENT: [{ href: "/cocugum", label: "Çocuğum", icon: "child" }, I.schedule, I.stars, I.announcements],
+  COACH: [
+    { title: "Öğretim", items: [{ ...I.groups, label: "Sınıflarım" }, I.schedule, I.attendance, I.curriculum, I.progress, I.assignments, I.stars] },
+    { title: "Çalışma", items: [I.learn, I.puzzles, I.openings, I.analysis] },
+    { title: "Oyun", items: [I.play, I.simul, I.tournaments, I.leaderboard] },
+    { title: "Kulüp", items: [I.announcements, I.materials] },
+  ],
+  STUDENT: [
+    {
+      title: "Benim",
+      items: [
+        { href: "/ilerleme", label: "İlerlemem", icon: "chart" },
+        { ...I.schedule, label: "Ders programım" },
+        { ...I.assignments, label: "Ödevlerim" },
+        I.stars,
+      ],
+    },
+    { title: "Çalışma", items: [I.learn, I.puzzles, I.openings, I.analysis] },
+    { title: "Oyun", items: [I.play, I.simul, I.tournaments, I.leaderboard] },
+    { title: "Kulüp", items: [I.announcements, I.materials] },
+  ],
+  PARENT: [{ title: "Kulüp", items: [{ href: "/cocugum", label: "Çocuğum", icon: "child" }, I.schedule, I.stars, I.announcements] }],
 };
 
 export function getNavSections(role: Role | null, isSuperAdmin: boolean): NavSection[] {
   const sections: NavSection[] = [{ items: [{ href: "/", label: "Panel", icon: "home" }] }];
-  if (role) sections.push({ title: "Kulüp", items: BY_ROLE[role] });
+  if (role) sections.push(...BY_ROLE[role]);
   if (isSuperAdmin) {
     sections.push({
       title: "Platform",

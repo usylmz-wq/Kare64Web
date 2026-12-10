@@ -160,3 +160,13 @@ export const StarReasonLabel: Record<StarReason, string> = {
 export const StepType = { EXPLAIN: "EXPLAIN", QUIZ: "QUIZ" } as const;
 export type StepType = (typeof StepType)[keyof typeof StepType];
 export const StepTypeLabel: Record<StepType, string> = { EXPLAIN: "Anlatım", QUIZ: "Soru" };
+
+// 17.5 Açılış seviyeleri (kütüphanede sekme olarak gösterilir, sıra önemli)
+export const OpeningLevel = { BASIC: "BASIC", ADVANCED: "ADVANCED", MASTER: "MASTER" } as const;
+export type OpeningLevel = (typeof OpeningLevel)[keyof typeof OpeningLevel];
+export const OpeningLevelLabel: Record<OpeningLevel, string> = { BASIC: "Temel", ADVANCED: "İleri", MASTER: "Usta Hazırlık" };
+export const isOpeningLevel = (s: string): s is OpeningLevel => s in OpeningLevelLabel;
+
+// 17.6 Simultane
+export const SimulStatus = { ACTIVE: "ACTIVE", FINISHED: "FINISHED" } as const;
+export type SimulStatus = (typeof SimulStatus)[keyof typeof SimulStatus];

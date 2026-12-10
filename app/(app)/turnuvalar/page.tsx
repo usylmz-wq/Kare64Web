@@ -39,7 +39,7 @@ async function Tournaments() {
         <ul className="flex flex-col gap-2">
           {list.map((t) => (
             <li key={t.id}>
-              <Link href={`/turnuvalar/${t.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 p-4 hover:border-zinc-900 dark:border-zinc-800 dark:hover:border-zinc-300">
+              <Link href={`/turnuvalar/${t.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 hover:border-zinc-900 dark:border-zinc-800 dark:hover:border-zinc-300">
                 <span>
                   <span className="font-medium">{t.name}</span>
                   <span className="block text-sm text-zinc-500">

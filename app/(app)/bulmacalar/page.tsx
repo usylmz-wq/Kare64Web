@@ -46,6 +46,7 @@ async function Puzzles() {
             <Link href="/bulmacalar/gunun" className={secondaryButtonClass}>🧩 Günün bulmacası</Link>
             <Link href="/bulmacalar/yaris" className={secondaryButtonClass}>⚡ Yarış</Link>
             <Link href="/bulmacalar/duello" className={secondaryButtonClass}>⚔️ Düello</Link>
+            <Link href="/bulmacalar/hafiza" className={secondaryButtonClass}>🧠 Hafıza</Link>
             <Link href="/bulmacalar/istatistik" className={secondaryButtonClass}>İstatistikler</Link>
             {isStaff && <Link href="/bulmacalar/yeni" className={secondaryButtonClass}>Bulmaca oluştur</Link>}
           </div>
@@ -54,7 +55,7 @@ async function Puzzles() {
 
       <div className="grid grid-cols-3 gap-3">
         {[["Deneme", stats.total], ["Çözülen", stats.uniqueSolved], ["Başarı", stats.rate === null ? "—" : `%${stats.rate}`]].map(([l, n]) => (
-          <div key={l} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+          <div key={l} className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 dark:border-zinc-800">
             <p className="text-sm text-zinc-500">{l}</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">{n}</p>
           </div>

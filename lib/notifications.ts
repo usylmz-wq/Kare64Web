@@ -30,10 +30,10 @@ export async function getNotifications(v: Viewer): Promise<Notification[]> {
       select: { id: true, title: true, createdAt: true },
       take: 10,
     }),
-    // Başlamış turnuva oyunu (her zaman en üstte)
+    // Başlamış turnuva veya simultane (17.6) oyunu (her zaman en üstte)
     db.game.findFirst({
-      where: { status: GameStatus.ACTIVE, pairingId: { not: null }, OR: [{ whiteId: v.userId }, { blackId: v.userId }] },
-      select: { id: true, createdAt: true },
+      where: { status: GameStatus.ACTIVE, OR: [{ pairingId: { not: null } }, { simulId: { not: null } }], AND: { OR: [{ whiteId: v.userId }, { blackId: v.userId }] } },
+      select: { id: true, createdAt: true, simulId: true },
     }),
     // 16.3: öğrencinin kazandığı yıldızlar
     v.role === Role.STUDENT
@@ -46,7 +46,7 @@ export async function getNotifications(v: Viewer): Promise<Notification[]> {
     ...announcements.map((a) => ({ id: `d:${a.id}`, text: `Duyuru: ${a.title}`, href: "/duyurular", at: a.createdAt.getTime() })),
     ...stars.map((s) => ({ id: `s:${s.id}`, text: `⭐ Yıldız kazandın: ${StarReasonLabel[s.reason as StarReason] ?? s.reason}`, href: "/yildizlar", at: s.createdAt.getTime() })),
   ].sort((x, y) => y.at - x.at);
-  if (tourGame) items.unshift({ id: `g:${tourGame.id}`, text: "Turnuva oyunun başladı — oynamaya git", href: `/oyna/${tourGame.id}`, at: tourGame.createdAt.getTime(), urgent: true });
+  if (tourGame) items.unshift({ id: `g:${tourGame.id}`, text: tourGame.simulId ? "Simultane başladı — tahtana git" : "Turnuva oyunun başladı — oynamaya git", href: tourGame.simulId ? `/simultane/${tourGame.simulId}` : `/oyna/${tourGame.id}`, at: tourGame.createdAt.getTime(), urgent: true });
   return items.slice(0, 15);
 }
 

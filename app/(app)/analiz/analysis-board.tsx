@@ -128,7 +128,7 @@ export function AnalysisBoard({ initialFen, initialMoves = [], title, canMakePuz
 
       <div className="flex min-w-0 flex-1 flex-col gap-3 lg:max-w-sm">
         {title && <p className="font-semibold">{title}</p>}
-        <div className="rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
+        <div className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-3 dark:border-zinc-800">
           <div className="flex items-center justify-between">
             <label className="flex items-center gap-2 text-sm font-medium">
               <input type="checkbox" checked={engineOn} onChange={(e) => setEngineOn(e.target.checked)} /> Stockfish
@@ -142,7 +142,7 @@ export function AnalysisBoard({ initialFen, initialMoves = [], title, canMakePuz
           )}
         </div>
 
-        <div className="max-h-72 overflow-auto rounded-xl border border-zinc-200 p-3 font-mono text-sm dark:border-zinc-800">
+        <div className="max-h-72 overflow-auto rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-3 font-mono text-sm dark:border-zinc-800">
           {san.length === 0 ? <span className="text-zinc-400">Tahtada hamle yap ya da PGN yükle</span> : (
             <ol className="grid grid-cols-[2rem_1fr_1fr] gap-y-0.5">
               {Array.from({ length: Math.ceil(san.length / 2) }, (_, i) => (
@@ -153,7 +153,7 @@ export function AnalysisBoard({ initialFen, initialMoves = [], title, canMakePuz
                     if (idx >= san.length) return <span key={k} />;
                     const mk = marks[idx]?.mark;
                     return (
-                      <button key={k} onClick={() => setPly(idx + 1)} className={`rounded px-1 text-left ${ply === idx + 1 ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}>
+                      <button key={k} onClick={() => setPly(idx + 1)} className={`rounded px-1 text-left ${ply === idx + 1 ? "bg-brand text-white" : "hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}>
                         {san[idx]}{mk && <span className={`ml-0.5 font-bold ${ply === idx + 1 ? "" : MARK_CLASS[mk]}`}>{mk}</span>}
                       </button>
                     );
@@ -166,9 +166,9 @@ export function AnalysisBoard({ initialFen, initialMoves = [], title, canMakePuz
 
         {/* 14.3 Oyun incelemesi */}
         {moves.length > 1 && (
-          <div className="rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
+          <div className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-3 dark:border-zinc-800">
             {!review ? (
-              <button onClick={runReview} className="w-full rounded-lg bg-zinc-900 py-2 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">🔍 Oyunu incele (hataları bul)</button>
+              <button onClick={runReview} className="w-full rounded-lg bg-brand py-2 text-sm font-medium text-white transition hover:brightness-110">🔍 Oyunu incele (hataları bul)</button>
             ) : !review.done ? (
               <div>
                 <p className="text-sm">İnceleniyor… %{review.progress}</p>

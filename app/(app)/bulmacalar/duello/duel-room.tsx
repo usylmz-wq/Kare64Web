@@ -84,7 +84,7 @@ export function DuelRoom() {
           )}
         </div>
         <div className="flex flex-col gap-3 lg:w-64">
-          <div className={`rounded-xl p-4 text-center font-mono text-4xl tabular-nums ${left <= 15 ? "bg-red-600 text-white" : "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"}`}>
+          <div className={`rounded-xl p-4 text-center font-mono text-4xl tabular-nums ${left <= 15 ? "bg-red-600 text-white" : "bg-brand text-white"}`}>
             {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
           </div>
           {[mine, opp].map((s) => (
@@ -118,19 +118,19 @@ export function DuelRoom() {
         </div>
       ))}
       {outgoing && (
-        <div className="flex items-center justify-between rounded-xl border border-zinc-200 p-4 text-sm dark:border-zinc-800">
+        <div className="flex items-center justify-between rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 text-sm dark:border-zinc-800">
           <span>Rakibin yanıtı bekleniyor…</span>
           <button onClick={() => { socket.emit("duel:decline", { id: outgoing }); setOutgoing(null); }} className="text-zinc-500 underline">İptal</button>
         </div>
       )}
       {msg && <p className="text-sm text-amber-700 dark:text-amber-400">{msg}</p>}
 
-      <section className="rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
+      <section className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-5 dark:border-zinc-800">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold">Çevrimiçi üyeler ({others.length})</h2>
           <div className="flex gap-1 text-sm">
             {[120, 180, 300].map((s) => (
-              <button key={s} onClick={() => setSeconds(s)} className={`rounded-md px-2.5 py-1 ${seconds === s ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "border border-zinc-300 dark:border-zinc-700"}`}>{s / 60} dk</button>
+              <button key={s} onClick={() => setSeconds(s)} className={`rounded-md px-2.5 py-1 ${seconds === s ? "bg-brand text-white" : "border border-zinc-300 dark:border-zinc-700"}`}>{s / 60} dk</button>
             ))}
           </div>
         </div>

@@ -40,7 +40,7 @@ async function Review({ params }: { params: Params }) {
         title={`${g.white.name} – ${g.black.name}`}
         back={["/oyunlar", "Oyun geçmişi"]}
         sub={`${RES[g.result ?? ""] ?? g.status} · ${g.initialSec / 60}+${g.incrementSec} · ${formatDate(g.createdAt, v.tz, false)}`}
-        action={<Link href={`/analiz?oyun=${g.id}`} className="rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">🔍 Analiz et / hataları bul</Link>}
+        action={<Link href={`/analiz?oyun=${g.id}`} className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white transition hover:brightness-110">🔍 Analiz et / hataları bul</Link>}
       />
       <PgnViewer
         moves={g.moves.split(" ").filter(Boolean)}

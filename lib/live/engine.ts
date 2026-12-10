@@ -44,10 +44,13 @@ export const colorOf = (g: Pick<GameRow, "whiteId" | "blackId">, userId: string)
   g.whiteId === userId ? "w" : g.blackId === userId ? "b" : null;
 
 // Şu anki gerçek kalan süreler (sırası gelenin saati işliyor)
+// initialSec = 0 → saatsiz oyun (17.6 simultane): süre işlemez, kimse süreden kaybetmez
+export const isUntimed = (g: Pick<GameRow, "initialSec">) => g.initialSec === 0;
+
 export function clocksAt(g: GameRow, now: number) {
   let white = g.whiteTimeMs;
   let black = g.blackTimeMs;
-  if (g.status === GameStatus.ACTIVE && g.lastMoveAt) {
+  if (g.status === GameStatus.ACTIVE && g.lastMoveAt && !isUntimed(g)) {
     const elapsed = now - g.lastMoveAt.getTime();
     const turn = movesOf(g).length % 2 === 0 ? "w" : "b";
     if (turn === "w") white -= elapsed;
@@ -97,7 +100,7 @@ export function applyMove(g: GameRow, userId: string, uci: string, now: number):
 
   const clocks = clocksAt(g, now);
   const left = color === "w" ? clocks.white : clocks.black;
-  if (g.lastMoveAt && left <= 0) return { ok: false, error: "Süren doldu." };
+  if (g.lastMoveAt && left <= 0 && !isUntimed(g)) return { ok: false, error: "Süren doldu." };
 
   let move;
   try {
@@ -106,7 +109,7 @@ export function applyMove(g: GameRow, userId: string, uci: string, now: number):
     return { ok: false, error: "Kural dışı hamle." };
   }
   const played = move.from + move.to + (move.promotion ?? "");
-  const inc = g.incrementSec * 1000;
+  const inc = isUntimed(g) ? 0 : g.incrementSec * 1000;
   // Saat ilk hamleden sonra başlar: ilk hamlede süre düşülmez
   const whiteTimeMs = color === "w" ? (g.lastMoveAt ? clocks.white + inc : g.whiteTimeMs) : clocks.white;
   const blackTimeMs = color === "b" ? clocks.black + inc : clocks.black;

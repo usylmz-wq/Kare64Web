@@ -10,9 +10,9 @@ import type { Server as HttpServer } from "node:http";
 import { Server, type Socket } from "socket.io";
 import { prisma, dbForClub } from "../tenant-db";
 import { decryptSession, SESSION_COOKIE } from "../session";
-import { GameResult, GameStatus, Role, Termination, parseClubSettings } from "../constants";
+import { GameResult, GameStatus, Role, SimulStatus, Termination, parseClubSettings } from "../constants";
 import { eloChanges } from "./elo";
-import { applyMove, buildPgn, clocksAt, colorOf, movesOf, rebuild, resultScore, timeoutOutcome, type GameRow } from "./engine";
+import { applyMove, buildPgn, clocksAt, colorOf, isUntimed, movesOf, rebuild, resultScore, timeoutOutcome, type GameRow } from "./engine";
 import { onTournamentGameFinished } from "../tournament/service";
 import { registerDuel } from "./duel";
 
@@ -66,7 +66,7 @@ function onlineUsers(clubId: string) {
 async function activeGames(clubId: string) {
   const games = await dbForClub(clubId).game.findMany({
     where: { status: GameStatus.ACTIVE },
-    select: { id: true, initialSec: true, incrementSec: true, white: { select: { id: true, name: true } }, black: { select: { id: true, name: true } } },
+    select: { id: true, initialSec: true, incrementSec: true, simulId: true, white: { select: { id: true, name: true } }, black: { select: { id: true, name: true } } },
     orderBy: { createdAt: "desc" },
   });
   return games;
@@ -116,6 +116,8 @@ async function gameState(g: LoadedGame) {
     running: g.status === GameStatus.ACTIVE && !!g.lastMoveAt,
     serverNow: now,
     initialSec: g.initialSec,
+    untimed: isUntimed(g),
+    simulId: g.simulId,
     incrementSec: g.incrementSec,
     rated: g.rated,
     status: g.status,
@@ -170,8 +172,16 @@ async function finishGame(clubId: string, gameId: string, result: string, termin
   });
   // 9.4 Turnuva oyunuysa eşleşmenin sonucunu yaz ve puan tablosunu güncelle
   if (g.pairingId) await onTournamentGameFinished(g.pairingId, result);
+  // 17.6 Simultanenin son tahtası da bittiyse simultane biter
+  if (g.simulId) await finishSimulIfDone(clubId, g.simulId);
   await pushState(clubId, gameId);
   await broadcastLobby(clubId);
+}
+
+async function finishSimulIfDone(clubId: string, simulId: string) {
+  const db = dbForClub(clubId);
+  const left = await db.game.count({ where: { simulId, status: GameStatus.ACTIVE } });
+  if (left === 0) await db.simul.updateMany({ where: { id: simulId, status: SimulStatus.ACTIVE }, data: { status: SimulStatus.FINISHED, endedAt: new Date() } });
 }
 
 // Bitişte saatleri o anki değere sabitle
@@ -201,7 +211,7 @@ function clearGameTimers(gameId: string) {
 // ── 8.5 Saat: sırası gelen oyuncunun süresi bitince oyunu bitir ──
 function scheduleFlag(clubId: string, g: GameRow) {
   clearTimeout(flagTimers.get(g.id));
-  if (g.status !== GameStatus.ACTIVE || !g.lastMoveAt) return;
+  if (g.status !== GameStatus.ACTIVE || !g.lastMoveAt || isUntimed(g)) return; // saatsiz (simultane) → süre bitimi yok
   const c = clocksAt(g, Date.now());
   const turn = movesOf(g).length % 2 === 0 ? "w" : "b";
   const left = turn === "w" ? c.white : c.black;
@@ -219,10 +229,10 @@ async function checkFlag(clubId: string, gameId: string) {
 }
 
 // İlk hamleler yapılmazsa oyun iptal (puan değişmez)
-function scheduleAbort(clubId: string, g: GameRow & { pairingId?: string | null }) {
+function scheduleAbort(clubId: string, g: GameRow & { pairingId?: string | null; simulId?: string | null }) {
   clearTimeout(abortTimers.get(g.id));
-  // Turnuva oyunları iptal olmaz (gelmeyen oyuncu bağlantı kuralıyla hükmen kaybeder)
-  if (g.pairingId || movesOf(g).length >= 2 || g.status !== GameStatus.ACTIVE) return;
+  // Turnuva oyunları iptal olmaz (gelmeyen oyuncu bağlantı kuralıyla hükmen kaybeder); simultane de iptal olmaz
+  if (g.pairingId || g.simulId || movesOf(g).length >= 2 || g.status !== GameStatus.ACTIVE) return;
   abortTimers.set(g.id, setTimeout(() => void abortGame(clubId, g.id), ABORT_IF_NO_MOVE_MS));
 }
 
@@ -236,7 +246,7 @@ function scheduleAbandon(clubId: string, gameId: string, userId: string) {
       abandonTimers.delete(key);
       if (connectedPlayers(gameId).has(userId)) return;
       const g = await loadGame(clubId, gameId);
-      if (!g || g.status !== GameStatus.ACTIVE) return;
+      if (!g || g.status !== GameStatus.ACTIVE || g.simulId) return; // simultanede bağlantı kopması kuralı yok
       if (movesOf(g).length < 2 && !g.pairingId) return abortGame(clubId, gameId); // serbest oyun başlamadan kopma → iptal
       const loser = colorOf(g, userId);
       await finishGame(clubId, gameId, loser === "w" ? GameResult.BLACK_WIN : GameResult.WHITE_WIN, Termination.ABANDONED);
@@ -256,7 +266,8 @@ async function restoreTimers() {
   for (const g of games) {
     scheduleFlag(g.clubId, g);
     scheduleAbort(g.clubId, g);
-    // Oyuncular yeniden bağlanmazsa bağlantı kopması kuralı işler
+    // Oyuncular yeniden bağlanmazsa bağlantı kopması kuralı işler (simultanede yok: eğitmen tahtaları tek sayfadan oynar)
+    if (g.simulId) continue;
     scheduleAbandon(g.clubId, g.id, g.whiteId);
     scheduleAbandon(g.clubId, g.id, g.blackId);
   }
@@ -398,13 +409,13 @@ export function attachLiveServer(httpServer: HttpServer) {
       const g = await loadGame(me.clubId, String(p?.gameId));
       const color = g && colorOf(g, me.userId);
       if (!g || !color || g.status !== GameStatus.ACTIVE) return;
-      if (movesOf(g).length < 2 && !g.pairingId) return abortGame(me.clubId, g.id);
+      if (movesOf(g).length < 2 && !g.pairingId && !g.simulId) return abortGame(me.clubId, g.id);
       await finishGame(me.clubId, g.id, color === "w" ? GameResult.BLACK_WIN : GameResult.WHITE_WIN, Termination.RESIGNATION);
     });
 
     socket.on("game:abort", async (p) => {
       const g = await loadGame(me.clubId, String(p?.gameId));
-      if (g && !g.pairingId && colorOf(g, me.userId) && g.status === GameStatus.ACTIVE && movesOf(g).length < 2) await abortGame(me.clubId, g.id);
+      if (g && !g.pairingId && !g.simulId && colorOf(g, me.userId) && g.status === GameStatus.ACTIVE && movesOf(g).length < 2) await abortGame(me.clubId, g.id);
     });
 
     socket.on("game:draw", async (p) => {
@@ -441,7 +452,7 @@ export function attachLiveServer(httpServer: HttpServer) {
       if (connectedPlayers(gameId).has(me.userId)) return;
       void (async () => {
         const g = await loadGame(me.clubId, gameId);
-        if (g && g.status === GameStatus.ACTIVE && colorOf(g, me.userId)) {
+        if (g && g.status === GameStatus.ACTIVE && !g.simulId && colorOf(g, me.userId)) {
           scheduleAbandon(me.clubId, gameId, me.userId);
           await pushState(me.clubId, gameId);
         }

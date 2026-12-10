@@ -19,6 +19,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  /* 17.1 Ana renk: kulübün rengi (AppShell --brand değişkenini koyar; yoksa zümrüt yeşili) */
+  --color-brand: var(--brand, #059669);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

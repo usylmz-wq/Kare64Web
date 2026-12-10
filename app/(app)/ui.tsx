@@ -13,7 +13,7 @@ export function PageTitle({ title, sub, back, action }: { title: string; sub?: R
       {back && <Link href={back[0]} className="text-sm text-zinc-500 hover:underline print:hidden">← {back[1]}</Link>}
       <div className={`flex flex-wrap items-end justify-between gap-3 ${back ? "mt-3" : ""}`}>
         <div>
-          <h1 className="text-2xl font-semibold">{title}</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
           {sub && <p className="mt-1 text-sm text-zinc-500">{sub}</p>}
         </div>
         {action}
@@ -24,7 +24,7 @@ export function PageTitle({ title, sub, back, action }: { title: string; sub?: R
 
 export function Section({ title, hint, children, className = "" }: { title?: string; hint?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={`mt-6 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800 ${className}`}>
+    <section className={`mt-6 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-5 dark:border-zinc-800 ${className}`}>
       {title && <h2 className="font-semibold">{title}</h2>}
       {hint && <p className="mt-1 text-sm text-zinc-500">{hint}</p>}
       <div className={title || hint ? "mt-3" : ""}>{children}</div>
@@ -41,10 +41,10 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-zinc-300";
+  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 dark:border-zinc-700 dark:bg-zinc-900";
 
 export const primaryButtonClass =
-  "rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300";
+  "rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:brightness-110 disabled:opacity-60";
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (

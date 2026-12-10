@@ -157,7 +157,7 @@ async function MemberDetail({ params }: { params: Params }) {
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="mt-6 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
+    <section className="mt-6 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-5 dark:border-zinc-800">
       <h2 className="font-semibold">{title}</h2>
       {hint && <p className="mt-1 text-sm text-zinc-500">{hint}</p>}
       <div className="mt-3">{children}</div>

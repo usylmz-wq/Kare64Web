@@ -14,6 +14,7 @@ type State = {
   clocks: { white: number; black: number }; running: boolean; serverNow: number; initialSec: number; incrementSec: number;
   rated: boolean; status: string; result: string | null; termination: string | null; drawOfferBy: string | null;
   ratingChanges: { white: number | null; black: number | null }; disconnectGraceMs: number;
+  untimed: boolean; simulId: string | null; // 17.6 simultane: saatsiz, iptal/kopma kuralı yok
 };
 
 const TERMINATION: Record<string, string> = {
@@ -26,16 +27,21 @@ function fmt(ms: number) {
   return s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-function Clock({ player, ms, ticking, flagLow, warn }: { player: Player & { symbol: string }; ms: number; ticking: boolean; flagLow: boolean; warn: boolean }) {
+function Clock({ player, ms, ticking, flagLow, warn, untimed }: { player: Player & { symbol: string }; ms: number; ticking: boolean; flagLow: boolean; warn: boolean; untimed: boolean }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="text-sm font-medium">
         {player.symbol} {player.name} {player.rating !== null && <span className="text-zinc-500">({player.rating})</span>}
         {warn && <span className="ml-2 text-xs text-red-600 dark:text-red-400">bağlantı koptu</span>}
       </span>
-      <span className={`rounded-lg px-3 py-1.5 font-mono text-xl tabular-nums ${ticking ? (flagLow ? "bg-red-600 text-white" : "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900") : "bg-zinc-100 dark:bg-zinc-800"}`}>
-        {fmt(ms)}
-      </span>
+      {untimed ? (
+        // Saatsiz oyun: saat yerine sıranın kimde olduğunu göster
+        <span className={`rounded-lg px-3 py-1.5 text-sm font-medium ${ticking ? "bg-brand text-white" : "bg-zinc-100 text-zinc-400 dark:bg-zinc-800"}`}>{ticking ? "Sırada" : "Bekliyor"}</span>
+      ) : (
+        <span className={`rounded-lg px-3 py-1.5 font-mono text-xl tabular-nums ${ticking ? (flagLow ? "bg-red-600 text-white" : "bg-brand text-white") : "bg-zinc-100 dark:bg-zinc-800"}`}>
+          {fmt(ms)}
+        </span>
+      )}
     </div>
   );
 }
@@ -79,7 +85,7 @@ export function GameRoom({ gameId }: { gameId: string }) {
   const bottom = myColor === "b" ? "b" : "w";
   const top = bottom === "w" ? "b" : "w";
   const playerOf = (c: "w" | "b") => (c === "w" ? state.white : state.black);
-  const canAbort = active && myColor && state.moves.length < 2;
+  const canAbort = active && myColor && state.moves.length < 2 && !state.simulId;
   const offeredByOpponent = state.drawOfferBy && state.drawOfferBy !== me.userId;
 
   function onMove(m: BoardMove) {
@@ -101,9 +107,10 @@ export function GameRoom({ gameId }: { gameId: string }) {
     return {
       player: { ...p, symbol: c === "w" ? "♔" : "♚" },
       ms,
-      ticking: active && state.running && state.turn === c,
+      ticking: active && (state.running || state.untimed) && state.turn === c,
       flagLow: ms < 20_000,
-      warn: !!(active && myColor && p.id !== me.userId && !p.connected),
+      warn: !!(active && myColor && p.id !== me.userId && !p.connected && !state.simulId),
+      untimed: state.untimed,
     };
   };
 
@@ -127,7 +134,14 @@ export function GameRoom({ gameId }: { gameId: string }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-3 lg:max-w-xs">
-        <p className="text-sm text-zinc-500">{state.initialSec / 60}+{state.incrementSec} · {state.rated ? "puanlı" : "puansız"}{!myColor && " · izleyici"}</p>
+        <p className="text-sm text-zinc-500">
+          {state.simulId ? "Simultane · saatsiz" : state.untimed ? "Saatsiz" : `${state.initialSec / 60}+${state.incrementSec}`} · {state.rated ? "puanlı" : "puansız"}{!myColor && " · izleyici"}
+        </p>
+        {state.simulId && active && myColor && (
+          <p className="rounded-lg bg-brand/10 p-3 text-sm text-brand">
+            Eğitmenin aynı anda birçok tahtada oynuyor. Sıra ona geçince biraz beklemen gerekebilir; acele etme, iyi düşün.
+          </p>
+        )}
 
         {resultText && (
           <div className="rounded-xl border border-zinc-300 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-900">
@@ -147,7 +161,7 @@ export function GameRoom({ gameId }: { gameId: string }) {
 
         {active && myColor && (
           <>
-            {active && !opponent.connected && (
+            {active && !opponent.connected && !state.simulId && (
               <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
                 Rakibin bağlantısı koptu. {Math.round(state.disconnectGraceMs / 1000)} saniye içinde dönmezse oyunu kaybeder.
               </p>
@@ -156,7 +170,7 @@ export function GameRoom({ gameId }: { gameId: string }) {
               <div className="rounded-lg border border-blue-300 bg-blue-50 p-3 text-sm dark:border-blue-900 dark:bg-blue-950/40">
                 <p>Rakibin beraberlik teklif ediyor.</p>
                 <div className="mt-2 flex gap-2">
-                  <button onClick={() => socket!.emit("game:draw", { gameId, action: "accept" })} className="rounded-md bg-zinc-900 px-3 py-1 text-white dark:bg-zinc-100 dark:text-zinc-900">Kabul et</button>
+                  <button onClick={() => socket!.emit("game:draw", { gameId, action: "accept" })} className="rounded-md bg-brand px-3 py-1 text-white transition hover:brightness-110">Kabul et</button>
                   <button onClick={() => socket!.emit("game:draw", { gameId, action: "decline" })} className="rounded-md border border-zinc-300 px-3 py-1 dark:border-zinc-700">Reddet</button>
                 </div>
               </div>
@@ -175,11 +189,11 @@ export function GameRoom({ gameId }: { gameId: string }) {
                 </>
               )}
             </div>
-            {!state.running && <p className="text-xs text-zinc-500">Saat ilk hamleden sonra başlar. 60 saniye içinde hamle yapılmazsa oyun iptal olur.</p>}
+            {!state.running && !state.untimed && <p className="text-xs text-zinc-500">Saat ilk hamleden sonra başlar. 60 saniye içinde hamle yapılmazsa oyun iptal olur.</p>}
           </>
         )}
 
-        <div className="max-h-80 overflow-auto rounded-xl border border-zinc-200 p-3 font-mono text-sm dark:border-zinc-800">
+        <div className="max-h-80 overflow-auto rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-3 font-mono text-sm dark:border-zinc-800">
           {state.san.length === 0 ? <span className="text-zinc-400">Henüz hamle yok</span> : (
             <ol className="grid grid-cols-[2rem_1fr_1fr] gap-y-0.5">
               {Array.from({ length: Math.ceil(state.san.length / 2) }, (_, i) => (

@@ -36,7 +36,7 @@ async function SettingsForm() {
 
   return (
     <ActionForm action={saveClubSettings} submitLabel="Kaydet" className="mt-6 flex flex-col gap-6">
-      <section className="grid gap-4 rounded-xl border border-zinc-200 p-5 sm:grid-cols-2 dark:border-zinc-800">
+      <section className="grid gap-4 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-5 sm:grid-cols-2 dark:border-zinc-800">
         <Field label="Kulüp adı"><input name="name" required defaultValue={club.name} className={inputClass} /></Field>
         <Field label="Aylık aidat (₺)" hint="Boş bırakılabilir">
           <input name="monthlyFee" inputMode="decimal" defaultValue={club.monthlyFee?.toString() ?? ""} className={inputClass} />
@@ -49,7 +49,7 @@ async function SettingsForm() {
         </Field>
       </section>
 
-      <section className="rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
+      <section className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-5 dark:border-zinc-800">
         <h2 className="font-semibold">Özellikler</h2>
         <div className="mt-3 flex flex-col gap-3">
           {Object.entries(FEATURE_LABELS).map(([key, [label, hint]]) => (

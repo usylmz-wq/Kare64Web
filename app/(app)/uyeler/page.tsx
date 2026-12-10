@@ -80,7 +80,7 @@ async function MemberList({ searchParams }: { searchParams: Search }) {
         </button>
       </form>
 
-      <div className="mt-4 overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+      <div className="mt-4 overflow-x-auto rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 dark:border-zinc-800">
         <table className="w-full min-w-[560px] text-left text-sm">
           <thead className="bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:bg-zinc-900">
             <tr>
@@ -121,7 +121,7 @@ async function MemberList({ searchParams }: { searchParams: Search }) {
       </div>
       <p className="mt-2 text-xs text-zinc-500">{members.length} kişi</p>
 
-      <section className="mt-8 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
+      <section className="mt-8 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-5 dark:border-zinc-800">
         <h2 className="mb-4 font-semibold">Üye ekle</h2>
         <ActionForm action={addMember} submitLabel="Üye ekle" resetOnSuccess className="grid gap-4 sm:grid-cols-2">
           <Field label="Ad soyad"><input name="name" required className={inputClass} /></Field>

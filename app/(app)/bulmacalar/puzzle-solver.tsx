@@ -156,7 +156,7 @@ export function PuzzleSolver({
           </div>
         )}
         {status !== "play" && (
-          <Link href={nextHref} className="rounded-lg bg-zinc-900 px-4 py-2.5 text-center font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">
+          <Link href={nextHref} className="rounded-lg bg-brand px-4 py-2.5 text-center font-medium text-white transition hover:brightness-110">
             {backHref ? backLabel : "Sıradaki bulmaca →"}
           </Link>
         )}

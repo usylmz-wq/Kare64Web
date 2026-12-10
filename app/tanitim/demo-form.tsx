@@ -1,6 +1,6 @@
 "use client";
 // Demo talep formu (herkese açık). Görünmez "website" alanı bot tuzağı, startedAt hızlı-bot kontrolü.
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { submitDemoAction, type DemoState } from "./actions";
 
@@ -8,7 +8,9 @@ const input = "w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 t
 
 export function DemoForm() {
   const [state, action, pending] = useActionState<DemoState, FormData>(submitDemoAction, {});
-  const [startedAt] = useState(() => Date.now());
+  // Açılış zamanı tarayıcıda alınır (sayfa önceden derlendiği için render sırasında alınamaz)
+  const [startedAt, setStartedAt] = useState(0);
+  useEffect(() => setStartedAt(Date.now()), []);
 
   if (state.success) {
     return (

@@ -59,7 +59,7 @@ async function Stats({ searchParams }: { searchParams: Search }) {
       <PageTitle title="Bulmaca istatistikleri" back={["/bulmacalar", "Bulmacalar"]} sub={target ? `${targetName} istatistiklerin` : "Öğrencilerin"} />
 
       {isStaff && (
-        <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+        <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 dark:border-zinc-800">
           <table className="w-full text-left text-sm">
             <thead className="bg-zinc-50 text-xs uppercase text-zinc-500 dark:bg-zinc-900">
               <tr><th className="px-4 py-2">Öğrenci</th><th className="px-4 py-2 text-right">Deneme</th><th className="px-4 py-2 text-right">Çözülen</th><th className="px-4 py-2 text-right">Başarı</th></tr>
@@ -87,7 +87,7 @@ async function Stats({ searchParams }: { searchParams: Search }) {
           {isStaff && <h2 className="mt-8 text-lg font-semibold">{targetName}</h2>}
           <div className="mt-4 grid grid-cols-3 gap-3">
             {[["Deneme", target.total], ["Çözülen bulmaca", target.uniqueSolved], ["Başarı", target.rate === null ? "—" : `%${target.rate}`]].map(([l, n]) => (
-              <div key={l} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+              <div key={l} className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 dark:border-zinc-800">
                 <p className="text-sm text-zinc-500">{l}</p>
                 <p className="mt-1 text-2xl font-semibold tabular-nums">{n}</p>
               </div>

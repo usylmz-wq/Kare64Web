@@ -9,6 +9,7 @@ import { getActiveClub, getCurrentUser } from "@/lib/auth";
 import { getUserClubs } from "@/lib/clubs";
 import { RoleLabel } from "@/lib/constants";
 import { getNavSections } from "@/lib/navigation";
+import { brandColor } from "@/lib/brand";
 import { cookies } from "next/headers";
 import { getNotifications, SEEN_COOKIE } from "@/lib/notifications";
 import { AppShell } from "./app-shell";
@@ -40,6 +41,7 @@ async function Shell({ children }: { children: ReactNode }) {
       bell={club ? <NotificationBell items={notifications} seenAt={seenAt} /> : null}
       sections={getNavSections(club?.role ?? null, user.isSuperAdmin)}
       club={club && { name: club.name, logoUrl: club.logoUrl, primaryColor: club.primaryColor }}
+      brand={brandColor(club?.primaryColor)}
       user={{
         name: user.name,
         username: user.username,

@@ -3,7 +3,7 @@
 // Mobilde (md altı) menü gizli; ☰ ile soldan açılan çekmece olur.
 // Bu bileşen sadece GÖRÜNÜM; hangi bağlantıların gösterileceğine sunucu (layout) karar verir.
 
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { NavSection } from "@/lib/navigation";
@@ -14,18 +14,20 @@ import { ThemeToggle } from "@/components/theme-toggle";
 type ShellProps = {
   sections: NavSection[];
   club: { name: string; logoUrl: string | null; primaryColor: string } | null;
+  /** 17.1 Ana renk (kulübün rengi, lib/brand.ts) → CSS değişkeni --brand */
+  brand: string;
   user: { name: string; username: string; roleLabel: string | null; isSuperAdmin: boolean };
   canSwitchClub: boolean;
   bell?: ReactNode;
   children: ReactNode;
 };
 
-export function AppShell({ sections, club, user, canSwitchClub, bell, children }: ShellProps) {
+export function AppShell({ sections, club, brand, user, canSwitchClub, bell, children }: ShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
 
   return (
-    <div className="flex min-h-full flex-1">
+    <div className="flex min-h-full flex-1" style={{ "--brand": brand } as CSSProperties}>
       {/* Mobil: menü açıkken arkaplanı karart, tıklayınca kapat */}
       {menuOpen && (
         <button
@@ -43,13 +45,13 @@ export function AppShell({ sections, club, user, canSwitchClub, bell, children }
       >
         <div className="flex h-14 items-center justify-between gap-2 border-b border-zinc-200 px-4 dark:border-zinc-800">
           <Link href="/" className="flex items-center gap-2 font-semibold" onClick={() => setMenuOpen(false)}>
-            <span className="grid size-6 grid-cols-2 overflow-hidden rounded border border-zinc-900 dark:border-zinc-100">
-              <span className="bg-zinc-900 dark:bg-zinc-100" />
+            <span className="grid size-8 grid-cols-2 overflow-hidden rounded-lg bg-white shadow-sm ring-2 ring-brand">
+              <span className="bg-brand" />
               <span />
               <span />
-              <span className="bg-zinc-900 dark:bg-zinc-100" />
+              <span className="bg-brand" />
             </span>
-            Kare64
+            <span className="text-lg tracking-tight">Kare<span className="text-brand">64</span></span>
           </Link>
           <button
             aria-label="Menüyü kapat"
@@ -62,9 +64,9 @@ export function AppShell({ sections, club, user, canSwitchClub, bell, children }
 
         <nav className="flex-1 overflow-y-auto p-3">
           {sections.map((section, i) => (
-            <div key={i} className="mb-4">
+            <div key={i} className="mb-5">
               {section.title && (
-                <p className="mb-1 px-3 text-xs font-medium uppercase tracking-wide text-zinc-400">
+                <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                   {section.title}
                 </p>
               )}
@@ -91,13 +93,14 @@ export function AppShell({ sections, club, user, canSwitchClub, bell, children }
                         href={item.href}
                         onClick={() => setMenuOpen(false)}
                         aria-current={active ? "page" : undefined}
-                        className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                        className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
                           active
-                            ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                            : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                            ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-zinc-50"
+                            : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
                         }`}
                       >
-                        <Icon name={item.icon} />
+                        {active && <span className="absolute inset-y-1.5 left-0 w-1 rounded-r-full bg-brand" aria-hidden />}
+                        <Icon name={item.icon} className={`size-5 ${active ? "text-brand" : "text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-300"}`} />
                         {item.label}
                       </Link>
                     </li>
@@ -130,7 +133,7 @@ export function AppShell({ sections, club, user, canSwitchClub, bell, children }
                 ) : (
                   <span
                     className="grid size-8 shrink-0 place-items-center rounded-md text-xs font-semibold text-white"
-                    style={{ backgroundColor: club.primaryColor }}
+                    style={{ backgroundColor: brand }}
                   >
                     {initials(club.name)}
                   </span>
@@ -146,7 +149,7 @@ export function AppShell({ sections, club, user, canSwitchClub, bell, children }
           <UserMenu user={user} canSwitchClub={canSwitchClub} />
         </header>
 
-        <main className="flex-1 p-4 md:p-8">{children}</main>
+        <main className="flex-1 bg-zinc-50 p-4 md:p-8 dark:bg-zinc-950">{children}</main>
       </div>
     </div>
   );
@@ -157,7 +160,7 @@ function UserMenu({ user, canSwitchClub }: Pick<ShellProps, "user" | "canSwitchC
     // <details>: JavaScript gerektirmeyen basit açılır menü
     <details className="group relative">
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-900 [&::-webkit-details-marker]:hidden">
-        <span className="grid size-8 place-items-center rounded-full bg-zinc-200 text-xs font-semibold dark:bg-zinc-800">
+        <span className="grid size-9 place-items-center rounded-full bg-brand text-xs font-semibold text-white shadow-sm ring-2 ring-white dark:ring-zinc-950">
           {initials(user.name)}
         </span>
         <span className="hidden text-left sm:block">

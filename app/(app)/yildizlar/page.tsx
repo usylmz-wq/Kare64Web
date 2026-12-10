@@ -99,7 +99,7 @@ async function StaffView({ v, period, isCurrent, sinif, hasHonor }: { v: Viewer;
     <Link
       key={id ?? "all"}
       href={`/yildizlar?ay=${period}${id ? `&sinif=${id}` : ""}`}
-      className={`rounded-lg px-3 py-1.5 text-sm font-medium ${(selected?.id ?? null) === id ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "border border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"}`}
+      className={`rounded-lg px-3 py-1.5 text-sm font-medium ${(selected?.id ?? null) === id ? "bg-brand text-white" : "border border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"}`}
     >
       {label}
     </Link>
@@ -206,7 +206,7 @@ async function StudentView({ v, period }: { v: Viewer; period: string }) {
 
   return (
     <>
-      <div className="rounded-xl border border-zinc-200 p-5 text-center dark:border-zinc-800">
+      <div className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-5 text-center dark:border-zinc-800">
         <p className="text-5xl font-semibold tabular-nums">⭐ {mine.length}</p>
         <p className="mt-1 text-sm text-zinc-500">Bu ay kazandığın yıldız</p>
       </div>

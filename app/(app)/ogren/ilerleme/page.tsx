@@ -49,7 +49,7 @@ async function Table({ searchParams }: { searchParams: Search }) {
         </select>
         <button className="rounded-lg border border-zinc-300 px-3 text-sm dark:border-zinc-700">Göster</button>
       </form>
-      <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 dark:border-zinc-800">
         <table className="w-full text-sm">
           <thead className="bg-zinc-50 text-xs text-zinc-500 dark:bg-zinc-900">
             <tr>

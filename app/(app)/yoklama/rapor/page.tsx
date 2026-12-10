@@ -57,7 +57,7 @@ async function Report({ searchParams }: { searchParams: Search }) {
         <button className={`${secondaryButtonClass} py-2`}>Göster</button>
       </form>
 
-      <div className="mt-6 overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+      <div className="mt-6 overflow-x-auto rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 dark:border-zinc-800">
         <table className="w-full min-w-[560px] text-left text-sm">
           <thead className="bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:bg-zinc-900">
             <tr>

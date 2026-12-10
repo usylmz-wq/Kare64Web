@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { dailyPuzzle } from "@/lib/puzzles";
 import { DEFAULT_TZ, toDateKey, zonedToUtc } from "@/lib/time";
 import { LandingPuzzle } from "./landing-puzzle";
@@ -132,6 +133,7 @@ function Hero() {
 }
 
 async function HeroPuzzle() {
+  await connection(); // günün bulmacası her gün değişir → derlemede değil, istek anında hesapla
   const dateKey = toDateKey(new Date(), DEFAULT_TZ);
   // "landing" diye bir kulüp yok → sadece ortak havuzdaki (clubId = null) bulmacalardan seçilir
   const p = await dailyPuzzle("landing", dateKey, zonedToUtc(dateKey, "00:00", DEFAULT_TZ));

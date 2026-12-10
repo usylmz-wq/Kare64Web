@@ -77,7 +77,7 @@ function PieceMoves({ data, onDone, onMistake }: { data: PieceMovesData; onDone:
     <div>
       <p className="mb-3 text-center text-sm">Taşın gidebileceği <b>bütün</b> karelere tıkla, sonra “Kontrol et”. ({i + 1}/{data.positions.length})</p>
       <LearnBoard fen={pos.fen} squareStyles={styles} onSquareClick={(sq) => !reveal && sq !== pos.square && setMarked((m) => (m.includes(sq) ? m.filter((x) => x !== sq) : [...m, sq]))} />
-      <button onClick={check} disabled={reveal} className="mt-3 w-full max-w-[560px] rounded-lg bg-zinc-900 py-2.5 font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900">Kontrol et ({marked.length})</button>
+      <button onClick={check} disabled={reveal} className="mt-3 w-full max-w-[560px] rounded-lg bg-brand py-2.5 font-medium text-white transition hover:brightness-110 disabled:opacity-50">Kontrol et ({marked.length})</button>
     </div>
   );
 }
@@ -171,7 +171,7 @@ export function LevelPlayer({ level, worldId }: { level: { id: string; type: str
 
   if (result || timedOut) {
     return (
-      <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-xl border border-zinc-200 p-8 text-center dark:border-zinc-800">
+      <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-8 text-center dark:border-zinc-800">
         {result && "stars" in result ? (
           <>
             <p className="text-5xl tracking-widest">{[1, 2, 3].map((s) => <span key={s} className={s <= result.stars ? "" : "opacity-20 grayscale"}>⭐</span>)}</p>
@@ -203,11 +203,11 @@ export function LevelPlayer({ level, worldId }: { level: { id: string; type: str
       </div>
       <div className="flex gap-3 lg:w-40 lg:flex-col">
         {timeLeft !== null && (
-          <div className={`flex-1 rounded-xl p-3 text-center font-mono text-2xl tabular-nums ${timeLeft < 10_000 ? "bg-red-600 text-white" : "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"}`}>
+          <div className={`flex-1 rounded-xl p-3 text-center font-mono text-2xl tabular-nums ${timeLeft < 10_000 ? "bg-red-600 text-white" : "bg-brand text-white"}`}>
             {Math.ceil(timeLeft / 1000)} sn
           </div>
         )}
-        <div className="flex-1 rounded-xl border border-zinc-200 p-3 text-center dark:border-zinc-800">
+        <div className="flex-1 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-3 text-center dark:border-zinc-800">
           <p className="text-xs text-zinc-500">Hata</p>
           <p className="text-2xl font-bold tabular-nums">{mistakes}</p>
         </div>

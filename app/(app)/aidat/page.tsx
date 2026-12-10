@@ -74,7 +74,7 @@ async function Fees({ searchParams }: { searchParams: Search }) {
 
       <div className="grid grid-cols-3 gap-3">
         {[["Ödeyen", `${paid.length}/${rows.length}`], ["Tahsil edilen", tl(sum(paid))], ["Bekleyen", tl(sum(rows) - sum(paid))]].map(([l, v]) => (
-          <div key={l} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800"><p className="text-sm text-zinc-500">{l}</p><p className="mt-1 text-xl font-semibold tabular-nums">{v}</p></div>
+          <div key={l} className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 dark:border-zinc-800"><p className="text-sm text-zinc-500">{l}</p><p className="mt-1 text-xl font-semibold tabular-nums">{v}</p></div>
         ))}
       </div>
 

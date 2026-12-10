@@ -8,7 +8,7 @@ import { useLiveSocket } from "@/lib/live/client";
 import { RoleLabel, type Role } from "@/lib/constants";
 
 type Online = { userId: string; name: string; rating: number; role: Role };
-type ActiveGame = { id: string; initialSec: number; incrementSec: number; white: { id: string; name: string }; black: { id: string; name: string } };
+type ActiveGame = { id: string; initialSec: number; incrementSec: number; simulId: string | null; white: { id: string; name: string }; black: { id: string; name: string } };
 type Incoming = { id: string; from: { userId: string; name: string; rating: number }; initialSec: number; incrementSec: number; rated: boolean };
 
 export const TIME_CONTROLS: [number, number, string][] = [
@@ -92,14 +92,14 @@ export function Lobby({ canWatch }: { canWatch: boolean }) {
       ))}
 
       {outgoing && (
-        <div className="flex items-center justify-between rounded-xl border border-zinc-200 p-4 text-sm dark:border-zinc-800">
+        <div className="flex items-center justify-between rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 text-sm dark:border-zinc-800">
           <span>{outgoing.toName} yanıt bekleniyor…</span>
           <button onClick={() => { socket.emit("challenge:decline", { id: outgoing.id }); setOutgoing(null); }} className="text-zinc-500 underline">İptal</button>
         </div>
       )}
       {msg && <p className="text-sm text-amber-700 dark:text-amber-400">{msg}</p>}
 
-      <section className="rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
+      <section className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-5 dark:border-zinc-800">
         <h2 className="font-semibold">Çevrimiçi ({others.length})</h2>
         {others.length === 0 ? (
           <p className="mt-2 text-sm text-zinc-500">Şu an çevrimiçi başka üye yok.</p>
@@ -116,13 +116,13 @@ export function Lobby({ canWatch }: { canWatch: boolean }) {
                 {target?.userId === u.userId && (
                   <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-zinc-50 p-3 dark:bg-zinc-900">
                     {TIME_CONTROLS.map(([, , label], i) => (
-                      <button key={label} onClick={() => setControl(i)} className={`rounded-md px-2.5 py-1 text-sm ${control === i ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "border border-zinc-300 dark:border-zinc-700"}`}>{label}</button>
+                      <button key={label} onClick={() => setControl(i)} className={`rounded-md px-2.5 py-1 text-sm ${control === i ? "bg-brand text-white" : "border border-zinc-300 dark:border-zinc-700"}`}>{label}</button>
                     ))}
                     <select value={color} onChange={(e) => setColor(e.target.value as "random" | "w" | "b")} className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900" aria-label="Renk">
                       <option value="random">Rastgele renk</option><option value="w">Beyaz</option><option value="b">Siyah</option>
                     </select>
                     <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={rated} onChange={(e) => setRated(e.target.checked)} /> Puanlı</label>
-                    <button onClick={send} className="ml-auto rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">Gönder</button>
+                    <button onClick={send} className="ml-auto rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white transition hover:brightness-110">Gönder</button>
                   </div>
                 )}
               </li>
@@ -131,7 +131,7 @@ export function Lobby({ canWatch }: { canWatch: boolean }) {
         )}
       </section>
 
-      <section className="rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
+      <section className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-5 dark:border-zinc-800">
         <h2 className="font-semibold">Devam eden oyunlar ({games.length})</h2>
         {games.length === 0 ? <p className="mt-2 text-sm text-zinc-500">Şu an oynanan oyun yok.</p> : (
           <ul className="mt-3 flex flex-col gap-2 text-sm">
@@ -139,7 +139,7 @@ export function Lobby({ canWatch }: { canWatch: boolean }) {
               const mine = g.white.id === me.userId || g.black.id === me.userId;
               return (
                 <li key={g.id} className="flex items-center justify-between">
-                  <span>♔ {g.white.name} – ♚ {g.black.name} · {tc(g.initialSec, g.incrementSec)}</span>
+                  <span>♔ {g.white.name} – ♚ {g.black.name} · {g.simulId ? "simultane" : tc(g.initialSec, g.incrementSec)}</span>
                   {(mine || canWatch) && <Link href={`/oyna/${g.id}`} className="underline">{mine ? "Oyuna dön" : "İzle"}</Link>}
                 </li>
               );

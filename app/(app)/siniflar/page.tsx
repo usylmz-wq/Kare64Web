@@ -54,7 +54,7 @@ async function Groups() {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((g) => (
-            <Link key={g.id} href={`/siniflar/${g.id}`} className="rounded-xl border border-zinc-200 p-4 transition hover:border-zinc-900 dark:border-zinc-800 dark:hover:border-zinc-300">
+            <Link key={g.id} href={`/siniflar/${g.id}`} className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 transition hover:border-zinc-900 dark:border-zinc-800 dark:hover:border-zinc-300">
               <p className="font-medium">{g.name}</p>
               <p className="mt-1 text-sm text-zinc-500">{g.level ?? "Seviye belirtilmedi"}</p>
               <p className="mt-3 text-sm">

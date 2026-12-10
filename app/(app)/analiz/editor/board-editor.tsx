@@ -91,10 +91,10 @@ export function BoardEditor({ initialFen, canMakePuzzle, onUse }: { initialFen?:
         </div>
         <div className="flex flex-wrap gap-2">
           {check.ok && onUse ? (
-            <button type="button" onClick={() => onUse(fen)} className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">Bu pozisyonu kullan →</button>
+            <button type="button" onClick={() => onUse(fen)} className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition hover:brightness-110">Bu pozisyonu kullan →</button>
           ) : check.ok ? (
             <>
-              <Link href={`/analiz?fen=${encodeURIComponent(fen)}`} className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">Analiz et</Link>
+              <Link href={`/analiz?fen=${encodeURIComponent(fen)}`} className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition hover:brightness-110">Analiz et</Link>
               {canMakePuzzle && <Link href={`/bulmacalar/yeni?fen=${encodeURIComponent(fen)}`} className={btn}>Bu pozisyondan bulmaca yap</Link>}
               {canMakePuzzle && <Link href={`/sunum?fen=${encodeURIComponent(fen)}`} className={btn}>📺 Sınıfta göster</Link>}
             </>

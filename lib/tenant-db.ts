@@ -32,6 +32,8 @@ const TENANT_MODELS = new Set([
   "StarAward",
   "MonthlyHonor",
   "Course",
+  "Opening",
+  "Simul",
 ]);
 // Puzzle bilinçli olarak listede yok: clubId = null olan ortak havuzu da
 // görmesi gerektiği için sorgularda elle şu filtre kullanılır:

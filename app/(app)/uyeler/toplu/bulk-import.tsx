@@ -42,7 +42,7 @@ export function BulkImport() {
           {state.created.length} öğrenci eklendi. Şifreler bir daha gösterilmeyecek: bu listeyi yazdır veya kopyala.
           Öğrenciler ilk girişte kendi şifrelerini belirleyecek.
         </p>
-        <div className="mt-4 overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+        <div className="mt-4 overflow-x-auto rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 dark:border-zinc-800">
           <table className="w-full text-left text-sm">
             <thead className="bg-zinc-50 text-xs uppercase text-zinc-500 dark:bg-zinc-900">
               <tr><th className="px-4 py-2">Ad soyad</th><th className="px-4 py-2">Kullanıcı adı</th><th className="px-4 py-2">Geçici şifre</th></tr>
@@ -64,7 +64,7 @@ export function BulkImport() {
 
   return (
     <div className="mt-6 flex flex-col gap-4">
-      <div className="rounded-xl border border-zinc-200 p-4 text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
+      <div className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
         <p className="font-medium text-zinc-900 dark:text-zinc-100">Nasıl?</p>
         <p className="mt-1">
           Excel&apos;de <b>Ad Soyad</b> ve (isteğe bağlı) <b>Doğum yılı</b> sütunlarını seç, kopyala ve aşağıya yapıştır.
@@ -91,7 +91,7 @@ export function BulkImport() {
 
       {rows.length > 0 && (
         <>
-          <div className="max-h-96 overflow-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+          <div className="max-h-96 overflow-auto rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 dark:border-zinc-800">
             <table className="w-full text-left text-sm">
               <thead className="sticky top-0 bg-zinc-50 text-xs uppercase text-zinc-500 dark:bg-zinc-900">
                 <tr><th className="px-4 py-2">#</th><th className="px-4 py-2">Ad soyad</th><th className="px-4 py-2">Doğum yılı</th><th className="px-4 py-2"></th></tr>

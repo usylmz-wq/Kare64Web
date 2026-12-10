@@ -9,6 +9,7 @@ import { prisma } from "@/lib/tenant-db";
 import { Role, RoleLabel } from "@/lib/constants";
 import { AdminDashboard } from "./admin-dashboard";
 import { CoachDashboard } from "./coach-dashboard";
+import { StudentDashboard } from "./student-dashboard";
 
 // Panel (dashboard): role göre farklı içerik. Kartlar şimdilik basit; ilgili fazlarda dolacak.
 export default function DashboardPage() {
@@ -24,15 +25,24 @@ async function Dashboard() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="text-2xl font-semibold">Hoş geldin, {user.name.split(" ")[0]}</h1>
-      <p className="mt-1 text-sm text-zinc-500">
-        {club ? `${club.name} · ${RoleLabel[club.role]}` : "Platform yöneticisi"}
-      </p>
+      {/* 17.1 Karşılama bandı: kulüp renginde geçiş + tahta deseni */}
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand to-brand/70 p-6 text-white shadow-md md:p-8">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-6 -top-6 size-48 rotate-12 opacity-15"
+          style={{ backgroundImage: "repeating-conic-gradient(#fff 0 25%, transparent 0 50%)", backgroundSize: "48px 48px" }}
+        />
+        <p className="text-sm font-medium text-white/80">{new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", timeZone: club?.timezone })}</p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight">Hoş geldin, {user.name.split(" ")[0]} 👋</h1>
+        <p className="mt-1 text-white/85">
+          {club ? `${club.name} · ${RoleLabel[club.role]}` : "Platform yöneticisi"}
+        </p>
+      </section>
 
       <div className="mt-6">
         {club?.role === Role.ADMIN && <AdminDashboard />}
         {club?.role === Role.COACH && <CoachDashboard />}
-        {club?.role === Role.STUDENT && <StudentPanel userId={user.id} />}
+        {club?.role === Role.STUDENT && <StudentDashboard />}
         {club?.role === Role.PARENT && <ParentPanel userId={user.id} />}
         {!club && user.isSuperAdmin && <SuperAdminPanel />}
       </div>
@@ -44,33 +54,6 @@ async function Dashboard() {
 }
 
 // ── Roller ──────────────────────────────────────
-
-async function StudentPanel({ userId }: { userId: string }) {
-  const db = await getClubDb();
-  // GroupMember'da clubId yok → bu kulübün sınıfları üzerinden sorgula (kural 1)
-  const [groups, membership] = await Promise.all([
-    db.group.findMany({
-      where: { members: { some: { userId } } },
-      select: { name: true, coach: { select: { name: true } } },
-    }),
-    db.clubMember.findFirst({ where: { userId }, select: { rating: true } }),
-  ]);
-
-  return (
-    <Grid>
-      <StatCard label="Kulüp puanım" value={membership?.rating ?? "—"} />
-      <StatCard label="Sınıf" value={groups.length} />
-      <Card title="Sınıfım">
-        <List
-          items={groups.map((g) => (g.coach ? `${g.name} · Eğitmen: ${g.coach.name}` : g.name))}
-          empty="Henüz bir sınıfa eklenmedin."
-        />
-      </Card>
-      <SoonCard title="Ödevlerim" />
-      <SoonCard title="Günün bulmacası" />
-    </Grid>
-  );
-}
 
 async function ParentPanel({ userId }: { userId: string }) {
   const db = await getClubDb();
@@ -85,7 +68,9 @@ async function ParentPanel({ userId }: { userId: string }) {
       <Card title="Çocuğum">
         <List items={children.map((c) => c.user.name)} empty="Bu kulüpte bağlı öğrenci yok." />
       </Card>
-      <SoonCard title="Yoklama durumu" />
+      <Card title="Yoklama, ödev ve sonuçlar">
+        <Link href="/cocugum" className="text-sm font-medium text-brand underline underline-offset-4">Çocuğumun sayfasına git →</Link>
+      </Card>
     </Grid>
   );
 }
@@ -136,12 +121,12 @@ async function DailyPuzzleCard() {
   const solvers = await dailySolvers(v.clubId, p.id, dayStart);
   const solved = solvers.some((s) => s.userId === v.userId);
   return (
-    <Link href="/bulmacalar/gunun" className="mt-6 flex items-center justify-between gap-4 rounded-xl border border-zinc-200 p-4 transition hover:border-zinc-900 dark:border-zinc-800 dark:hover:border-zinc-300">
+    <Link href="/bulmacalar/gunun" className="mt-6 flex items-center justify-between gap-4 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 transition hover:border-zinc-900 dark:border-zinc-800 dark:hover:border-zinc-300">
       <span>
         <span className="block font-semibold">🧩 Günün bulmacası</span>
         <span className="text-sm text-zinc-500">Zorluk {p.rating} · bugün {solvers.length} kişi çözdü</span>
       </span>
-      <span className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium ${solved ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300" : "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"}`}>
+      <span className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium ${solved ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300" : "bg-brand text-white"}`}>
         {solved ? "Çözdün ✓" : "Çöz →"}
       </span>
     </Link>
@@ -189,7 +174,7 @@ function Grid({ children }: { children: ReactNode }) {
 
 function StatCard({ label, value }: { label: string; value: number | string }) {
   return (
-    <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+    <div className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 dark:border-zinc-800">
       <p className="text-sm text-zinc-500">{label}</p>
       <p className="mt-1 text-3xl font-semibold tabular-nums">{value}</p>
     </div>
@@ -199,18 +184,9 @@ function StatCard({ label, value }: { label: string; value: number | string }) {
 // Geniş kart: mobilde ve masaüstünde 2 sütun kaplar
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="col-span-2 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+    <div className="col-span-2 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-4 dark:border-zinc-800">
       <p className="mb-2 font-medium">{title}</p>
       {children}
-    </div>
-  );
-}
-
-function SoonCard({ title }: { title: string }) {
-  return (
-    <div className="col-span-2 rounded-xl border border-dashed border-zinc-300 p-4 dark:border-zinc-700">
-      <p className="font-medium text-zinc-400">{title}</p>
-      <p className="mt-1 text-sm text-zinc-400">Yakında</p>
     </div>
   );
 }

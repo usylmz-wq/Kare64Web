@@ -225,3 +225,13 @@ export async function puzzleStats(clubId: string, userId: string) {
     recent: attempts.slice(0, 10),
   };
 }
+
+// ── 17.7 Hafıza oyunu: gerçek oyun pozisyonları (sadece taş dizilimi, çözüm yok) ──
+// Havuzdan rastgele bir dilim alınır (SQL Server'da Prisma ile rastgele sıralama yok → rastgele skip)
+export async function randomPlacements(clubId: string, take = 300) {
+  const where = poolWhere(clubId);
+  const total = await prisma.puzzle.count({ where });
+  const skip = Math.floor(Math.random() * Math.max(0, total - take));
+  const rows = await prisma.puzzle.findMany({ where, select: { fen: true }, orderBy: { id: "asc" }, skip, take });
+  return [...new Set(rows.map((r) => r.fen.split(" ")[0]))];
+}

@@ -172,7 +172,7 @@ async function Tournament({ params }: { params: Params }) {
                     {p.result ? (
                       <span className="font-mono font-semibold">{RESULT_LABEL[p.result]}</span>
                     ) : game?.status === GameStatus.ACTIVE && (mine || staff) ? (
-                      <Link href={`/oyna/${game.id}`} className="rounded-lg bg-zinc-900 px-3 py-1 text-white dark:bg-zinc-100 dark:text-zinc-900">{mine ? "Oyna" : "İzle"}</Link>
+                      <Link href={`/oyna/${game.id}`} className="rounded-lg bg-brand px-3 py-1 text-white transition hover:brightness-110">{mine ? "Oyna" : "İzle"}</Link>
                     ) : (
                       <span className="text-zinc-500">bekleniyor</span>
                     )}
