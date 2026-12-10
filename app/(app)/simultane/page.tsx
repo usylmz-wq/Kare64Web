@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getClubDb, getViewer } from "@/lib/auth";
 import { GameStatus, Role, SimulStatus } from "@/lib/constants";
-import { MAX_BOARDS, liveGamesOn, simulScore } from "@/lib/simuls";
+import { HOST_FACTOR, MAX_BOARDS, SIMUL_INCREMENTS, SIMUL_MINUTES, liveGamesOn, simulScore, timeLabel } from "@/lib/simuls";
 import { formatDate } from "@/lib/time";
 import { ActionForm } from "../action-form";
 import { Field, Loading, PageTitle, Section, inputClass } from "../ui";
@@ -16,7 +16,7 @@ type Search = Promise<{ sinif?: string }>;
 export default function SimulsPage({ searchParams }: { searchParams: Search }) {
   return (
     <div className="mx-auto max-w-4xl">
-      <PageTitle title="Simultane" sub="Eğitmen aynı anda birçok öğrenciyle oynar. Saatsiz ve puansız." />
+      <PageTitle title="Simultane" sub="Eğitmen aynı anda birçok öğrenciyle oynar. Saatsiz ya da süreli, puansız." />
       <Suspense fallback={<Loading />}>
         <Simuls searchParams={searchParams} />
       </Suspense>
@@ -60,7 +60,7 @@ async function Simuls({ searchParams }: { searchParams: Search }) {
   const { sinif } = await searchParams;
   const [simuls, groups] = await Promise.all([
     db.simul.findMany({
-      select: { id: true, name: true, status: true, hostColor: true, createdAt: true, host: { select: { name: true } }, games: { select: { status: true, result: true } } },
+      select: { id: true, name: true, status: true, hostColor: true, createdAt: true, host: { select: { name: true } }, games: { select: { status: true, result: true, initialSec: true, incrementSec: true } } },
       orderBy: { createdAt: "desc" },
       take: 30,
     }),
@@ -87,7 +87,7 @@ async function Simuls({ searchParams }: { searchParams: Search }) {
                 <Link href={`/simultane/${s.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900">
                   <span>
                     <span className="block font-semibold">{live && <span className="mr-2 inline-block size-2 animate-pulse rounded-full bg-red-500 align-middle" />}{s.name}</span>
-                    <span className="text-sm text-zinc-500">{s.host.name} · {s.games.length} tahta · {formatDate(s.createdAt, v.tz, false)}</span>
+                    <span className="text-sm text-zinc-500">{s.host.name} · {s.games.length} tahta · {timeLabel(s.games[0])} · {formatDate(s.createdAt, v.tz, false)}</span>
                   </span>
                   <span className="text-sm tabular-nums">
                     <span className="text-green-700 dark:text-green-400">{sc.win} G</span> · {sc.draw} B · <span className="text-red-600 dark:text-red-400">{sc.loss} M</span>
@@ -126,6 +126,19 @@ async function Simuls({ searchParams }: { searchParams: Search }) {
                   <label className="flex items-center gap-1.5 text-sm"><input type="radio" name="hostColor" value="w" defaultChecked /> Beyaz (her tahtada ilk hamle senin)</label>
                   <label className="flex items-center gap-1.5 text-sm"><input type="radio" name="hostColor" value="b" /> Siyah</label>
                 </fieldset>
+                <div className="flex flex-wrap items-end gap-3">
+                  <Field label="Öğrenci süresi">
+                    <select name="minutes" defaultValue={0} className={inputClass}>
+                      {SIMUL_MINUTES.map((m) => <option key={m} value={m}>{m === 0 ? "Saatsiz" : `${m} dakika`}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Ek süre (hamle başına)">
+                    <select name="incrementSec" defaultValue={0} className={inputClass}>
+                      {SIMUL_INCREMENTS.map((s) => <option key={s} value={s}>{s === 0 ? "Yok" : `${s} saniye`}</option>)}
+                    </select>
+                  </Field>
+                  <p className="pb-2 text-xs text-zinc-500">Süreli seçersen senin süren her tahtada öğrencininkinin {HOST_FACTOR} katı olur. Saat ilk hamleden sonra başlar; süresi biten kaybeder.</p>
+                </div>
                 <fieldset>
                   <legend className="mb-1 text-sm font-medium">Öğrenciler</legend>
                   <div className="grid gap-1 sm:grid-cols-2">
@@ -145,3 +158,4 @@ async function Simuls({ searchParams }: { searchParams: Search }) {
     </>
   );
 }
+

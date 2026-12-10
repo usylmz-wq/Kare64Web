@@ -33,7 +33,8 @@ function build(map: Map<string, string>) {
 }
 
 // onUse verilirse (müfredat adım editörü) bağlantılar yerine "Bu pozisyonu kullan" düğmesi çıkar
-export function BoardEditor({ initialFen, canMakePuzzle, onUse }: { initialFen?: string; canMakePuzzle?: boolean; onUse?: (fen: string) => void }) {
+// lenient: şahsız / tek taşlı pozisyona izin ver (18.2 mini oyunlar: hedef avı, gidebileceği kareler)
+export function BoardEditor({ initialFen, canMakePuzzle, onUse, lenient }: { initialFen?: string; canMakePuzzle?: boolean; onUse?: (fen: string) => void; lenient?: boolean }) {
   const [board, setBoard] = useState(() => parse((initialFen ?? START).split(" ")[0]));
   const [tool, setTool] = useState<string>("P");
   const [turn, setTurn] = useState<"w" | "b">((initialFen?.split(" ")[1] as "w" | "b") ?? "w");
@@ -46,7 +47,7 @@ export function BoardEditor({ initialFen, canMakePuzzle, onUse }: { initialFen?:
     return [...castle].filter(ok).join("") || "-";
   }, [castle, board]);
   const fen = `${placement} ${turn} ${castling} - 0 1`;
-  const check = validateFen(fen);
+  const check = lenient ? (board.size > 0 ? { ok: true as const } : { ok: false as const, error: "Tahtaya en az bir taş koy." }) : validateFen(fen);
 
   function click(sq: string) {
     const next = new Map(board);

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
 import { Role } from "@/lib/constants";
 import { createAssignment, deleteAssignment, gradeSubmission, submitAssignment } from "@/lib/assignments";
+import { completeStep } from "@/lib/course-assignments";
 import type { Result } from "@/lib/members";
 import { notifyClub } from "@/lib/notifications";
 import type { ActionState } from "../action-form";
@@ -48,4 +49,11 @@ export async function submitAssignmentAction(id: string, _p: ActionState, fd: Fo
 export async function gradeAction(submissionId: string, _p: ActionState, fd: FormData): Promise<ActionState> {
   const v = await getViewer([Role.ADMIN, Role.COACH]);
   return toState(await gradeSubmission(v, submissionId, { score: f(fd, "score"), feedback: f(fd, "feedback") }));
+}
+
+// 18.1 Müfredat ödevinde bir bölüm bitti (oynatıcı çağırır). Kontrol sunucuda: öğrenci mi, ödev onun mu, soru doğru mu.
+export async function completeStepAction(assignmentId: string, stepId: string, moves: string[]): Promise<{ error?: string }> {
+  const v = await getViewer([Role.STUDENT]);
+  const r = await completeStep(v, String(assignmentId), String(stepId), Array.isArray(moves) ? moves.map(String) : []);
+  return r.ok ? {} : { error: r.error };
 }

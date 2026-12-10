@@ -57,6 +57,7 @@ export const AssignmentType = {
   TASK: "TASK",
   PUZZLES: "PUZZLES",
   LEARN: "LEARN", // 13.4 öğrenme yolu dünyası
+  COURSE: "COURSE", // 18.1 müfredat dersi (bölümleri bitir)
 } as const;
 export type AssignmentType = (typeof AssignmentType)[keyof typeof AssignmentType];
 
@@ -157,9 +158,19 @@ export const StarReasonLabel: Record<StarReason, string> = {
 };
 
 // 16.5 Müfredat adım türü: ANLATIM (hamleler ▶ ile oynatılır) · SORU (öğrenci hamleyi bulur)
-export const StepType = { EXPLAIN: "EXPLAIN", QUIZ: "QUIZ" } as const;
+export const StepType = {
+  EXPLAIN: "EXPLAIN",
+  QUIZ: "QUIZ",
+  // 18.2 mini oyun bölümleri (değerler lib/learn/types.ts LevelType ile aynı; ayarlar CourseStep.data'da)
+  FIND_SQUARE: "FIND_SQUARE",
+  PIECE_MOVES: "PIECE_MOVES",
+  REACH_TARGET: "REACH_TARGET",
+} as const;
 export type StepType = (typeof StepType)[keyof typeof StepType];
-export const StepTypeLabel: Record<StepType, string> = { EXPLAIN: "Anlatım", QUIZ: "Soru" };
+export const StepTypeLabel: Record<StepType, string> = {
+  EXPLAIN: "Anlatım", QUIZ: "Soru", FIND_SQUARE: "Kareyi bul", PIECE_MOVES: "Gidebileceği kareler", REACH_TARGET: "Hedef avı (taş topla)",
+};
+export const isGameStep = (t: string) => t === StepType.FIND_SQUARE || t === StepType.PIECE_MOVES || t === StepType.REACH_TARGET;
 
 // 17.5 Açılış seviyeleri (kütüphanede sekme olarak gösterilir, sıra önemli)
 export const OpeningLevel = { BASIC: "BASIC", ADVANCED: "ADVANCED", MASTER: "MASTER" } as const;

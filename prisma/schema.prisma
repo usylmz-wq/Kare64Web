@@ -74,6 +74,7 @@ model Club {
   courses        Course[]
   openings       Opening[]
   simuls         Simul[]
+  courseStepsDone CourseStepDone[]
   monthlyHonors  MonthlyHonor[]
 }
 
@@ -160,6 +161,7 @@ model User {
   coursesCreated     Course[]           @relation("CourseCreator")
   openingsCreated    Opening[]          @relation("OpeningCreator")
   simulsHosted       Simul[]            @relation("SimulHost")
+  courseStepsDone    CourseStepDone[]
 
   @@index([email])
 }
@@ -273,6 +275,9 @@ model Assignment {
   // 13.4 Öğrenme yolu ödevi (type = LEARN): bu dünyayı tamamla
   learnWorldId String?
   learnWorld   LearnWorld? @relation(fields: [learnWorldId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  // 18.1 Müfredat dersi ödevi (type = COURSE): dersin bölümlerini bitir
+  courseLessonId String?
+  courseLesson   CourseLesson? @relation(fields: [courseLessonId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   submissions Submission[]
   puzzles     AssignmentPuzzle[]
@@ -714,6 +719,7 @@ model CourseLesson {
   order       Int          @default(0)
   steps       CourseStep[]
   scheduled   Lesson[]
+  assignments Assignment[] // 18.1 bu ders ödev olarak verildi
 
   @@index([courseId, order])
 }
@@ -723,11 +729,13 @@ model CourseStep {
   courseLessonId String
   courseLesson   CourseLesson @relation(fields: [courseLessonId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   order          Int          @default(0)
-  type           String       @db.VarChar(20) // StepType: EXPLAIN | QUIZ
+  type           String       @db.VarChar(20) // StepType: EXPLAIN | QUIZ | FIND_SQUARE | PIECE_MOVES | REACH_TARGET
   title          String       @db.NVarChar(200)
   text           String?      @db.NVarChar(Max) // açıklama
   fen            String       @db.VarChar(100)
   moves          String       @default("") @db.VarChar(1000) // UCI, boşlukla ayrılmış
+  data           String?      @db.NVarChar(Max) // 18.2 mini oyun ayarları (JSON, lib/learn/types.ts LevelData)
+  doneBy         CourseStepDone[]
 
   @@index([courseLessonId, order])
 }
@@ -778,4 +786,19 @@ model Simul {
   games     Game[]
 
   @@index([clubId, status])
+}
+
+// 18.1 Öğrencinin bitirdiği müfredat bölümleri (ilerleme ödeve değil öğrenciye bağlı: aynı ders tekrar verilirse kaldığı yerden)
+model CourseStepDone {
+  id        String     @id @default(cuid())
+  clubId    String
+  club      Club       @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  stepId    String
+  step      CourseStep @relation(fields: [stepId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  createdAt DateTime   @default(now())
+
+  @@unique([userId, stepId])
+  @@index([clubId])
 }

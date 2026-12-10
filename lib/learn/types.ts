@@ -132,3 +132,40 @@ export function validateLevel(type: string, data: unknown): string | null {
     return "Seviye verisi geçersiz (FEN?).";
   }
 }
+
+// 18.2 Müfredat oyun bölümü bitti mi? Öğrencinin yaptıklarını (proof) baştan kontrol et (sunucu)
+//   REACH_TARGET: taşın hamleleri ["a1a8", "a8h8"] → hepsi kurallı ve bütün hedefler toplanmış olmalı
+//   PIECE_MOVES : "pozisyon:kare" → her pozisyonda işaretlenenler tam olarak gidebileceği kareler olmalı
+//   FIND_SQUARE : rastgele ve basit → kontrol yok
+export function verifyGame(type: string, data: LevelData, proof: string[]): boolean {
+  try {
+    if (type === LevelType.FIND_SQUARE) return true;
+    if (type === LevelType.REACH_TARGET) {
+      const d = data as ReachTargetData;
+      const color = d.fen.split(" ")[1] as "w" | "b";
+      let fen = d.fen, sq = d.square;
+      const left = new Set(d.targets);
+      for (const m of proof.slice(0, 200)) {
+        const from = m.slice(0, 2), to = m.slice(2, 4);
+        if (from !== sq || !legalTargets(fen, sq).includes(to)) return false;
+        const c = new Chess(fen, { skipValidation: true });
+        c.move({ from: from as Square, to: to as Square, promotion: "q" });
+        fen = keepTurn(c.fen(), color);
+        sq = to;
+        left.delete(to);
+      }
+      return left.size === 0;
+    }
+    if (type === LevelType.PIECE_MOVES) {
+      const d = data as PieceMovesData;
+      return d.positions.every((p, i) => {
+        const marked = new Set(proof.filter((x) => x.startsWith(`${i}:`)).map((x) => x.slice(String(i).length + 1)));
+        const correct = legalTargets(p.fen, p.square);
+        return marked.size === correct.length && correct.every((s) => marked.has(s));
+      });
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}

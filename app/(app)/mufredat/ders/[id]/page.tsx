@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getViewer } from "@/lib/auth";
-import { Role, StepType, StepTypeLabel } from "@/lib/constants";
+import { getClubDb, getViewer } from "@/lib/auth";
+import { Role, StepType, StepTypeLabel, isGameStep } from "@/lib/constants";
 import { findCourseLesson } from "@/lib/courses";
 import { prisma } from "@/lib/tenant-db";
 import { ActionForm } from "../../../action-form";
 import { Field, Loading, PageTitle, Section, dangerButtonClass, inputClass, primaryButtonClass, secondaryButtonClass } from "../../../ui";
-import { deleteCourseLessonAction, deleteStepAction, moveStepAction, saveCourseLessonAction } from "../../actions";
+import { assignCourseLessonAction, deleteCourseLessonAction, deleteStepAction, moveStepAction, saveCourseLessonAction } from "../../actions";
 import { MoveButtons } from "../../move-buttons";
 import { StepEditor } from "./step-editor";
 
@@ -32,7 +32,11 @@ async function CourseLesson({ params, searchParams }: { params: Params; searchPa
   const { adim } = await searchParams;
   const lesson = await findCourseLesson(v.clubId, id); // course.clubId kontrolüyle (kural 1)
   if (!lesson) notFound();
-  const steps = await prisma.courseStep.findMany({ where: { courseLessonId: id }, orderBy: { order: "asc" } });
+  const [steps, groups] = await Promise.all([
+    prisma.courseStep.findMany({ where: { courseLessonId: id }, orderBy: { order: "asc" } }),
+    // 18.1 ödev verilebilecek sınıflar: eğitmen kendi sınıfları, yönetici hepsi
+    (await getClubDb()).group.findMany({ where: v.role === Role.ADMIN ? {} : { coachId: v.userId }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+  ]);
   const editing = adim ? steps.find((s) => s.id === adim) : undefined;
   const self = `/mufredat/ders/${id}`;
 
@@ -40,14 +44,14 @@ async function CourseLesson({ params, searchParams }: { params: Params; searchPa
     <>
       <PageTitle
         title={lesson.title}
-        sub={lesson.description ?? undefined}
+        sub={lesson.description ? `🎯 Hedef: ${lesson.description}` : undefined}
         back={[`/mufredat/${lesson.course.id}`, lesson.course.title]}
         action={steps.length > 0 ? <Link href={`/sunum?ders=${id}`} className={primaryButtonClass}>📺 Anlat</Link> : undefined}
       />
 
-      <Section title={`Adımlar (${steps.length})`} hint="Sunumda bu sırayla gösterilir.">
+      <Section title={`Bölümler (${steps.length})`} hint="Öğrenci ödevde bu sırayla çalışır. Sunumda (📺 Anlat) mini oyunlar atlanır.">
         {steps.length === 0 ? (
-          <p className="text-sm text-zinc-500">Henüz adım yok. Aşağıdan ilk adımı ekle.</p>
+          <p className="text-sm text-zinc-500">Henüz bölüm yok. Aşağıdan ilk bölümü ekle.</p>
         ) : (
           <ol className="flex flex-col gap-2">
             {steps.map((s, i) => (
@@ -57,25 +61,44 @@ async function CourseLesson({ params, searchParams }: { params: Params; searchPa
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">{s.title}</span>
                   <span className="block truncate text-xs text-zinc-500">
-                    <span className={s.type === StepType.QUIZ ? "text-violet-600 dark:text-violet-400" : "text-sky-600 dark:text-sky-400"}>{StepTypeLabel[s.type as StepType] ?? s.type}</span>
-                    {s.moves ? ` · ${s.moves.split(" ").length} yarım hamle` : " · sadece pozisyon"}
+                    <span className={isGameStep(s.type) ? "text-amber-600 dark:text-amber-400" : s.type === StepType.QUIZ ? "text-violet-600 dark:text-violet-400" : "text-sky-600 dark:text-sky-400"}>{isGameStep(s.type) ? "🎮 " : ""}{StepTypeLabel[s.type as StepType] ?? s.type}</span>
+                    {isGameStep(s.type) ? " · mini oyun" : s.moves ? ` · ${s.moves.split(" ").length} yarım hamle` : " · sadece pozisyon"}
                     {s.text ? ` · ${s.text}` : ""}
                   </span>
                 </span>
                 <Link href={`${self}?adim=${s.id}#editor`} className={secondaryButtonClass}>Düzenle</Link>
-                <ActionForm action={deleteStepAction.bind(null, s.id)} submitLabel="Sil" pendingLabel="…" confirmText={`“${s.title}” adımı silinsin mi?`} className="flex" buttonClassName={dangerButtonClass} />
+                <ActionForm action={deleteStepAction.bind(null, s.id)} submitLabel="Sil" pendingLabel="…" confirmText={`“${s.title}” bölümü silinsin mi?`} className="flex" buttonClassName={dangerButtonClass} />
               </li>
             ))}
           </ol>
         )}
       </Section>
 
+      {steps.length > 0 && (
+        <Section title="Ödev olarak ver" hint="Öğrenciler dersi bölüm bölüm kendileri çalışır; kim nerede kaldı ödev sayfasında ve Ödev takip tablosunda görünür.">
+          {groups.length === 0 ? (
+            <p className="text-sm text-zinc-500">{v.role === Role.ADMIN ? "Henüz sınıf yok." : "Henüz eğitmeni olduğun bir sınıf yok."}</p>
+          ) : (
+            <ActionForm action={assignCourseLessonAction.bind(null, id)} submitLabel="Ödev ver" className="flex flex-wrap items-end gap-3">
+              <Field label="Sınıf">
+                <select name="groupId" required className={inputClass}>
+                  {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                </select>
+              </Field>
+              <Field label="Son tarih (isteğe bağlı)"><input name="dueDate" type="date" className={inputClass} /></Field>
+              <Field label="Son saat"><input name="dueTime" type="time" defaultValue="23:59" className={inputClass} /></Field>
+            </ActionForm>
+          )}
+          <Link href={`${self}/onizle`} className={`${secondaryButtonClass} mt-3 inline-block`}>👁 Öğrenci gözüyle önizle</Link>
+        </Section>
+      )}
+
       <section id="editor" className="mt-6 rounded-xl border border-zinc-200 bg-white shadow-sm dark:bg-zinc-900 p-5 dark:border-zinc-800">
-        <h2 className="mb-3 font-semibold">{editing ? `Adımı düzenle: ${editing.title}` : "Adım ekle"}</h2>
+        <h2 className="mb-3 font-semibold">{editing ? `Bölümü düzenle: ${editing.title}` : "Bölüm ekle"}</h2>
         <StepEditor
           key={editing?.id ?? "new"}
           courseLessonId={id}
-          initial={editing ? { id: editing.id, type: editing.type, title: editing.title, text: editing.text, fen: editing.fen, moves: editing.moves } : undefined}
+          initial={editing ? { id: editing.id, type: editing.type, title: editing.title, text: editing.text, fen: editing.fen, moves: editing.moves, data: editing.data } : undefined}
           onCancelHref={editing ? self : undefined}
         />
       </section>
@@ -83,9 +106,9 @@ async function CourseLesson({ params, searchParams }: { params: Params; searchPa
       <Section title="Dersi düzenle">
         <ActionForm action={saveCourseLessonAction.bind(null, lesson.course.id, id)} submitLabel="Kaydet">
           <Field label="Ders adı"><input name="title" required maxLength={200} defaultValue={lesson.title} className={inputClass} /></Field>
-          <Field label="Açıklama / hedef"><input name="description" maxLength={2000} defaultValue={lesson.description ?? ""} className={inputClass} /></Field>
+          <Field label="Hedef (öğrenci derste görür)"><input name="description" maxLength={2000} defaultValue={lesson.description ?? ""} className={inputClass} /></Field>
         </ActionForm>
-        <ActionForm action={deleteCourseLessonAction.bind(null, id)} submitLabel="Dersi sil" confirmText="Ders tüm adımlarıyla silinsin mi?" className="mt-4 flex" buttonClassName={dangerButtonClass} />
+        <ActionForm action={deleteCourseLessonAction.bind(null, id)} submitLabel="Dersi sil" confirmText="Ders tüm bölümleriyle silinsin mi?" className="mt-4 flex" buttonClassName={dangerButtonClass} />
       </Section>
     </>
   );

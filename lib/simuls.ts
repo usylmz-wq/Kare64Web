@@ -1,7 +1,8 @@
 // lib/simuls.ts
 // 17.6 Simultane: eğitmen (veya yönetici) aynı anda birden çok öğrenciyle oynar.
 // - Her tahta ayrı bir Game kaydıdır (simulId ile bağlı) → hamle doğrulama, kayıt, PGN canlı oyunla aynı.
-// - Saatsiz (initialSec = 0) ve puansız. İptal ve bağlantı kopması kuralları uygulanmaz (lib/live/socket-server.ts).
+// - Puansız. Saatsiz (initialSec = 0) ya da süreli (18.3: öğrenci süresi + ek süre, eğitmenin süresi 3 katı).
+// - İptal ve bağlantı kopması kuralları uygulanmaz (lib/live/socket-server.ts); süre bitimi normal canlı oyundaki gibi.
 // - Öğrenci kendi tahtasını normal oyun odasında (/oyna/<id>) oynar; eğitmen hepsini /simultane/<id> sayfasından.
 
 import { dbForClub, prisma } from "./tenant-db";
@@ -11,16 +12,24 @@ import type { Result } from "./members";
 
 const fail = (error: string): Result => ({ ok: false, error });
 export const MAX_BOARDS = 30;
+// 18.3 Süre seçenekleri: 0 = saatsiz. Eğitmenin süresi öğrencininkinin HOST_FACTOR katı.
+export const SIMUL_MINUTES = [0, 5, 10, 15, 20, 30, 45, 60];
+export const SIMUL_INCREMENTS = [0, 2, 5, 10];
+export const HOST_FACTOR = 3;
 
 // Eğitmen sadece kendi sınıflarının öğrencileriyle, yönetici herkesle simultane açar
 export async function createSimul(
   v: Viewer,
-  input: { name: string; hostColor: string; studentIds: string[] },
+  input: { name: string; hostColor: string; studentIds: string[]; minutes?: number; incrementSec?: number },
 ): Promise<Result & { id?: string }> {
   if (v.role !== Role.ADMIN && v.role !== Role.COACH) return fail("Yetkin yok.");
   if (!(await liveGamesOn(v.clubId))) return fail("Canlı oyun bu kulüpte kapalı. Kulüp ayarlarından açılabilir.");
   const name = input.name.trim().slice(0, 200) || "Simultane";
   const hostColor = input.hostColor === "b" ? "b" : "w";
+  const minutes = Number(input.minutes ?? 0), inc = Number(input.incrementSec ?? 0);
+  if (!SIMUL_MINUTES.includes(minutes) || !SIMUL_INCREMENTS.includes(inc)) return fail("Geçersiz süre.");
+  const sec = minutes * 60;
+  const hostMs = sec * HOST_FACTOR * 1000, studentMs = sec * 1000; // saatsizde ikisi de 0
   const ids = [...new Set(input.studentIds)].filter((id) => id && id !== v.userId);
   if (ids.length === 0) return fail("En az bir öğrenci seç.");
   if (ids.length > MAX_BOARDS) return fail(`En fazla ${MAX_BOARDS} tahta olabilir.`);
@@ -54,9 +63,10 @@ export async function createSimul(
         simulId: s.id,
         whiteId: hostColor === "w" ? v.userId : id,
         blackId: hostColor === "w" ? id : v.userId,
-        initialSec: 0, incrementSec: 0, rated: false, // saatsiz, puansız
+        initialSec: sec, incrementSec: minutes ? inc : 0, rated: false, // puansız; sec = 0 → saatsiz
         status: GameStatus.ACTIVE,
-        whiteTimeMs: 0, blackTimeMs: 0,
+        whiteTimeMs: hostColor === "w" ? hostMs : studentMs,
+        blackTimeMs: hostColor === "w" ? studentMs : hostMs,
         startedAt: now,
       })),
     });
@@ -77,7 +87,7 @@ export async function findSimul(clubId: string, id: string) {
     include: {
       host: { select: { name: true } },
       games: {
-        select: { id: true, status: true, result: true, whiteId: true, blackId: true, white: { select: { name: true } }, black: { select: { name: true } } },
+        select: { id: true, status: true, result: true, whiteId: true, blackId: true, initialSec: true, incrementSec: true, white: { select: { name: true } }, black: { select: { name: true } } },
         orderBy: { createdAt: "asc" },
       },
     },
@@ -94,4 +104,10 @@ export function simulScore(s: { hostColor: string; games: { status: string; resu
     else if (g.result) loss++;
   }
   return { win, draw, loss, active };
+}
+
+// 18.3 Süre etiketi: "saatsiz" ya da "15+5 (eğitmen 45 dk)"
+export function timeLabel(g?: { initialSec: number; incrementSec: number }) {
+  if (!g || g.initialSec === 0) return "saatsiz";
+  return `${g.initialSec / 60}+${g.incrementSec} (eğitmen ${(g.initialSec / 60) * HOST_FACTOR} dk)`;
 }

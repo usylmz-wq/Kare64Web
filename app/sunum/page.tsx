@@ -59,13 +59,14 @@ async function Present({ searchParams }: { searchParams: Search }) {
   if (sp.ders) {
     const cl = await findCourseLesson(v.clubId, sp.ders); // course.clubId kontrolüyle (kural 1)
     if (!cl) notFound();
-    const steps = await prisma.courseStep.findMany({ where: { courseLessonId: cl.id }, orderBy: { order: "asc" } });
+    // 18.2 Mini oyun bölümleri sunumda gösterilmez (öğrencinin kendi oynadığı bölümler)
+    const steps = await prisma.courseStep.findMany({ where: { courseLessonId: cl.id, type: { in: [StepType.EXPLAIN, StepType.QUIZ] } }, orderBy: { order: "asc" } });
     if (steps.length === 0) notFound();
     const items: PresentItem[] = steps.map((s) => ({
       id: s.id, fen: s.fen, moves: s.moves, source: "course", rating: null, themes: [],
       explain: s.type !== StepType.QUIZ, title: s.title, text: s.text,
     }));
-    return <Presenter items={items} title={`${cl.course.title} · ${cl.title}`} backHref={`/mufredat/ders/${cl.id}`} />;
+    return <Presenter items={items} title={`${cl.course.title} · ${cl.title}`} goal={cl.description} backHref={`/mufredat/ders/${cl.id}`} />;
   }
 
   if (sp.fen) {

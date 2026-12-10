@@ -4,6 +4,7 @@
 //   HOMEWORK/TASK → teslim var mı (Submission)
 //   PUZZLES       → ödevdeki bulmacaların kaçı ödev verildikten sonra çözüldü (PuzzleAttempt)
 //   LEARN         → dünyadaki seviyelerin kaçı tamamlandı (LearnProgress)
+//   COURSE        → müfredat dersinin bölümlerinden kaçı bitti (CourseStepDone)
 
 import { prisma, dbForClub } from "./tenant-db";
 import { AssignmentType } from "./constants";
@@ -25,7 +26,7 @@ export async function assignmentTracking(clubId: string, groupId: string) {
     assignmentStudents(clubId, groupId),
     db.assignment.findMany({
       where: { OR: [{ groupId }, { groupId: null }] }, // sınıfın + kulüp geneli ödevleri
-      select: { id: true, title: true, type: true, dueAt: true, maxScore: true, createdAt: true, groupId: true, learnWorldId: true },
+      select: { id: true, title: true, type: true, dueAt: true, maxScore: true, createdAt: true, groupId: true, learnWorldId: true, courseLessonId: true },
       orderBy: { createdAt: "desc" },
       take: MAX_COLUMNS,
     }),
@@ -35,12 +36,15 @@ export async function assignmentTracking(clubId: string, groupId: string) {
   const ids = assignments.map((a) => a.id);
   const puzzleIds = assignments.filter((a) => a.type === AssignmentType.PUZZLES).map((a) => a.id);
   const hasLearn = assignments.some((a) => a.type === AssignmentType.LEARN);
+  const lessonIds = [...new Set(assignments.map((a) => a.courseLessonId).filter((x): x is string => !!x))];
 
-  const [subs, items, learn] = await Promise.all([
+  const [subs, items, learn, courseSteps] = await Promise.all([
     db.submission.findMany({ where: { assignmentId: { in: ids }, studentId: { in: userIds } }, select: { assignmentId: true, studentId: true, submittedAt: true, gradedAt: true, score: true } }),
     // AssignmentPuzzle'ın clubId'si yok: ödev id'leri yukarıda bu kulüpten geldi
     puzzleIds.length ? prisma.assignmentPuzzle.findMany({ where: { assignmentId: { in: puzzleIds } }, select: { assignmentId: true, puzzleId: true } }) : [],
     hasLearn ? classProgress(clubId, userIds) : null,
+    // 18.1 Müfredat ödevleri: derslerin bölümleri (CourseStep'te clubId yok → course.clubId ile)
+    lessonIds.length ? prisma.courseStep.findMany({ where: { courseLessonId: { in: lessonIds }, courseLesson: { course: { clubId } } }, select: { id: true, courseLessonId: true } }) : [],
   ]);
 
   // Bulmaca denemeleri: en eski bulmaca ödevinden beri, ödevdeki bulmacalar
@@ -51,6 +55,11 @@ export async function assignmentTracking(clubId: string, groupId: string) {
         select: { userId: true, puzzleId: true, createdAt: true },
       })
     : [];
+
+  const stepDone = courseSteps.length
+    ? await db.courseStepDone.findMany({ where: { userId: { in: userIds }, stepId: { in: courseSteps.map((s) => s.id) } }, select: { userId: true, stepId: true } })
+    : [];
+  const doneSet = new Set(stepDone.map((d) => `${d.userId}:${d.stepId}`));
 
   const subMap = new Map(subs.map((s) => [`${s.studentId}:${s.assignmentId}`, s]));
   const puzzlesOf = new Map<string, string[]>();
@@ -64,6 +73,10 @@ export async function assignmentTracking(clubId: string, groupId: string) {
       const solved = new Set(attempts.filter((t) => t.userId === studentId && t.createdAt >= a.createdAt).map((t) => t.puzzleId));
       return { kind: "count", done: list.filter((p) => solved.has(p)).length, total: list.length };
     }
+    if (a.type === AssignmentType.COURSE) {
+      const list = courseSteps.filter((s) => s.courseLessonId === a.courseLessonId);
+      return { kind: "count", done: list.filter((s) => doneSet.has(`${studentId}:${s.id}`)).length, total: list.length };
+    }
     if (a.type === AssignmentType.LEARN) {
       const c = a.learnWorldId ? learn?.cell.get(`${studentId}:${a.learnWorldId}`) : undefined;
       return { kind: "count", done: c?.done ?? 0, total: a.learnWorldId ? levelCount.get(a.learnWorldId) ?? 0 : 0 };
@@ -75,4 +88,15 @@ export async function assignmentTracking(clubId: string, groupId: string) {
 
   const rows = students.map((s) => ({ id: s.user.id, name: s.user.name, cells: assignments.map((a) => cellOf(s.user.id, a)) }));
   return { assignments, rows };
+}
+
+// 18.4 Eğitmen paneli: sınıf başına son ödevlerin tamamlanma oranı (yüzde; ödev/öğrenci yoksa null)
+export async function classCompletion(clubId: string, groupIds: string[]) {
+  return Promise.all(
+    groupIds.map(async (groupId) => {
+      const { assignments, rows } = await assignmentTracking(clubId, groupId);
+      const cells = rows.flatMap((r) => r.cells);
+      return { groupId, assignments: assignments.length, pct: cells.length ? Math.round((cells.filter(isComplete).length / cells.length) * 100) : null };
+    }),
+  );
 }

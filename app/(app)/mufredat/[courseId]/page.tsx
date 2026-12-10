@@ -62,7 +62,7 @@ async function Course({ params }: { params: Params }) {
       <Section title="Ders ekle">
         <ActionForm action={saveCourseLessonAction.bind(null, course.id, null)} submitLabel="Ekle" resetOnSuccess>
           <Field label="Ders adı"><input name="title" required maxLength={200} placeholder="Ör. Kalenin hareketi" className={inputClass} /></Field>
-          <Field label="Açıklama / hedef (isteğe bağlı)"><input name="description" maxLength={2000} placeholder="Ör. Öğrenci kalenin yatay ve dikey gittiğini öğrenir" className={inputClass} /></Field>
+          <Field label="Hedef (isteğe bağlı)"><input name="description" maxLength={2000} placeholder="Ör. Öğrenci kalenin yatay ve dikey gittiğini öğrenir" className={inputClass} /></Field>
         </ActionForm>
       </Section>
 

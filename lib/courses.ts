@@ -6,7 +6,8 @@
 import { Chess } from "chess.js";
 import type { Prisma } from "@prisma/client";
 import { dbForClub, prisma } from "./tenant-db";
-import { StepType } from "./constants";
+import { StepType, isGameStep } from "./constants";
+import { validateLevel, type LevelData } from "./learn/types";
 import type { Result } from "./members";
 import { parseMoves, playUci } from "./puzzle-logic";
 
@@ -61,6 +62,7 @@ export async function deleteCourse(clubId: string, id: string): Promise<Result> 
   // Ders programındaki bağlantıları kopar (FK NoAction), sonra sil (dersler/adımlar Cascade)
   await prisma.$transaction([
     dbForClub(clubId).lesson.updateMany({ where: { courseLesson: { courseId: id } }, data: { courseLessonId: null } }),
+    dbForClub(clubId).assignment.updateMany({ where: { courseLesson: { courseId: id } }, data: { courseLessonId: null } }), // 18.1 ödev bağlantısı
     prisma.course.delete({ where: { id } }),
   ]);
   return ok("Müfredat silindi.");
@@ -92,6 +94,7 @@ export async function deleteCourseLesson(clubId: string, id: string): Promise<Re
   if (!(await findCourseLesson(clubId, id))) return fail("Ders bulunamadı.");
   await prisma.$transaction([
     dbForClub(clubId).lesson.updateMany({ where: { courseLessonId: id }, data: { courseLessonId: null } }),
+    dbForClub(clubId).assignment.updateMany({ where: { courseLessonId: id }, data: { courseLessonId: null } }), // 18.1 ödev bağlantısı
     prisma.courseLesson.delete({ where: { id } }),
   ]);
   return ok("Ders silindi.");
@@ -105,12 +108,32 @@ export async function moveCourseLesson(clubId: string, id: string, dir: -1 | 1) 
 }
 
 // ── Adım ───────────────────────────────────────────
-export type StepInput = { type: string; title: string; text: string; fen: string; moves: string };
+export type StepInput = { type: string; title: string; text: string; fen: string; moves: string; data?: string };
+
+const EMPTY_FEN = "8/8/8/8/8/8/8/8 w - - 0 1";
+
+// 18.2 Oyun bölümü: ayarlar JSON (data). Kurallar öğrenme yolundakiyle aynı (validateLevel).
+function parseGame(input: StepInput): { data: LevelData; fen: string } | string {
+  let data: LevelData;
+  try {
+    data = JSON.parse(input.data ?? "");
+  } catch {
+    return "Oyun ayarları eksik.";
+  }
+  const err = validateLevel(input.type, data);
+  if (err) return err;
+  const fen = "fen" in data ? data.fen : "positions" in data && data.positions[0] ? data.positions[0].fen : EMPTY_FEN;
+  return fen.length > 100 ? "Pozisyon çok uzun." : { data, fen };
+}
 
 // Pozisyon geçerli mi, hamleler bu pozisyondan sırayla oynanabiliyor mu?
 export function validateStep(input: StepInput): string | null {
-  if (input.type !== StepType.EXPLAIN && input.type !== StepType.QUIZ) return "Adım türü seç.";
-  if (!input.title.trim()) return "Adım başlığı gerekli.";
+  if (!input.title.trim()) return "Bölüm başlığı gerekli.";
+  if (isGameStep(input.type)) {
+    const g = parseGame(input);
+    return typeof g === "string" ? g : null;
+  }
+  if (input.type !== StepType.EXPLAIN && input.type !== StepType.QUIZ) return "Bölüm türü seç.";
   let chess: Chess;
   try {
     chess = new Chess(input.fen.trim());
@@ -119,7 +142,7 @@ export function validateStep(input: StepInput): string | null {
   }
   const moves = parseMoves(input.moves);
   for (const m of moves) if (!playUci(chess, m)) return `Hamle oynanamıyor: ${m}`;
-  if (input.type === StepType.QUIZ && moves.length === 0) return "Soru adımında öğrencinin bulacağı hamleyi tahtada oyna.";
+  if (input.type === StepType.QUIZ && moves.length === 0) return "Soru bölümünde öğrencinin bulacağı hamleyi tahtada oyna.";
   if (input.moves.length > 1000) return "Hamle dizisi çok uzun.";
   return null;
 }
@@ -127,28 +150,31 @@ export function validateStep(input: StepInput): string | null {
 export async function saveStep(clubId: string, courseLessonId: string, id: string | null, input: StepInput): Promise<Result> {
   const err = validateStep(input);
   if (err) return fail(err);
+  const game = isGameStep(input.type) ? parseGame(input) : null;
   const data = {
     type: input.type,
     title: clean(input.title, 200),
     text: clean(input.text, 4000) || null,
-    fen: input.fen.trim(),
-    moves: parseMoves(input.moves).join(" "),
+    // Oyun bölümünde pozisyon ayarlardan gelir, hamle yok
+    fen: game && typeof game !== "string" ? game.fen : input.fen.trim(),
+    moves: game ? "" : parseMoves(input.moves).join(" "),
+    data: game && typeof game !== "string" ? JSON.stringify(game.data) : null,
   };
   if (id) {
-    if (!(await findStep(clubId, id))) return fail("Adım bulunamadı.");
+    if (!(await findStep(clubId, id))) return fail("Bölüm bulunamadı.");
     await prisma.courseStep.update({ where: { id }, data });
-    return ok("Adım kaydedildi.");
+    return ok("Bölüm kaydedildi.");
   }
   if (!(await findCourseLesson(clubId, courseLessonId))) return fail("Ders bulunamadı.");
   const all = await prisma.courseStep.findMany({ where: { courseLessonId }, select: { order: true } });
   await prisma.courseStep.create({ data: { ...data, courseLessonId, order: nextOrder(all) } });
-  return ok("Adım eklendi.");
+  return ok("Bölüm eklendi.");
 }
 
 export async function deleteStep(clubId: string, id: string): Promise<Result> {
-  if (!(await findStep(clubId, id))) return fail("Adım bulunamadı.");
+  if (!(await findStep(clubId, id))) return fail("Bölüm bulunamadı.");
   await prisma.courseStep.delete({ where: { id } });
-  return ok("Adım silindi.");
+  return ok("Bölüm silindi.");
 }
 
 export async function moveStep(clubId: string, id: string, dir: -1 | 1) {

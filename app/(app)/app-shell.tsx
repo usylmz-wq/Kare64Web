@@ -145,6 +145,7 @@ export function AppShell({ sections, club, brand, user, canSwitchClub, bell, chi
             )}
           </div>
 
+          <ThemeToggle compact className="grid size-9 place-items-center rounded-lg text-lg hover:bg-zinc-100 dark:hover:bg-zinc-900" />
           {bell}
           <UserMenu user={user} canSwitchClub={canSwitchClub} />
         </header>
@@ -186,7 +187,6 @@ function UserMenu({ user, canSwitchClub }: Pick<ShellProps, "user" | "canSwitchC
             Kulüp değiştir
           </Link>
         )}
-        <ThemeToggle className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900" />
         <Link
           href="/sifre-degistir"
           className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900"

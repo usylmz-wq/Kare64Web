@@ -191,6 +191,13 @@ Mesajlaşma şimdilik yok. Dil seçimi ve maskot yapılmayacak.)_
 - [x] **17.6 Simultane**: eğitmen tüm sınıfa karşı aynı anda (her öğrenciye tahta, saatsiz + puansız, oyunlar kaydedilir; /simultane)
 - [x] **17.7 Hafıza Oyunu**: pozisyonu birkaç saniye göster, öğrenci taşları yerine koysun
 
+## Faz 18 — Ekran görüntülerinden kalanlar
+
+- [x] **18.1 Müfredat dersi ödev**: müfredat dersi sınıfa ödev olarak verilir; öğrenci bölüm bölüm ilerler (x/n bölüm, kaldığın yerden devam), soru bölümleri sunucuda doğrulanır
+- [x] **18.2 Derste mini oyun bölümleri**: Kareyi bul · Gidebileceği kareler · Hedef avı (taş topla); tahtaya tıklayarak kurulur, sunucuda doğrulanır
+- [x] **18.3 Süreli simultane** (öğrenci süresi + ek süre, eğitmen 3 katı)
+- [x] **18.4 Küçük cilalar**: eğitmen panelinde Ödev Takibi / Simultane kartları, tema düğmesi, derste "Hedef" satırı
+
 ## Ertelenenler
 
 - Herkese açık üyelik, Google ile giriş, e-postayla şifre sıfırlama, bireysel premium abonelik

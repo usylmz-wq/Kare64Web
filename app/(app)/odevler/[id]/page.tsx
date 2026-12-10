@@ -11,6 +11,7 @@ import { Field, Loading, PageTitle, Section, dangerButtonClass, inputClass, seco
 import { deleteAssignmentAction, gradeAction, submitAssignmentAction } from "../actions";
 import { StaffPuzzleSet, StudentPuzzleSet } from "./puzzle-set";
 import { LearnSet } from "./learn-set";
+import { CourseSet } from "./course-set";
 
 export const metadata: Metadata = { title: "Ödev — Kare64" };
 type Params = Promise<{ id: string }>;
@@ -58,12 +59,13 @@ async function Assignment({ params, searchParams }: { params: Params; searchPara
       )}
 
       {a.type === AssignmentType.LEARN && <LearnSet clubId={v.clubId} a={a} userId={v.userId} staff={manage} />}
-      {v.role === Role.STUDENT && a.type !== AssignmentType.PUZZLES && a.type !== AssignmentType.LEARN && <StudentPart id={a.id} userId={v.userId} late={late} when={when} maxScore={a.maxScore} />}
+      {a.type === AssignmentType.COURSE && (v.role === Role.STUDENT || manage) && <CourseSet clubId={v.clubId} a={a} userId={v.userId} staff={manage} />}
+      {v.role === Role.STUDENT && a.type !== AssignmentType.PUZZLES && a.type !== AssignmentType.LEARN && a.type !== AssignmentType.COURSE && <StudentPart id={a.id} userId={v.userId} late={late} when={when} maxScore={a.maxScore} />}
       {v.role === Role.STUDENT && a.type === AssignmentType.PUZZLES && <StudentPuzzleSet clubId={v.clubId} a={a} userId={v.userId} />}
 
       {manage && (
         <>
-          {a.type === AssignmentType.LEARN ? null : a.type === AssignmentType.PUZZLES ? (
+          {a.type === AssignmentType.LEARN || a.type === AssignmentType.COURSE ? null : a.type === AssignmentType.PUZZLES ? (
             <StaffPuzzleSet clubId={v.clubId} a={a} theme={sp.tema} />
           ) : (
             <StaffTable assignment={a} when={when} late={late} />

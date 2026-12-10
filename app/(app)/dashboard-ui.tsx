@@ -105,9 +105,10 @@ export function WeekBars({ days }: { days: { label: string; today: boolean; coun
   );
 }
 
-// Yatay çubuklar (sınıf başına öğrenci vb.), sayı çubuğun yanında
-export function HBars({ rows, color = "bg-brand" }: { rows: { name: string; count: number; href: string; sub?: string }[]; color?: string }) {
-  const max = Math.max(1, ...rows.map((r) => r.count));
+// Yatay çubuklar (sınıf başına öğrenci vb.), sayı çubuğun yanında.
+// max verilirse çubuk ona göre (ör. yüzde için 100), unit sayının sonuna eklenir (ör. "%")
+export function HBars({ rows, color = "bg-brand", max: fixedMax, unit = "" }: { rows: { name: string; count: number; href: string; sub?: string }[]; color?: string; max?: number; unit?: string }) {
+  const max = fixedMax ?? Math.max(1, ...rows.map((r) => r.count));
   return (
     <ul className="flex flex-col gap-2.5">
       {rows.map((r) => (
@@ -118,7 +119,7 @@ export function HBars({ rows, color = "bg-brand" }: { rows: { name: string; coun
                 {r.name}
                 {r.sub && <span className="text-zinc-500"> · {r.sub}</span>}
               </span>
-              <span className="tabular-nums text-zinc-500">{r.count}</span>
+              <span className="tabular-nums text-zinc-500">{unit === "%" ? `%${r.count}` : r.count}</span>
             </span>
             <span className="mt-1 block h-2 rounded-full bg-zinc-100 dark:bg-zinc-800">
               <span className={`block h-full rounded-full ${color}`} style={{ width: `${(r.count / max) * 100}%` }} />

@@ -113,6 +113,7 @@ export async function submitAssignment(
   if (!a) return fail("Ödev bulunamadı.");
   if (a.type === AssignmentType.PUZZLES) return fail("Bulmaca ödevleri bulmaca ekranından çözülür.");
   if (a.type === AssignmentType.LEARN) return fail("Öğrenme yolu ödevi seviyeler oynanarak tamamlanır.");
+  if (a.type === AssignmentType.COURSE) return fail("Müfredat ödevi bölümler bitirilerek tamamlanır.");
   const db = dbForClub(v.clubId);
   const existing = await db.submission.findFirst({ where: { assignmentId, studentId: v.userId } });
   if (existing?.gradedAt) return fail("Ödev puanlandı; artık değiştirilemez.");

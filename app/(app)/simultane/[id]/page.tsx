@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
 import { Role, SimulStatus } from "@/lib/constants";
-import { findSimul, simulScore } from "@/lib/simuls";
+import { findSimul, simulScore, timeLabel } from "@/lib/simuls";
 import { Loading, PageTitle } from "../../ui";
 import { SimulBoards } from "./simul-boards";
 
@@ -40,7 +40,7 @@ async function Simul({ params }: { params: Params }) {
       <PageTitle
         title={s.name}
         back={["/simultane", "Simultane"]}
-        sub={`${s.host.name} · ${s.hostColor === "w" ? "♔ Beyazla" : "♚ Siyahla"} · ${s.games.length} tahta · ${s.status === SimulStatus.FINISHED ? "bitti" : "sürüyor"} · ${sc.win} G · ${sc.draw} B · ${sc.loss} M${isHost ? "" : " · izleyici"}`}
+        sub={`${s.host.name} · ${s.hostColor === "w" ? "♔ Beyazla" : "♚ Siyahla"} · ${s.games.length} tahta · ${timeLabel(s.games[0])} · ${s.status === SimulStatus.FINISHED ? "bitti" : "sürüyor"} · ${sc.win} G · ${sc.draw} B · ${sc.loss} M${isHost ? "" : " · izleyici"}`}
       />
       <SimulBoards
         hostColor={s.hostColor === "b" ? "b" : "w"}

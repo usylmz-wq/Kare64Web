@@ -13,6 +13,8 @@ export async function createSimulAction(_p: ActionState, fd: FormData): Promise<
     name: String(fd.get("name") ?? ""),
     hostColor: String(fd.get("hostColor") ?? "w"),
     studentIds: fd.getAll("students").map(String),
+    minutes: Number(fd.get("minutes") ?? 0),
+    incrementSec: Number(fd.get("incrementSec") ?? 0),
   });
   if (!r.ok) return { error: r.error };
   redirect(`/simultane/${r.id}`);

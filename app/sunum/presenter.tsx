@@ -19,7 +19,8 @@ type Status = "idle" | "right" | "wrong" | "solved";
 
 const btn = "rounded-xl border border-zinc-600 px-4 py-3 text-lg font-medium text-zinc-100 hover:bg-zinc-800 disabled:opacity-40";
 
-export function Presenter({ items, freeFen, title, backHref }: { items: PresentItem[]; freeFen?: string; title: string; backHref: string }) {
+// goal: müfredat dersinin hedefi (18.4), ilk sayfada gösterilir
+export function Presenter({ items, freeFen, title, backHref, goal }: { items: PresentItem[]; freeFen?: string; title: string; backHref: string; goal?: string | null }) {
   const [idx, setIdx] = useState(0);
   const item = items[idx] as PresentItem | undefined;
   const moves = useMemo(() => (item ? parseMoves(item.moves) : []), [item]);
@@ -162,6 +163,7 @@ export function Presenter({ items, freeFen, title, backHref }: { items: PresentI
             <button className={btn} onClick={() => go(1)} disabled={idx === items.length - 1} aria-label="Sonraki">⟩</button>
           </div>
         )}
+        {goal && idx === 0 && <p className="rounded-lg bg-white/10 px-3 py-2 text-lg"><span aria-hidden>🎯</span> <b>Hedef:</b> {goal}</p>}
         {item?.title && <h1 className="text-3xl font-bold">{item.title}</h1>}
         {item?.text && <p className="whitespace-pre-wrap text-xl leading-relaxed text-zinc-200">{item.text}</p>}
         {message && <p className={`${item?.title ? "text-2xl" : "text-4xl"} font-bold ${msgColor}`} aria-live="polite">{message}</p>}

@@ -70,6 +70,7 @@ async function Assignments() {
                   <span>
                     <span className="font-medium">{a.title}</span>
                     {a.type === AssignmentType.PUZZLES && <span className="ml-2 rounded bg-zinc-100 px-1.5 py-0.5 text-xs dark:bg-zinc-800">Bulmaca</span>}
+                    {a.type === AssignmentType.COURSE && <span className="ml-2 rounded bg-brand/10 px-1.5 py-0.5 text-xs text-brand">📚 Ders</span>}
                     <span className="block text-sm text-zinc-500">
                       {a.group?.name ?? "Tüm kulüp"}
                       {a.dueAt ? ` · Son: ${formatDate(a.dueAt, v.tz, false)} ${formatTime(a.dueAt, v.tz)}` : ""}
@@ -97,7 +98,7 @@ async function Assignments() {
             <div className="sm:col-span-2">
               <Field label="Açıklama"><textarea name="description" rows={3} className={inputClass} /></Field>
             </div>
-            <Field label="Tür">
+            <Field label="Tür" hint="Müfredat dersi vermek için: Müfredat → ders → Ödev olarak ver">
               <select name="type" defaultValue={AssignmentType.HOMEWORK} className={inputClass}>
                 <option value={AssignmentType.HOMEWORK}>Ödev</option>
                 <option value={AssignmentType.TASK}>Görev</option>

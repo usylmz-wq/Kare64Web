@@ -9,6 +9,7 @@ import {
   saveCourse, saveCourseLesson, saveStep,
 } from "@/lib/courses";
 import { canManage, findLesson } from "@/lib/groups";
+import { createCourseAssignment } from "@/lib/course-assignments";
 import type { Result } from "@/lib/members";
 import type { ActionState } from "../action-form";
 
@@ -57,7 +58,7 @@ export async function moveCourseLessonAction(id: string, dir: -1 | 1) {
 export async function saveStepAction(courseLessonId: string, id: string | null, _p: ActionState, fd: FormData): Promise<ActionState> {
   const v = await staff();
   const r = await saveStep(v.clubId, courseLessonId, id, {
-    type: f(fd, "type"), title: f(fd, "title"), text: f(fd, "text"), fen: f(fd, "fen"), moves: f(fd, "moves"),
+    type: f(fd, "type"), title: f(fd, "title"), text: f(fd, "text"), fen: f(fd, "fen"), moves: f(fd, "moves"), data: f(fd, "data"),
   });
   if (!r.ok) return { error: r.error };
   // Kaydedince editörü kapat (düzenleme modundan çık)
@@ -79,4 +80,12 @@ export async function linkLessonAction(lessonId: string, _p: ActionState, fd: Fo
   const lesson = await findLesson(v.clubId, lessonId);
   if (!lesson || !canManage({ userId: v.userId, role: v.role }, lesson.group)) return { error: "Bu dersi düzenleme yetkin yok." };
   return toState(await linkLesson(v.clubId, lessonId, f(fd, "courseLessonId") || null));
+}
+
+// 18.1 Müfredat dersini sınıfa ödev olarak ver (createCourseAssignment sınıf yetkisini de kontrol eder)
+export async function assignCourseLessonAction(courseLessonId: string, _p: ActionState, fd: FormData): Promise<ActionState> {
+  const v = await staff();
+  const r = await createCourseAssignment(v, v.tz, { courseLessonId, groupId: f(fd, "groupId"), dueDate: f(fd, "dueDate"), dueTime: f(fd, "dueTime") });
+  if (!r.ok) return { error: r.error };
+  redirect(`/odevler/${r.id}`);
 }

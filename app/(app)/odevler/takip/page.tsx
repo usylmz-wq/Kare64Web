@@ -15,6 +15,7 @@ const TYPE_ICON: Record<string, string> = {
   [AssignmentType.TASK]: "✅",
   [AssignmentType.PUZZLES]: "🧩",
   [AssignmentType.LEARN]: "🗺️",
+  [AssignmentType.COURSE]: "📚",
 };
 
 // 17.4 Ödev takip: sınıftaki her öğrenci her ödevde ne durumda (son 15 ödev)
@@ -103,7 +104,7 @@ async function Tracking({ searchParams }: { searchParams: Search }) {
             <span><Pill tone="amber">½</Pill> yarım kaldı</span>
             <span><Pill tone="red">✗</Pill> süresi geçti, teslim yok</span>
             <span><Pill tone="zinc">–</Pill> bekliyor</span>
-            <span>📝 ödev · ✅ görev · 🧩 bulmaca · 🗺️ öğrenme yolu</span>
+            <span>📝 ödev · ✅ görev · 🧩 bulmaca · 🗺️ öğrenme yolu · 📚 müfredat dersi</span>
           </p>
         </>
       )}

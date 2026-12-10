@@ -3,7 +3,9 @@
 // Sunucu bileşeni: veriyi kendisi çeker; görsel parçalar dashboard-ui.tsx'te (yönetici paneliyle ortak).
 
 import { getClubDb, getViewer } from "@/lib/auth";
-import { AssignmentType, Role } from "@/lib/constants";
+import { AssignmentType, Role, SimulStatus } from "@/lib/constants";
+import { classCompletion } from "@/lib/assignment-tracking";
+import { simulScore } from "@/lib/simuls";
 import { addDays, formatDate, formatTime, mondayOf, toDateKey, zonedToUtc } from "@/lib/time";
 import { Badge, DAY_SHORT, Empty, HBars, Panel, QuickActions, RowLink, Stat, WeekBars, type QuickAction } from "./dashboard-ui";
 
@@ -41,7 +43,7 @@ export async function CoachDashboard() {
   // Eğitmenin gördüğü ödevler: kendi sınıflarına verilenler + kendi oluşturdukları
   const myAssignments = { OR: [{ groupId: { in: groupIds } }, { createdById: v.userId }] };
 
-  const [weekLessons, pendingCount, upcoming] = await Promise.all([
+  const [weekLessons, pendingCount, upcoming, completion, simuls] = await Promise.all([
     db.lesson.findMany({
       where: { groupId: { in: groupIds }, startsAt: { gte: weekStart, lt: weekEnd } },
       select: {
@@ -62,6 +64,13 @@ export async function CoachDashboard() {
         _count: { select: { submissions: true } },
       },
       orderBy: { dueAt: "asc" },
+      take: 5,
+    }),
+    classCompletion(v.clubId, groupIds), // 18.4
+    db.simul.findMany({
+      where: { hostId: v.userId, status: SimulStatus.ACTIVE },
+      select: { id: true, name: true, hostColor: true, games: { select: { status: true, result: true } } },
+      orderBy: { createdAt: "desc" },
       take: 5,
     }),
   ]);
@@ -114,6 +123,44 @@ export async function CoachDashboard() {
                         <span className="block truncate text-xs text-zinc-500">{l.topic ?? `${l.durationMin} dk`}</span>
                       </span>
                       <Badge ok={taken}>{taken ? "Yoklama alındı" : "Yoklama al"}</Badge>
+                    </RowLink>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Panel>
+
+        <Panel title="Ödev takibi" more={["/odevler/takip", "Tablo →"]}>
+          {completion.every((c) => c.pct === null) ? (
+            <Empty>Sınıflarına verilmiş ödev yok.</Empty>
+          ) : (
+            <HBars
+              max={100}
+              unit="%"
+              color="bg-emerald-500"
+              rows={completion
+                .filter((c) => c.pct !== null)
+                .map((c) => ({ name: groups.find((g) => g.id === c.groupId)!.name, sub: `son ${c.assignments} ödev`, count: c.pct!, href: `/odevler/takip?sinif=${c.groupId}` }))}
+            />
+          )}
+        </Panel>
+
+        <Panel title="Simultane" more={["/simultane", simuls.length ? "Tümü →" : "Yeni →"]}>
+          {simuls.length === 0 ? (
+            <Empty>Süren simultane yok. Birden çok öğrenciyle aynı anda oynamak için yeni bir tane aç.</Empty>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {simuls.map((s) => {
+                const sc = simulScore(s);
+                return (
+                  <li key={s.id}>
+                    <RowLink href={`/simultane/${s.id}`}>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{s.name}</span>
+                        <span className="block truncate text-xs text-zinc-500">{sc.active} / {s.games.length} tahta sürüyor</span>
+                      </span>
+                      <span className="shrink-0 text-sm tabular-nums text-zinc-500">{sc.win}G {sc.draw}B {sc.loss}M</span>
                     </RowLink>
                   </li>
                 );

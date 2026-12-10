@@ -135,7 +135,7 @@ export function GameRoom({ gameId }: { gameId: string }) {
 
       <div className="flex flex-1 flex-col gap-3 lg:max-w-xs">
         <p className="text-sm text-zinc-500">
-          {state.simulId ? "Simultane · saatsiz" : state.untimed ? "Saatsiz" : `${state.initialSec / 60}+${state.incrementSec}`} · {state.rated ? "puanlı" : "puansız"}{!myColor && " · izleyici"}
+          {state.simulId ? "Simultane · " : ""}{state.untimed ? "saatsiz" : `${state.initialSec / 60}+${state.incrementSec}`} · {state.rated ? "puanlı" : "puansız"}{!myColor && " · izleyici"}
         </p>
         {state.simulId && active && myColor && (
           <p className="rounded-lg bg-brand/10 p-3 text-sm text-brand">
@@ -189,7 +189,7 @@ export function GameRoom({ gameId }: { gameId: string }) {
                 </>
               )}
             </div>
-            {!state.running && !state.untimed && <p className="text-xs text-zinc-500">Saat ilk hamleden sonra başlar. 60 saniye içinde hamle yapılmazsa oyun iptal olur.</p>}
+            {!state.running && !state.untimed && !state.simulId && <p className="text-xs text-zinc-500">Saat ilk hamleden sonra başlar. 60 saniye içinde hamle yapılmazsa oyun iptal olur.</p>}
           </>
         )}
 
