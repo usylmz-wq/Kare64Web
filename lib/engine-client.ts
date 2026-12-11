@@ -51,6 +51,8 @@ export function createEngine() {
 
   return {
     analyze,
+    // 23.8 Bot gücü: Stockfish "Skill Level" 0 (en zayıf) – 20 (tam güç)
+    setSkill: (level: number) => void ready.then(() => worker.postMessage(`setoption name Skill Level value ${Math.max(0, Math.min(20, Math.round(level)))}`)),
     stop: () => worker.postMessage("stop"),
     destroy: () => worker.terminate(),
   };

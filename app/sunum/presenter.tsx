@@ -6,6 +6,7 @@
 // Klavye: → ▶ · ← ◀ · H ipucu · R baştan · F tam ekran · PageDown/PageUp sonraki/önceki bulmaca
 // 23.7 Müfredat konusu (lesson): üstte müfredat · konu başlığı + Anlatım/Sorular sekmeleri, sağda BÖLÜMLER listesi,
 //   altta önceki/sonraki konu geçişi
+// 23.8 "🤖 Bota karşı oyna": tahtadaki konumdan zorluk ayarlı Stockfish'e karşı (bot-play.tsx)
 // Not: burada kayıt tutulmaz (deneme/ilerleme yazılmaz), sadece gösterim.
 
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
@@ -13,6 +14,7 @@ import Link from "next/link";
 import { Chess } from "chess.js";
 import { ChessBoard, type BoardMove } from "@/components/chess-board";
 import { isAcceptable, parseMoves, playUci, startPosition, uci } from "@/lib/puzzle-logic";
+import { BotPlay } from "./bot-play";
 
 // explain: müfredat anlatım adımı (hamleler sadece ▶ ile oynatılır, tahtada deneme yok) · title/text: adım başlığı ve açıklaması
 export type PresentItem = { id: string; fen: string; moves: string; source: string | null; rating: number | null; themes: string[]; explain?: boolean; title?: string; text?: string | null };
@@ -28,6 +30,7 @@ export function Presenter({ items, freeFen, title, backHref, backLabel = "← Ç
   items: PresentItem[]; freeFen?: string; title: string; backHref: string; backLabel?: string; goal?: string | null; lesson?: LessonNav;
 }) {
   const [idx, setIdx] = useState(0);
+  const [botFen, setBotFen] = useState<string | null>(null); // doluysa bota karşı oyun modu
   const item = items[idx] as PresentItem | undefined;
   const moves = useMemo(() => (item ? parseMoves(item.moves) : []), [item]);
   const start = useMemo(() => (item ? startPosition(item) : { fen: freeFen!, index: 0, lastMove: null, solverColor: new Chess(freeFen!).turn() }), [item, freeFen]);
@@ -117,7 +120,7 @@ export function Presenter({ items, freeFen, title, backHref, backLabel = "← Ç
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.target instanceof HTMLInputElement) return;
+      if (e.target instanceof HTMLInputElement || botFen) return; // bot oyununda kısayollar kapalı
       if (e.key === "ArrowRight") reveal();
       else if (e.key === "ArrowLeft") back();
       else if ((e.key === "h" || e.key === "H") && !explain) setHint((x) => Math.min(2, x + 1));
@@ -130,7 +133,7 @@ export function Presenter({ items, freeFen, title, backHref, backLabel = "← Ç
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [reveal, back, reset, go, explain]);
+  }, [reveal, back, reset, go, explain, botFen]);
 
   const highlight: Record<string, CSSProperties> = {};
   if (next && hint >= 1) highlight[next.slice(0, 2)] = { backgroundColor: "rgba(34, 197, 94, 0.55)" };
@@ -147,7 +150,9 @@ export function Presenter({ items, freeFen, title, backHref, backLabel = "← Ç
     : `${solverName} oynar`;
   const msgColor = (explain && done) || status === "solved" || status === "right" ? "text-green-400" : status === "wrong" ? "text-red-400" : "text-zinc-100";
 
-  const board = (
+  const sizeClass = lesson ? "w-full lg:w-[min(calc(100vh-12rem),calc(100vw-28rem))] xl:w-[min(calc(100vh-12rem),calc(100vw-46rem))]" : "w-full lg:w-[min(calc(100vh-2rem),calc(100vw-26rem))]";
+  const canPlayBot = !new Chess(current.fen).isGameOver();
+  const board = botFen ? <BotPlay key={botFen} startFen={botFen} sizeClass={sizeClass} onExit={() => setBotFen(null)} /> : (
     <ChessBoard
       key={item?.id ?? "free"}
       fen={current.fen}
@@ -158,11 +163,11 @@ export function Presenter({ items, freeFen, title, backHref, backLabel = "← Ç
       highlight={highlight}
       arrows={next && hint >= 2 ? [next] : undefined}
       showFlip={false}
-      sizeClass={lesson ? "w-full lg:w-[min(calc(100vh-12rem),calc(100vw-28rem))] xl:w-[min(calc(100vh-12rem),calc(100vw-46rem))]" : "w-full lg:w-[min(calc(100vh-2rem),calc(100vw-26rem))]"}
+      sizeClass={sizeClass}
     />
   );
 
-  const controls = (
+  const controls = botFen ? null : (
     <aside className="flex w-full flex-col gap-4 lg:w-80 lg:shrink-0">
       {!lesson && (
         <div className="flex items-center justify-between text-sm text-zinc-400">
@@ -193,6 +198,7 @@ export function Presenter({ items, freeFen, title, backHref, backLabel = "← Ç
         {item && !explain && <button className={btn} onClick={() => setHint((x) => Math.min(2, x + 1))} disabled={!next || hint >= 2}>💡 İpucu{hint ? ` ${hint}/2` : ""}</button>}
         <button className={btn} onClick={reset}>↺ Baştan</button>
         <button className={`${btn} col-span-2`} onClick={fullscreen}>⛶ Tam ekran</button>
+        <button className={`${btn} col-span-2 border-sky-600 text-sky-200`} onClick={() => setBotFen(current.fen)} disabled={!canPlayBot}>🤖 Bu pozisyondan bota karşı oyna</button>
       </div>
       <p className="text-xs text-zinc-500">Klavye: → hamle · ← geri · H ipucu · R baştan · F tam ekran{items.length > 1 ? " · PgDn/PgUp sonraki/önceki" : ""}</p>
     </aside>
@@ -223,7 +229,7 @@ export function Presenter({ items, freeFen, title, backHref, backLabel = "← Ç
           {tabs.map((t) => (
             <button
               key={t.key}
-              onClick={() => setIdx(t.list[0])}
+              onClick={() => { setBotFen(null); setIdx(t.list[0]); }}
               aria-current={tab === t.key ? "true" : undefined}
               className={`rounded-full border px-4 py-1.5 text-sm font-medium ${tab === t.key ? "border-sky-500 bg-sky-500/15 text-sky-300" : "border-zinc-700 text-zinc-300 hover:bg-zinc-800"}`}
             >
@@ -242,7 +248,7 @@ export function Presenter({ items, freeFen, title, backHref, backLabel = "← Ç
             {items.map((x, i) => (
               <li key={x.id}>
                 <button
-                  onClick={() => setIdx(i)}
+                  onClick={() => { setBotFen(null); setIdx(i); }}
                   aria-current={i === idx ? "step" : undefined}
                   className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${i === idx ? "bg-sky-500/15 font-semibold text-sky-200 ring-1 ring-sky-500/50" : i < idx ? "text-zinc-400 hover:bg-zinc-800" : "text-zinc-200 hover:bg-zinc-800"}`}
                 >

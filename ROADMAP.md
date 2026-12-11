@@ -240,7 +240,8 @@ _(Karar 2026-12-11: dil seçimi yine yok; temalar tarayıcıda saklanır, hesaba
 - [ ] **23.6 Öğrenci yönetimi**: tabloda sınıf değiştirme/ek sınıf, son giriş, filtreler, CSV dışa aktarma
 - [x] **23.7 Anlatım ekranı (sunum)**: üstte müfredat · konu başlığı + Anlatım/Sorular sekmeleri, sağda bölümler listesi
   (tıklayınca o bölüme gider), altta önceki/sonraki konu; ders oturumundan açılınca "Derse dön"
-- [ ] **23.8 Pozisyondan bota karşı oyna**: anlatımdaki konumdan zorluk ayarlı Stockfish ile oyna
+- [x] **23.8 Pozisyondan bota karşı oyna**: sunum ekranında tahtadaki konumdan, 10 kademeli zorluk (düşükte sığ + bazen
+  rastgele hamle), renk seçimi, geri al, oyun sonu mesajı
 - [ ] **23.9 Canlı derse yansıt**: anlatım ekranındaki tahta öğrencilerin ekranında canlı (Socket.io)
 - [x] **23.10 Örnek müfredat içerikleri**: 45 boş konuya bölümler (anlatım + soru + mini oyun), `npm run courses:content`;
   pozisyonlar uygulamanın kuralıyla, soru cevapları Stockfish ile (tek doğru hamle) doğrulandı
