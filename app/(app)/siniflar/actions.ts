@@ -18,6 +18,7 @@ import {
   moveStudent,
   removeStudent,
   saveGroup,
+  startLessonNow,
   setAttendance,
   updateLesson,
 } from "@/lib/groups";
@@ -153,4 +154,18 @@ export async function markAllPresentAction(lessonId: string): Promise<void> {
   if (!l) return;
   await markAllPresent(l.clubId, lessonId);
   refresh();
+}
+
+// 23.2 Sınıf sayfasından "Dersi şimdi başlat" → ders sayfasına git
+export async function startLessonAction(groupId: string, _p: ActionState, fd: FormData): Promise<ActionState> {
+  const g = await managedGroup(groupId);
+  if (!g) return { error: "Bu sınıfta ders başlatma yetkin yok." };
+  const r = await startLessonNow(g.clubId, g.tz, {
+    groupId,
+    courseLessonId: f(fd, "courseLessonId") || null,
+    durationMin: f(fd, "durationMin"),
+    weeks: fd.get("weekly") === "on" ? Number(f(fd, "weeks") || 12) : 0,
+  });
+  if (!r.ok) return { error: r.error };
+  redirect(`/dersler/${r.lessonId}`);
 }

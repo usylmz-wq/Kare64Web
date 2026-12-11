@@ -232,7 +232,7 @@ _(Karar 2026-12-11: dil seçimi yine yok; temalar tarayıcıda saklanır, hesaba
 İlham: Ümit'in gösterdiği ekranlar (2026-12-11). Sadece iş akışı alınır; görünüm, metin ve adlar Kare64'ün.
 - [x] **23.1 Sınıf ayarları + müfredat ataması**: kapasite, aktif/pasif; sınıfa birden çok müfredat (biri ana);
       yönetici için sınıf tablosu, toplu müfredat atama ekranı (şema değişikliği)
-- [ ] **23.2 Sınıf sayfası**: ders durumu (son işlenen, sıradaki konu, ilerleme) + "Dersi şimdi başlat" (bugün / her hafta)
+- [x] **23.2 Sınıf sayfası**: ders durumu (son işlenen, sıradaki konu, ilerleme) + "Dersi şimdi başlat" (bugün / her hafta)
 - [ ] **23.3 Ders oturumu**: konu seçicide işaretler (işlendi, son işlenen, ödev verildi), konuyu tek tıkla ödev ver,
       öğrenci başına değerlendirme notu, "Dersi tamamla", simultaneye kısayol
 - [ ] **23.4 Ödev atama sihirbazı**: öğrenci seç (sınıf filtresi, arama, tümü) + birden çok müfredat dersi → kişiye özel ödev

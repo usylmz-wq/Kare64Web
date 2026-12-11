@@ -5,11 +5,12 @@ import { notFound, redirect } from "next/navigation";
 import { getClubDb, getCurrentUser, requireRole } from "@/lib/auth";
 import { Role } from "@/lib/constants";
 import { canManage, findGroup } from "@/lib/groups";
-import { groupCourses } from "@/lib/group-courses";
+import { groupCourses, groupLessonStatus } from "@/lib/group-courses";
 import { daysAgo, formatDate, formatTime } from "@/lib/time";
 import { ActionForm } from "../../action-form";
 import { Empty, Field, Loading, PageTitle, Section, dangerButtonClass, inputClass, secondaryButtonClass } from "../../ui";
 import { GroupFields } from "../group-fields";
+import { LessonStatus } from "./lesson-status";
 import {
   addStudentAction,
   deleteGroupAction,
@@ -43,7 +44,7 @@ async function GroupDetail({ params }: { params: Params }) {
   const isAdmin = club.role === Role.ADMIN;
   const db = await getClubDb();
 
-  const [members, students, otherGroups, coaches, lessons, courses, allCourses] = await Promise.all([
+  const [members, students, otherGroups, coaches, lessons, courses, allCourses, status] = await Promise.all([
     db.clubMember.findMany({
       where: { role: Role.STUDENT, user: { memberships: { some: { groupId } } } },
       select: { isActive: true, rating: true, user: { select: { id: true, name: true } } },
@@ -73,6 +74,7 @@ async function GroupDetail({ params }: { params: Params }) {
     }),
     groupCourses(club.clubId, groupId),
     isAdmin ? db.course.findMany({ select: { id: true, title: true }, orderBy: [{ order: "asc" }, { createdAt: "asc" }] }) : [],
+    groupLessonStatus(club.clubId, groupId),
   ]);
   const primary = courses.find((c) => c.isPrimary) ?? courses[0];
   const full = group.capacity !== null && members.length >= group.capacity;
@@ -95,6 +97,8 @@ async function GroupDetail({ params }: { params: Params }) {
           </Link>
         }
       />
+
+      {group.isActive && <LessonStatus groupId={group.id} status={status} tz={club.timezone} isAdmin={isAdmin} />}
 
       <Section title={`Öğrenciler (${members.length}${group.capacity !== null ? ` / ${group.capacity}` : ""})`} hint={full ? "Sınıf dolu: yeni öğrenci eklemek için kapasiteyi artır." : undefined}>
         {members.length === 0 ? (

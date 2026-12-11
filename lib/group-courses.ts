@@ -69,3 +69,50 @@ export async function courseLinksByGroup(clubId: string) {
   for (const l of links) countByCourse.set(l.courseId, (countByCourse.get(l.courseId) ?? 0) + 1);
   return { byGroup, countByCourse };
 }
+
+// ── 23.2 Sınıfın ders durumu ──
+// "İşlendi" = müfredat dersine bağlı ve saati geçmiş Lesson (17.3 ders ilerlemesiyle aynı kural).
+export type TopicMark = "done" | "last" | "planned" | null;
+export type CourseStatus = {
+  courseId: string;
+  title: string;
+  isPrimary: boolean;
+  topics: { id: string; title: string; mark: TopicMark }[];
+  done: number;
+};
+
+export async function groupLessonStatus(clubId: string, groupId: string, now = new Date()) {
+  const db = dbForClub(clubId);
+  const links = await groupCourses(clubId, groupId);
+  const [courses, linked] = await Promise.all([
+    links.length
+      ? db.course.findMany({
+          where: { id: { in: links.map((l) => l.courseId) } },
+          select: { id: true, lessons: { select: { id: true, title: true }, orderBy: { order: "asc" } } },
+        })
+      : [],
+    db.lesson.findMany({
+      where: { groupId, courseLessonId: { not: null } },
+      select: { startsAt: true, courseLessonId: true, courseLesson: { select: { title: true, course: { select: { title: true } } } } },
+      orderBy: { startsAt: "asc" },
+    }),
+  ]);
+  const past = linked.filter((l) => l.startsAt <= now);
+  const doneIds = new Set(past.map((l) => l.courseLessonId!));
+  const plannedIds = new Set(linked.filter((l) => l.startsAt > now).map((l) => l.courseLessonId!));
+  const lastPast = past.at(-1);
+  const last = lastPast ? { id: lastPast.courseLessonId!, title: lastPast.courseLesson!.title, course: lastPast.courseLesson!.course.title, at: lastPast.startsAt } : null;
+
+  const statuses: CourseStatus[] = links.map((l) => {
+    const lessons = courses.find((c) => c.id === l.courseId)?.lessons ?? [];
+    const topics = lessons.map((t) => ({
+      ...t,
+      mark: (t.id === last?.id ? "last" : doneIds.has(t.id) ? "done" : plannedIds.has(t.id) ? "planned" : null) as TopicMark,
+    }));
+    return { courseId: l.courseId, title: l.course.title, isPrimary: l.isPrimary, topics, done: topics.filter((t) => t.mark === "done" || t.mark === "last").length };
+  });
+  const primary = statuses.find((s) => s.isPrimary) ?? statuses[0] ?? null;
+  // Sıradaki konu: ana müfredatta henüz işlenmemiş ilk ders
+  const next = primary?.topics.find((t) => t.mark !== "done" && t.mark !== "last") ?? null;
+  return { statuses, primary, last, next };
+}

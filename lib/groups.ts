@@ -5,7 +5,7 @@
 
 import { prisma, dbForClub } from "./tenant-db";
 import { AttendanceStatus, Role } from "./constants";
-import { addDays, isDateKey, isTime, zonedToUtc } from "./time";
+import { addDays, formatTime, isDateKey, isTime, toDateKey, zonedToUtc } from "./time";
 import type { Result } from "./members";
 import { setGroupCourses } from "./group-courses";
 
@@ -271,4 +271,67 @@ export async function attendanceReport(
       return { ...r, rate: counted > 0 ? Math.round(((r.PRESENT + r.LATE) / counted) * 100) : null };
     })
     .sort((a, b) => a.name.localeCompare(b.name, "tr"));
+}
+
+// ── 23.2 Dersi şimdi başlat ──
+// Sınıfın şu ana yakın (3 saat önce – 2 saat sonra) bir dersi varsa onu açar, yoksa şimdi başlayan bir ders oluşturur.
+// weekly: aynı gün ve saatte sonraki haftalara da ders ekler (konu boş; her derste seçilir).
+export const START_WINDOW_BEFORE_MIN = 180;
+export const START_WINDOW_AFTER_MIN = 120;
+
+export async function startLessonNow(
+  clubId: string,
+  tz: string,
+  input: { groupId: string; courseLessonId: string | null; durationMin: string; weeks: number },
+): Promise<Result & { lessonId?: string }> {
+  const db = dbForClub(clubId);
+  if (!(await findGroup(clubId, input.groupId))) return fail("Sınıf bulunamadı.");
+  const duration = Number(input.durationMin || 90);
+  if (!(Number.isInteger(duration) && duration >= 15 && duration <= 480)) return fail("Süre 15-480 dakika olmalı.");
+  if (!(Number.isInteger(input.weeks) && input.weeks >= 0 && input.weeks <= 52)) return fail("Hafta sayısı 0-52 olmalı.");
+  let topic: string | null = null;
+  if (input.courseLessonId) {
+    const cl = await prisma.courseLesson.findFirst({ where: { id: input.courseLessonId, course: { clubId } }, select: { title: true } });
+    if (!cl) return fail("Konu bulunamadı.");
+    topic = cl.title;
+  }
+
+  const now = new Date();
+  const existing = await db.lesson.findFirst({
+    where: {
+      groupId: input.groupId,
+      startsAt: { gte: new Date(now.getTime() - START_WINDOW_BEFORE_MIN * 60_000), lte: new Date(now.getTime() + START_WINDOW_AFTER_MIN * 60_000) },
+    },
+    orderBy: { startsAt: "asc" },
+    select: { id: true, startsAt: true, courseLessonId: true, topic: true },
+  });
+
+  let lessonId: string;
+  let startsAt: Date;
+  if (existing) {
+    lessonId = existing.id;
+    startsAt = existing.startsAt;
+    // Programdaki dersin konusu boşsa seçileni yaz; doluysa dokunma
+    if (input.courseLessonId && !existing.courseLessonId) {
+      await db.lesson.update({ where: { id: existing.id }, data: { courseLessonId: input.courseLessonId, topic: existing.topic ?? topic } });
+    }
+  } else {
+    startsAt = new Date(Math.floor(now.getTime() / 300_000) * 300_000); // 5 dakikaya yuvarla
+    const created = await db.lesson.create({
+      data: { clubId, groupId: input.groupId, startsAt, durationMin: duration, courseLessonId: input.courseLessonId, topic },
+      select: { id: true },
+    });
+    lessonId = created.id;
+  }
+
+  if (input.weeks > 0) {
+    const day = toDateKey(startsAt, tz);
+    const time = formatTime(startsAt, tz);
+    await db.lesson.createMany({
+      data: Array.from({ length: input.weeks }, (_, i) => ({
+        clubId, groupId: input.groupId, startsAt: zonedToUtc(addDays(day, (i + 1) * 7), time, tz), durationMin: duration,
+      })),
+    });
+  }
+  return { ok: true, message: existing ? "Programdaki ders açıldı." : "Ders başladı.", lessonId };
 }
