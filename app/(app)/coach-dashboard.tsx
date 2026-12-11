@@ -3,7 +3,7 @@
 // Sunucu bileşeni: veriyi kendisi çeker; görsel parçalar dashboard-ui.tsx'te (yönetici paneliyle ortak).
 
 import { getClubDb, getViewer } from "@/lib/auth";
-import { AssignmentType, Role, SimulStatus } from "@/lib/constants";
+import { AssignmentType, GameStatus, Role, SimulStatus } from "@/lib/constants";
 import { classCompletion } from "@/lib/assignment-tracking";
 import { simulScore } from "@/lib/simuls";
 import { addDays, formatDate, formatTime, mondayOf, toDateKey, zonedToUtc } from "@/lib/time";
@@ -19,6 +19,8 @@ const ACTIONS: QuickAction[] = [
   { href: "/yildizlar", title: "Yıldız Ver", sub: "Öğrenciyi ödüllendir", icon: "award", color: "bg-violet-500" },
   { href: "/oyna", title: "Canlı Oyun", sub: "Öğrencilerle oyna", icon: "game", color: "bg-orange-500" },
 ];
+
+const RESULT: Record<string, string> = { WHITE_WIN: "1-0", BLACK_WIN: "0-1", DRAW: "½-½" };
 
 // Not verilmesi gereken ödev türleri (bulmaca ve öğrenme yolu otomatik tamamlanır)
 const GRADED_TYPES = [AssignmentType.HOMEWORK, AssignmentType.TASK];
@@ -43,7 +45,11 @@ export async function CoachDashboard() {
   // Eğitmenin gördüğü ödevler: kendi sınıflarına verilenler + kendi oluşturdukları
   const myAssignments = { OR: [{ groupId: { in: groupIds } }, { createdById: v.userId }] };
 
-  const [weekLessons, pendingCount, upcoming, completion, simuls] = await Promise.all([
+  // 20.4 Öğrencilerin oyunları: eğitmenin sınıflarındaki öğrencilerin bitmiş oyunları
+  const studentIds = [...new Set(groups.flatMap((g) => g.members.map((m) => m.userId)))];
+  const studentGames = { status: GameStatus.FINISHED, OR: [{ whiteId: { in: studentIds } }, { blackId: { in: studentIds } }] };
+
+  const [weekLessons, pendingCount, upcoming, completion, simuls, weekGames, recentGames] = await Promise.all([
     db.lesson.findMany({
       where: { groupId: { in: groupIds }, startsAt: { gte: weekStart, lt: weekEnd } },
       select: {
@@ -73,9 +79,16 @@ export async function CoachDashboard() {
       orderBy: { createdAt: "desc" },
       take: 5,
     }),
+    db.game.count({ where: { ...studentGames, endedAt: { gte: weekStart, lt: weekEnd } } }),
+    db.game.findMany({
+      where: studentGames,
+      select: { id: true, result: true, endedAt: true, white: { select: { name: true } }, black: { select: { name: true } } },
+      orderBy: { endedAt: "desc" },
+      take: 5,
+    }),
   ]);
 
-  const studentCount = new Set(groups.flatMap((g) => g.members.map((m) => m.userId))).size;
+  const studentCount = studentIds.length;
   const perDay = DAY_SHORT.map((label, i) => ({
     label,
     today: addDays(monday, i) === today,
@@ -88,11 +101,12 @@ export async function CoachDashboard() {
       <QuickActions actions={ACTIONS} />
 
       {/* Sayaçlar */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <Stat icon="groups" tint="text-sky-500 bg-sky-500/10" label="Sınıflarım" value={groups.length} href="/siniflar" />
         <Stat icon="users" tint="text-emerald-500 bg-emerald-500/10" label="Öğrencilerim" value={studentCount} />
         <Stat icon="calendar" tint="text-violet-500 bg-violet-500/10" label="Bu hafta ders" value={weekLessons.length} href="/ders-programi" />
         <Stat icon="check" tint="text-amber-500 bg-amber-500/10" label="Not bekleyen teslim" value={pendingCount} href="/odevler" />
+        <Stat icon="game" tint="text-orange-500 bg-orange-500/10" label="Bu hafta öğrenci oyunu" value={weekGames} href="/oyunlar?ogrencilerim=1" />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -165,6 +179,27 @@ export async function CoachDashboard() {
                   </li>
                 );
               })}
+            </ul>
+          )}
+        </Panel>
+
+        <Panel title="Öğrenci oyunları" more={["/oyunlar?ogrencilerim=1", "Tümü →"]}>
+          {recentGames.length === 0 ? (
+            <Empty>Öğrencilerinin bitmiş oyunu yok.</Empty>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {recentGames.map((g) => (
+                <li key={g.id}>
+                  <RowLink href={`/analiz?oyun=${g.id}`}>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">♔ {g.white.name} – ♚ {g.black.name}</span>
+                      <span className="block truncate text-xs text-zinc-500">{g.endedAt && formatDate(g.endedAt, tz)}</span>
+                    </span>
+                    <span className="shrink-0 font-mono text-sm font-semibold">{RESULT[g.result ?? ""] ?? "?"}</span>
+                    <span className="shrink-0 text-xs text-zinc-500">🔍 Analiz</span>
+                  </RowLink>
+                </li>
+              ))}
             </ul>
           )}
         </Panel>

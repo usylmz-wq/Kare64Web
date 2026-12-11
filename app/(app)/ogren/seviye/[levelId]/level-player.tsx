@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BestMove, FindSquare, PieceMoves, ReachTarget, type GameResult as Result } from "@/components/learn-games";
+import { BestMove, FindSquare, PieceMoves, ReachTarget, type GameResult as Result, SafeSquare } from "@/components/learn-games";
 import { LevelType } from "@/lib/learn/types";
 import { submitLevelAction } from "../../actions";
 
@@ -65,6 +65,7 @@ export function LevelPlayer({ level, worldId }: { level: { id: string; type: str
         {level.type === LevelType.PIECE_MOVES && <PieceMoves data={data} {...common} />}
         {level.type === LevelType.REACH_TARGET && <ReachTarget data={data} onDone={done} />}
         {level.type === LevelType.BEST_MOVE && <BestMove data={data} {...common} />}
+        {level.type === LevelType.SAFE_SQUARE && <SafeSquare data={data} {...common} />}
       </div>
       <div className="flex gap-3 lg:w-40 lg:flex-col">
         {timeLeft !== null && (

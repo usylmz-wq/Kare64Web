@@ -5,34 +5,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { ChessBoard, type BoardMove } from "@/components/chess-board";
+import { canSpeak, speak, wait } from "@/lib/speech";
 
 const SPEEDS = [0.75, 1, 1.25, 1.5];
 const MOVE_PAUSE_MS = 1100; // açıklaması olmayan hamleden sonra bekleme (×1)
-
-// İptal (durdur / elle hamle) bekleme bitince signal.cancelled ile anlaşılır
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
-function canSpeak() {
-  return typeof window !== "undefined" && "speechSynthesis" in window;
-}
-
-// Metni oku; bitince (ya da iptal edilince) çözülür
-function speak(text: string, rate: number) {
-  return new Promise<void>((resolve) => {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "tr-TR";
-    const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("tr"));
-    if (voice) u.voice = voice;
-    u.rate = rate;
-    // Bazı tarayıcılar "bitti" olayını göndermeyebilir → en geç okuma süresi + 3 sn sonra devam et
-    const safety = setTimeout(resolve, (text.length * 110) / rate + 3000);
-    u.onend = u.onerror = () => {
-      clearTimeout(safety);
-      resolve();
-    };
-    speechSynthesis.speak(u);
-  });
-}
 
 type Score = { found: number; total: number };
 type Finish = (found: number[]) => Promise<{ best?: number; total?: number; error?: string }>;

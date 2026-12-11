@@ -4,15 +4,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getClubDb, getViewer } from "@/lib/auth";
 import { ChapterKindLabel, Role, isChapterKind } from "@/lib/constants";
-import { findChapter, findOpening, parseMarks, parseStars } from "@/lib/openings";
+import { findChapter, findOpening, parseStars } from "@/lib/openings";
+import { audioFor } from "@/lib/audio";
 import { chapterToPgn, parseComments } from "@/lib/opening-chapter";
 import { ActionForm } from "../../../../action-form";
 import { Loading, Section, dangerButtonClass } from "../../../../ui";
-import { deleteChapterAction, saveChapterResultAction } from "../../../actions";
+import { deleteChapterAction, deleteChapterAudioAction, saveChapterAudioAction, saveChapterResultAction } from "../../../actions";
 import { ChapterForm } from "../../../chapter-form";
 import { ChapterPlayer } from "./chapter-player";
 import { StarPicker } from "./star-picker";
-import { AudioRecorder } from "./audio-recorder";
+import { AudioRecorder } from "@/components/audio-recorder";
 import { Chess } from "chess.js";
 
 export const metadata: Metadata = { title: "Açılış bölümü — Kare64" };
@@ -58,8 +59,7 @@ async function Chapter({ params }: { params: Params }) {
   const stars = parseStars(ch.stars);
   const color = opening.color === "b" ? "b" : "w";
   // 19.4 Ses kaydı varsa İzle modunda o çalar (adres yetki kontrollü /dosya route'u)
-  const marks = parseMarks(ch.audioMarks);
-  const audio = ch.audioName && marks.length > 1 ? { src: `/dosya/acilis-ses/${ch.id}?v=${marks.at(-1)}`, marks } : null;
+  const audio = audioFor("acilis-ses", ch.id, ch.audioName, ch.audioMarks);
   const san = (() => {
     const chess = new Chess();
     return moves.map((u) => chess.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san);
@@ -133,7 +133,15 @@ async function Chapter({ params }: { params: Params }) {
 
         {staff && (
           <Section title="🎙 Ses kaydı" hint="Bölümü kendi sesinle anlat: kayıt sırasında hamleleri sen ilerletirsin, oynatırken tahta sesinle birlikte ilerler." className="mt-6">
-            <AudioRecorder key={ch.audioMarks} chapterId={ch.id} moves={moves} comments={comments} color={color} hasAudio={!!audio} />
+            <AudioRecorder
+              key={ch.audioMarks}
+              moves={moves}
+              texts={comments}
+              color={color}
+              hasAudio={!!audio}
+              onSave={saveChapterAudioAction.bind(null, ch.id)}
+              onDelete={deleteChapterAudioAction.bind(null, ch.id)}
+            />
           </Section>
         )}
         {staff && (

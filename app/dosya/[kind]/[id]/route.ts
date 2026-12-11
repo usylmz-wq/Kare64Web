@@ -9,6 +9,7 @@ import { dbForClub } from "@/lib/tenant-db";
 import { readStoredFile } from "@/lib/storage";
 import { Role } from "@/lib/constants";
 import { findChapter } from "@/lib/openings";
+import { stepHasAudio } from "@/lib/courses";
 
 type Viewer = NonNullable<Awaited<ReturnType<typeof getActiveClubForRoute>>>;
 
@@ -23,6 +24,8 @@ const KINDS: Record<string, [string, (v: Viewer, id: string) => Promise<boolean>
   teslim: ["submissions", (v, id) => canReadSubmission(v, id)],
   // 19.4 Açılış bölümünün ses kaydı: açılışları gören roller (veli değil), bölüm bu kulübün
   "acilis-ses": ["openingaudio", async (v, id) => v.role !== Role.PARENT && !!(await findChapter(v.clubId, id))?.audioName],
+  // 20.2 Müfredat anlatım bölümünün ses kaydı
+  "ders-ses": ["courseaudio", async (v, id) => v.role !== Role.PARENT && (await stepHasAudio(v.clubId, id))],
 };
 
 export async function GET(req: Request, ctx: { params: Promise<{ kind: string; id: string }> }) {

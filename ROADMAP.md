@@ -205,6 +205,13 @@ Mesajlaşma şimdilik yok. Dil seçimi ve maskot yapılmayacak.)_
 - [x] **19.3 Yıldızlı hamleler**: eğitmen önemli hamleleri ★ işaretler, öğrenci "Sına" modunda bulur (★ x/n), ilerleme kaydedilir
 - [x] **19.4 Eğitmen ses kaydı**: bölüme mikrofonla kayıt (varsa tarayıcı sesi yerine çalar)
 
+## Faz 20 — Eğitim kütüphanesi ve kalan eksikler
+
+- [x] **20.1 Eğitim Kütüphanesi**: solda müfredatlar ve dersleri, sağda ders (hedef, bölümler, ilerleme); eğitmene salt okunur göz atma; demoya Anaokulu / Adım 1-2 / Turnuva 1-4 iskeleti
+- [x] **20.2 Derste sesli anlatım**: anlatım bölümleri tarayıcı sesiyle okunur, eğitmen isterse kendi sesini kaydeder
+- [x] **20.3 Güvenli Kare oyunu**: taşı rakibin saldırmadığı kareye koy (yeni mini oyun bölümü, sunucuda doğrulanır)
+- [x] **20.4 Panel küçükleri**: eğitmen panelinde "Analiz edilen oyunlar" sayacı ve "Öğrenci oyunları" bağlantısı
+
 ## Ertelenenler
 
 - Herkese açık üyelik, Google ile giriş, e-postayla şifre sıfırlama, bireysel premium abonelik

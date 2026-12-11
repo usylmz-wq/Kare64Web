@@ -21,6 +21,7 @@ const I = {
   announcements: { href: "/duyurular", label: "Duyurular", icon: "megaphone" },
   materials: { href: "/materyaller", label: "Materyaller", icon: "book" },
   curriculum: { href: "/mufredat", label: "Müfredat", icon: "layers" },
+  library: { href: "/kutuphane", label: "Eğitim kütüphanesi", icon: "book" },
   progress: { href: "/ders-ilerlemesi", label: "Ders ilerlemesi", icon: "chart" },
   assignments: { href: "/odevler", label: "Ödevler", icon: "check" },
   learn: { href: "/ogren", label: "Öğren", icon: "learn" },
@@ -39,13 +40,13 @@ const I = {
 // 17.2 Menü grupları: uzun düz liste yerine başlıklar altında (Öğretim, Çalışma, Oyun, Kulüp…)
 const BY_ROLE: Record<Role, NavSection[]> = {
   ADMIN: [
-    { title: "Öğretim", items: [I.groups, I.schedule, I.attendance, I.curriculum, I.progress, I.assignments, I.stars] },
+    { title: "Öğretim", items: [I.groups, I.schedule, I.attendance, I.library, I.curriculum, I.progress, I.assignments, I.stars] },
     { title: "Çalışma", items: [I.learn, I.puzzles, I.openings, I.analysis] },
     { title: "Oyun", items: [I.play, I.simul, I.tournaments, I.leaderboard] },
     { title: "Kulüp", items: [I.members, I.announcements, I.materials, I.fees, I.settings] },
   ],
   COACH: [
-    { title: "Öğretim", items: [{ ...I.groups, label: "Sınıflarım" }, I.schedule, I.attendance, I.curriculum, I.progress, I.assignments, I.stars] },
+    { title: "Öğretim", items: [{ ...I.groups, label: "Sınıflarım" }, I.schedule, I.attendance, I.library, I.curriculum, I.progress, I.assignments, I.stars] },
     { title: "Çalışma", items: [I.learn, I.puzzles, I.openings, I.analysis] },
     { title: "Oyun", items: [I.play, I.simul, I.tournaments, I.leaderboard] },
     { title: "Kulüp", items: [I.announcements, I.materials] },

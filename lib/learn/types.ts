@@ -7,6 +7,7 @@ export const LevelType = {
   PIECE_MOVES: "PIECE_MOVES", // taşın gidebileceği bütün kareleri işaretle
   REACH_TARGET: "REACH_TARGET", // tek taşla bütün hedefleri (⭐) topla, en az hamlede
   BEST_MOVE: "BEST_MOVE", // pozisyon(lar)da doğru hamleyi yap (al / şah çek / mat et / tam hamle)
+  SAFE_SQUARE: "SAFE_SQUARE", // 20.3 taşı rakibin saldırmadığı bir kareye götür
 } as const;
 export type LevelType = (typeof LevelType)[keyof typeof LevelType];
 
@@ -17,7 +18,8 @@ export type PieceMovesData = { positions: { fen: string; square: string }[] };
 export type ReachTargetData = { fen: string; square: string; targets: string[]; par?: number };
 export type Accept = "exact" | "check" | "mate" | "capture";
 export type BestMoveData = { positions: { fen: string; accept: Accept; moves?: string[]; prompt?: string }[] };
-export type LevelData = FindSquareData | PieceMovesData | ReachTargetData | BestMoveData;
+export type SafeSquareData = { positions: { fen: string; square: string }[] };
+export type LevelData = FindSquareData | PieceMovesData | ReachTargetData | BestMoveData | SafeSquareData;
 
 export const FILES = "abcdefgh";
 
@@ -35,6 +37,19 @@ export function legalTargets(fen: string, square: string) {
   } catch {
     return [];
   }
+}
+
+// 20.3 Güvenli kare: taş from → to gidince rakip taşlardan biri o kareye saldırıyor mu?
+// (taş aldıysa alınan taş tahtadan kalkar; saldıranlar hamleden sonraki pozisyonda bakılır)
+export function attackersAfter(fen: string, from: string, to: string): string[] {
+  const c = new Chess(fen, { skipValidation: true });
+  const piece = c.get(from as Square);
+  if (!piece) return [];
+  c.move({ from: from as Square, to: to as Square, promotion: "q" });
+  return c.attackers(to as Square, piece.color === "w" ? "b" : "w");
+}
+export function safeSquares(fen: string, square: string) {
+  return legalTargets(fen, square).filter((to) => attackersAfter(fen, square, to).length === 0);
 }
 
 // Hedef avı: tek taşla bütün hedefleri toplamak için en az hamle (genişlik öncelikli arama)
@@ -117,6 +132,18 @@ export function validateLevel(type: string, data: unknown): string | null {
       if (!d.targets?.length) return "En az bir hedef gerekli.";
       return reachPar(d) === null ? "Hedeflere ulaşılamıyor." : null;
     }
+    if (type === LevelType.SAFE_SQUARE) {
+      const d = data as SafeSquareData;
+      if (!d.positions?.length) return "En az bir pozisyon gerekli.";
+      for (const [i, p] of d.positions.entries()) {
+        const all = legalTargets(p.fen, p.square);
+        if (all.length === 0) return `${i + 1}. pozisyonda ${p.square} karesindeki taşın hamlesi yok.`;
+        const safe = safeSquares(p.fen, p.square).length;
+        if (safe === 0) return `${i + 1}. pozisyonda güvenli kare yok: rakip taşlardan birini kaldır.`;
+        if (safe === all.length) return `${i + 1}. pozisyonda bütün kareler güvenli: tehdit eden bir rakip taş ekle.`;
+      }
+      return null;
+    }
     if (type === LevelType.BEST_MOVE) {
       const d = data as BestMoveData;
       if (!d.positions?.length) return "En az bir pozisyon gerekli.";
@@ -137,6 +164,7 @@ export function validateLevel(type: string, data: unknown): string | null {
 //   REACH_TARGET: taşın hamleleri ["a1a8", "a8h8"] → hepsi kurallı ve bütün hedefler toplanmış olmalı
 //   PIECE_MOVES : "pozisyon:kare" → her pozisyonda işaretlenenler tam olarak gidebileceği kareler olmalı
 //   FIND_SQUARE : rastgele ve basit → kontrol yok
+//   SAFE_SQUARE : her pozisyon için bir hamle ["d4b4", …] → taş doğru, hamle kurallı ve kare güvenli olmalı
 export function verifyGame(type: string, data: LevelData, proof: string[]): boolean {
   try {
     if (type === LevelType.FIND_SQUARE) return true;
@@ -155,6 +183,10 @@ export function verifyGame(type: string, data: LevelData, proof: string[]): bool
         left.delete(to);
       }
       return left.size === 0;
+    }
+    if (type === LevelType.SAFE_SQUARE) {
+      const d = data as SafeSquareData;
+      return proof.length === d.positions.length && d.positions.every((p, i) => proof[i].slice(0, 2) === p.square && safeSquares(p.fen, p.square).includes(proof[i].slice(2, 4)));
     }
     if (type === LevelType.PIECE_MOVES) {
       const d = data as PieceMovesData;

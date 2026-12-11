@@ -8,7 +8,9 @@ import { findCourseLesson } from "@/lib/courses";
 import { prisma } from "@/lib/tenant-db";
 import { ActionForm } from "../../../action-form";
 import { Field, Loading, PageTitle, Section, dangerButtonClass, inputClass, primaryButtonClass, secondaryButtonClass } from "../../../ui";
-import { assignCourseLessonAction, deleteCourseLessonAction, deleteStepAction, moveStepAction, saveCourseLessonAction } from "../../actions";
+import { assignCourseLessonAction, deleteCourseLessonAction, deleteStepAction, deleteStepAudioAction, moveStepAction, saveCourseLessonAction, saveStepAudioAction } from "../../actions";
+import { AudioRecorder } from "@/components/audio-recorder";
+import { parseMoves } from "@/lib/puzzle-logic";
 import { MoveButtons } from "../../move-buttons";
 import { StepEditor } from "./step-editor";
 
@@ -89,7 +91,7 @@ async function CourseLesson({ params, searchParams }: { params: Params; searchPa
               <Field label="Son saat"><input name="dueTime" type="time" defaultValue="23:59" className={inputClass} /></Field>
             </ActionForm>
           )}
-          <Link href={`${self}/onizle`} className={`${secondaryButtonClass} mt-3 inline-block`}>👁 Öğrenci gözüyle önizle</Link>
+          <Link href={`/kutuphane/${id}`} className={`${secondaryButtonClass} mt-3 inline-block`}>👁 Öğrenci gözüyle önizle</Link>
         </Section>
       )}
 
@@ -101,6 +103,23 @@ async function CourseLesson({ params, searchParams }: { params: Params; searchPa
           initial={editing ? { id: editing.id, type: editing.type, title: editing.title, text: editing.text, fen: editing.fen, moves: editing.moves, data: editing.data } : undefined}
           onCancelHref={editing ? self : undefined}
         />
+        {/* 20.2 Anlatım bölümüne eğitmenin ses kaydı */}
+        {editing?.type === StepType.EXPLAIN && (
+          <div className="mt-6 border-t border-zinc-200 pt-5 dark:border-zinc-800">
+            <h3 className="mb-1 font-semibold">🎙 Ses kaydı</h3>
+            <p className="mb-3 text-sm text-zinc-500">Bölümü kendi sesinle anlat: kayıt sırasında hamleleri sen ilerletirsin, öğrenci dinlerken tahta sesinle birlikte ilerler.</p>
+            <AudioRecorder
+              key={editing.audioMarks}
+              startFen={editing.fen}
+              moves={parseMoves(editing.moves)}
+              texts={[editing.text]}
+              color={editing.fen.split(" ")[1] === "b" ? "b" : "w"}
+              hasAudio={!!editing.audioName}
+              onSave={saveStepAudioAction.bind(null, editing.id)}
+              onDelete={deleteStepAudioAction.bind(null, editing.id)}
+            />
+          </div>
+        )}
       </section>
 
       <Section title="Dersi düzenle">

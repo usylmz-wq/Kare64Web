@@ -33,7 +33,7 @@ export async function addLevelAction(worldId: string, _p: ActionState, fd: FormD
   const fen = f(fd, "fen");
   let data: unknown;
   if (type === LevelType.FIND_SQUARE) data = { rounds: Number(f(fd, "rounds") || 10), showCoords: fd.get("showCoords") === "on" };
-  else if (type === LevelType.PIECE_MOVES) data = { positions: [{ fen, square: f(fd, "square").toLowerCase() }] };
+  else if (type === LevelType.PIECE_MOVES || type === LevelType.SAFE_SQUARE) data = { positions: [{ fen, square: f(fd, "square").toLowerCase() }] };
   else if (type === LevelType.REACH_TARGET) data = { fen, square: f(fd, "square").toLowerCase(), targets: list(f(fd, "targets")) };
   else if (type === LevelType.BEST_MOVE) {
     const moves = list(f(fd, "moves"));

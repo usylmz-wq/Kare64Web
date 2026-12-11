@@ -10,6 +10,15 @@ import { StepType, isGameStep } from "./constants";
 import { validateLevel, type LevelData } from "./learn/types";
 import type { Result } from "./members";
 import { parseMoves, playUci } from "./puzzle-logic";
+import { deleteStoredFile, saveFile } from "./storage";
+import { checkAudioUpload } from "./audio";
+
+const AUDIO_KIND = "courseaudio"; // 20.2 storage/courseaudio/<clubId>/<stepId>__kayit.webm
+// Silinecek bölümlerin ses dosyaları (kayıtlar Cascade ile gider, dosyalar diskte kalmasın)
+async function deleteStepAudios(clubId: string, where: Prisma.CourseStepWhereInput) {
+  const steps = await prisma.courseStep.findMany({ where: { ...where, audioName: { not: null } }, select: { id: true } });
+  await Promise.all(steps.map((s) => deleteStoredFile(AUDIO_KIND, clubId, s.id)));
+}
 
 const fail = (error: string): Result => ({ ok: false, error });
 const ok = (message: string): Result => ({ ok: true, message });
@@ -59,6 +68,7 @@ export async function saveCourse(clubId: string, userId: string, id: string | nu
 
 export async function deleteCourse(clubId: string, id: string): Promise<Result> {
   if (!(await findCourse(clubId, id))) return fail("Müfredat bulunamadı.");
+  await deleteStepAudios(clubId, { courseLesson: { courseId: id } });
   // Ders programındaki bağlantıları kopar (FK NoAction), sonra sil (dersler/adımlar Cascade)
   await prisma.$transaction([
     dbForClub(clubId).lesson.updateMany({ where: { courseLesson: { courseId: id } }, data: { courseLessonId: null } }),
@@ -92,6 +102,7 @@ export async function saveCourseLesson(clubId: string, courseId: string, id: str
 
 export async function deleteCourseLesson(clubId: string, id: string): Promise<Result> {
   if (!(await findCourseLesson(clubId, id))) return fail("Ders bulunamadı.");
+  await deleteStepAudios(clubId, { courseLessonId: id });
   await prisma.$transaction([
     dbForClub(clubId).lesson.updateMany({ where: { courseLessonId: id }, data: { courseLessonId: null } }),
     dbForClub(clubId).assignment.updateMany({ where: { courseLessonId: id }, data: { courseLessonId: null } }), // 18.1 ödev bağlantısı
@@ -173,6 +184,7 @@ export async function saveStep(clubId: string, courseLessonId: string, id: strin
 
 export async function deleteStep(clubId: string, id: string): Promise<Result> {
   if (!(await findStep(clubId, id))) return fail("Bölüm bulunamadı.");
+  await deleteStoredFile(AUDIO_KIND, clubId, id);
   await prisma.courseStep.delete({ where: { id } });
   return ok("Bölüm silindi.");
 }
@@ -190,4 +202,29 @@ export async function linkLesson(clubId: string, lessonId: string, courseLessonI
   const r = await dbForClub(clubId).lesson.updateMany({ where: { id: lessonId }, data: { courseLessonId } });
   if (!r.count) return fail("Ders bulunamadı.");
   return ok(courseLessonId ? "Müfredat dersi bağlandı." : "Bağlantı kaldırıldı.");
+}
+
+// ── 20.2 Anlatım bölümünün ses kaydı (eğitmen) ──
+export async function saveStepAudio(clubId: string, stepId: string, file: File, marksJson: string): Promise<Result> {
+  const step = await findStep(clubId, stepId);
+  if (!step) return fail("Bölüm bulunamadı.");
+  if (step.type !== StepType.EXPLAIN) return fail("Ses kaydı sadece anlatım bölümlerine eklenir.");
+  const c = await checkAudioUpload(file, marksJson, parseMoves(step.moves).length, 1); // hamlesiz anlatım da olur
+  if ("error" in c) return fail(c.error);
+  await deleteStoredFile(AUDIO_KIND, clubId, stepId);
+  const name = await saveFile(AUDIO_KIND, clubId, stepId, new File([], "kayit" + c.ext), c.data);
+  await prisma.courseStep.update({ where: { id: stepId }, data: { audioName: name, audioMarks: JSON.stringify(c.marks) } });
+  return ok("Ses kaydı kaydedildi.");
+}
+
+export async function deleteStepAudio(clubId: string, stepId: string): Promise<Result> {
+  if (!(await findStep(clubId, stepId))) return fail("Bölüm bulunamadı.");
+  await deleteStoredFile(AUDIO_KIND, clubId, stepId);
+  await prisma.courseStep.update({ where: { id: stepId }, data: { audioName: null, audioMarks: "" } });
+  return ok("Ses kaydı silindi; bölüm yine tarayıcı sesiyle anlatılır.");
+}
+
+// /dosya/ders-ses route'u için: bölüm bu kulübün ve kaydı var mı
+export async function stepHasAudio(clubId: string, stepId: string) {
+  return !!(await findStep(clubId, stepId))?.audioName;
 }

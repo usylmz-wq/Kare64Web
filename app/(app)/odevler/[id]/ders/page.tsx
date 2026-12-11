@@ -30,7 +30,7 @@ async function Player({ params }: { params: Params }) {
   if (!a || a.type !== AssignmentType.COURSE) notFound();
   if (!a.courseLessonId) return <p className="text-sm text-zinc-500">Bu ödevin dersi müfredattan silinmiş.</p>;
   // Eğitmen/yönetici bu adresi açarsa önizlemeye gider (kayıt yok)
-  if (v.role !== Role.STUDENT) redirect(`/mufredat/ders/${a.courseLessonId}/onizle`);
+  if (v.role !== Role.STUDENT) redirect(`/kutuphane/${a.courseLessonId}`);
 
   const p = await courseProgress(v.clubId, a.courseLessonId, [v.userId]);
   if (!p || p.steps.length === 0) return <p className="text-sm text-zinc-500">Bu derste bölüm yok.</p>;

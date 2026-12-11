@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Dünya — Kare64" };
 type Params = Promise<{ worldId: string }>;
 
 const TYPE_LABEL: Record<string, string> = {
-  FIND_SQUARE: "Kareyi bul", PIECE_MOVES: "Gidebileceği kareler", REACH_TARGET: "Hedef avı", BEST_MOVE: "En iyi hamle",
+  FIND_SQUARE: "Kareyi bul", PIECE_MOVES: "Gidebileceği kareler", REACH_TARGET: "Hedef avı", BEST_MOVE: "En iyi hamle", SAFE_SQUARE: "Güvenli kare",
 };
 
 export default function WorldPage({ params }: { params: Params }) {
@@ -75,7 +75,7 @@ async function World({ params }: { params: Params }) {
             </Field>
             <Field label="Süre (sn, isteğe bağlı)"><input name="timeLimitSec" type="number" min={10} max={600} className={inputClass} /></Field>
             <div className="sm:col-span-2"><Field label="FEN (kareyi bul hariç)"><input name="fen" className={`${inputClass} font-mono text-xs`} placeholder="4k3/8/8/8/3R4/8/8/4K3 w - - 0 1" /></Field></div>
-            <Field label="Taşın karesi (gidebileceği kareler / hedef avı)"><input name="square" placeholder="d4" className={inputClass} /></Field>
+            <Field label="Taşın karesi (gidebileceği kareler / hedef avı / güvenli kare)"><input name="square" placeholder="d4" className={inputClass} /></Field>
             <Field label="Hedefler (hedef avı)"><input name="targets" placeholder="a5, d5" className={inputClass} /></Field>
             <Field label="Kabul (en iyi hamle)">
               <select name="accept" defaultValue="mate" className={inputClass}>

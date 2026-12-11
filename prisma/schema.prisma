@@ -737,6 +737,8 @@ model CourseStep {
   fen            String       @db.VarChar(100)
   moves          String       @default("") @db.VarChar(1000) // UCI, boşlukla ayrılmış
   data           String?      @db.NVarChar(Max) // 18.2 mini oyun ayarları (JSON, lib/learn/types.ts LevelData)
+  audioName      String?      @db.NVarChar(200) // 20.2 eğitmenin ses kaydı (storage/courseaudio/<clubId>/<id>__ad)
+  audioMarks     String       @default("") @db.VarChar(1000) // 20.2 JSON number[]: k. pozisyonun kayıttaki başlangıcı (ms)
   doneBy         CourseStepDone[]
 
   @@index([courseLessonId, order])

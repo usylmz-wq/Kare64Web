@@ -9,6 +9,7 @@ import { dbForClub, prisma } from "./tenant-db";
 import { AssignmentType, Role, StepType, isGameStep } from "./constants";
 import { verifyGame } from "./learn/types";
 import { findAssignment } from "./assignments";
+import { audioFor } from "./audio";
 import { findCourseLesson } from "./courses";
 import { isDateKey, isTime, zonedToUtc } from "./time";
 import { verifySolution } from "./puzzle-logic";
@@ -50,11 +51,13 @@ export async function createCourseAssignment(
 export async function courseProgress(clubId: string, courseLessonId: string, userIds: string[]) {
   const lesson = await findCourseLesson(clubId, courseLessonId);
   if (!lesson) return null;
-  const steps = await prisma.courseStep.findMany({
+  const rows = await prisma.courseStep.findMany({
     where: { courseLessonId },
-    select: { id: true, type: true, title: true, text: true, fen: true, moves: true, data: true },
+    select: { id: true, type: true, title: true, text: true, fen: true, moves: true, data: true, audioName: true, audioMarks: true },
     orderBy: { order: "asc" },
   });
+  // 20.2 Ses kaydı varsa oynatıcıya adres + zamanlar (dosya adı istemciye gitmez)
+  const steps = rows.map(({ audioName, audioMarks, ...s }) => ({ ...s, audio: audioFor("ders-ses", s.id, audioName, audioMarks) }));
   const done = userIds.length
     ? await dbForClub(clubId).courseStepDone.findMany({ where: { userId: { in: userIds }, stepId: { in: steps.map((s) => s.id) } }, select: { userId: true, stepId: true } })
     : [];

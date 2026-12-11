@@ -1,16 +1,16 @@
 "use client";
 // Mini oyunlar (13.2'de öğrenme yolu için yazıldı; 18.2'de müfredat bölümleri de kullanıyor):
-// Kareyi bul · Taşın gidebileceği kareler · Hedef avı · En iyi hamle
+// Kareyi bul · Taşın gidebileceği kareler · Hedef avı · En iyi hamle · Güvenli kare (20.3)
 // onDone sonucu verir; proof: sunucunun yeniden doğrulayabilmesi için yapılanlar
-//   (hedef avı: taşın hamleleri "a1a8" · gidebileceği kareler: "0:e4" = pozisyon:kare)
+//   (hedef avı: taşın hamleleri "a1a8" · gidebileceği kareler: "0:e4" = pozisyon:kare · güvenli kare: pozisyon başına "d4b4")
 
 import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { Chess, type Square } from "chess.js";
 import { ChessBoard, type BoardMove } from "@/components/chess-board";
 import { BAD_STYLE, LearnBoard, MARK_STYLE, OK_STYLE, STAR_STYLE } from "@/components/learn-board";
 import {
-  FILES, acceptsMove, keepTurn, legalTargets,
-  type BestMoveData, type FindSquareData, type PieceMovesData, type ReachTargetData,
+  FILES, acceptsMove, attackersAfter, keepTurn, legalTargets,
+  type BestMoveData, type FindSquareData, type PieceMovesData, type ReachTargetData, type SafeSquareData,
 } from "@/lib/learn/types";
 
 export type GameResult = { mistakes: number; moves?: number; proof?: string[] };
@@ -148,3 +148,55 @@ export function BestMove({ data, onDone, onMistake }: { data: BestMoveData; onDo
   );
 }
 
+
+// ── 20.3 Güvenli kare: taşı rakibin saldırmadığı bir kareye götür ──
+export function SafeSquare({ data, onDone, onMistake }: { data: SafeSquareData; onDone: Done; onMistake: () => void }) {
+  const [i, setI] = useState(0);
+  const [flash, setFlash] = useState<{ fen?: string; styles: Record<string, CSSProperties>; msg?: string }>({ styles: {} });
+  const mistakes = useRef(0);
+  const proof = useRef<string[]>([]);
+  const busy = useRef(false);
+  const pos = data.positions[i];
+  const targets = useMemo(() => legalTargets(pos.fen, pos.square), [pos]);
+
+  const styles: Record<string, CSSProperties> = { [pos.square]: { boxShadow: "inset 0 0 0 4px #2563eb" } };
+  for (const t of targets) styles[t] = { background: "radial-gradient(circle, rgba(37,99,235,.3) 0 16%, transparent 18%)" };
+  Object.assign(styles, flash.styles);
+
+  function click(sq: string) {
+    if (busy.current || !targets.includes(sq)) return;
+    busy.current = true;
+    const attackers = attackersAfter(pos.fen, pos.square, sq);
+    const c = new Chess(pos.fen, { skipValidation: true });
+    c.move({ from: pos.square as Square, to: sq as Square, promotion: "q" });
+    if (attackers.length) {
+      // Tehlikeli: taşı oraya koy, saldıranları göster, sonra geri al
+      mistakes.current++;
+      onMistake();
+      setFlash({ fen: c.fen(), styles: { [sq]: BAD_STYLE, ...Object.fromEntries(attackers.map((a) => [a, { boxShadow: "inset 0 0 0 4px #dc2626" }])) }, msg: "Orası tehlikeli! Kırmızı çerçeveli taş saldırıyor." });
+      setTimeout(() => {
+        setFlash({ styles: {} });
+        busy.current = false;
+      }, 1600);
+      return;
+    }
+    proof.current.push(pos.square + sq);
+    setFlash({ fen: c.fen(), styles: { [sq]: OK_STYLE }, msg: "Güvende! 👍" });
+    setTimeout(() => {
+      setFlash({ styles: {} });
+      busy.current = false;
+      if (i + 1 >= data.positions.length) onDone({ mistakes: mistakes.current, proof: proof.current });
+      else setI(i + 1);
+    }, 900);
+  }
+
+  return (
+    <div>
+      <p className="mb-3 text-center text-sm">
+        Mavi çerçeveli taşı <b>hiçbir rakip taşın saldırmadığı</b> bir kareye götür. {data.positions.length > 1 && `(${i + 1}/${data.positions.length})`}
+      </p>
+      <LearnBoard fen={flash.fen ?? pos.fen} squareStyles={styles} onSquareClick={click} />
+      <p className={`mt-2 min-h-6 text-center text-sm font-medium ${flash.msg?.startsWith("Güvende") ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`} aria-live="polite">{flash.msg}</p>
+    </div>
+  );
+}

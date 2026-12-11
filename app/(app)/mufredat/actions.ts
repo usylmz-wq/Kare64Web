@@ -5,8 +5,8 @@ import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
 import { Role } from "@/lib/constants";
 import {
-  deleteCourse, deleteCourseLesson, deleteStep, findCourseLesson, linkLesson, moveCourse, moveCourseLesson, moveStep,
-  saveCourse, saveCourseLesson, saveStep,
+  deleteCourse, deleteCourseLesson, deleteStep, deleteStepAudio, findCourseLesson, linkLesson, moveCourse, moveCourseLesson, moveStep,
+  saveCourse, saveCourseLesson, saveStep, saveStepAudio,
 } from "@/lib/courses";
 import { canManage, findLesson } from "@/lib/groups";
 import { createCourseAssignment } from "@/lib/course-assignments";
@@ -88,4 +88,16 @@ export async function assignCourseLessonAction(courseLessonId: string, _p: Actio
   const r = await createCourseAssignment(v, v.tz, { courseLessonId, groupId: f(fd, "groupId"), dueDate: f(fd, "dueDate"), dueTime: f(fd, "dueTime") });
   if (!r.ok) return { error: r.error };
   redirect(`/odevler/${r.id}`);
+}
+
+// 20.2 Anlatım bölümünün ses kaydı
+export async function saveStepAudioAction(stepId: string, fd: FormData): Promise<ActionState> {
+  const v = await staff();
+  const file = fd.get("audio");
+  if (!(file instanceof File)) return { error: "Kayıt bulunamadı." };
+  return toState(await saveStepAudio(v.clubId, stepId, file, f(fd, "marks")));
+}
+export async function deleteStepAudioAction(stepId: string): Promise<ActionState> {
+  const v = await staff();
+  return toState(await deleteStepAudio(v.clubId, stepId));
 }

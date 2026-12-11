@@ -39,7 +39,7 @@ export async function CourseSet({ clubId, a, userId, staff }: { clubId: string; 
   return (
     <Section title={`Öğrenci ilerlemesi (${complete}/${students.length} bitirdi)`} hint={`${total} bölüm`}>
       <div className="mb-3 flex flex-wrap gap-2">
-        <Link href={`/mufredat/ders/${a.courseLessonId}/onizle`} className="text-sm text-brand hover:underline">👁 Öğrenci gözüyle önizle</Link>
+        <Link href={`/kutuphane/${a.courseLessonId}`} className="text-sm text-brand hover:underline">👁 Öğrenci gözüyle önizle</Link>
         <span className="text-zinc-300">·</span>
         <Link href={`/mufredat/ders/${a.courseLessonId}`} className="text-sm text-brand hover:underline">Dersi düzenle</Link>
       </div>

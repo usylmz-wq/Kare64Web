@@ -165,12 +165,13 @@ export const StepType = {
   FIND_SQUARE: "FIND_SQUARE",
   PIECE_MOVES: "PIECE_MOVES",
   REACH_TARGET: "REACH_TARGET",
+  SAFE_SQUARE: "SAFE_SQUARE", // 20.3
 } as const;
 export type StepType = (typeof StepType)[keyof typeof StepType];
 export const StepTypeLabel: Record<StepType, string> = {
-  EXPLAIN: "Anlatım", QUIZ: "Soru", FIND_SQUARE: "Kareyi bul", PIECE_MOVES: "Gidebileceği kareler", REACH_TARGET: "Hedef avı (taş topla)",
+  EXPLAIN: "Anlatım", QUIZ: "Soru", FIND_SQUARE: "Kareyi bul", PIECE_MOVES: "Gidebileceği kareler", REACH_TARGET: "Hedef avı (taş topla)", SAFE_SQUARE: "Güvenli kare",
 };
-export const isGameStep = (t: string) => t === StepType.FIND_SQUARE || t === StepType.PIECE_MOVES || t === StepType.REACH_TARGET;
+export const isGameStep = (t: string) => t === StepType.FIND_SQUARE || t === StepType.PIECE_MOVES || t === StepType.REACH_TARGET || t === StepType.SAFE_SQUARE;
 
 // 17.5 Açılış seviyeleri (kütüphanede sekme olarak gösterilir, sıra önemli)
 export const OpeningLevel = { BASIC: "BASIC", ADVANCED: "ADVANCED", MASTER: "MASTER" } as const;

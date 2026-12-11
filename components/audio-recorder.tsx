@@ -1,12 +1,14 @@
 "use client";
-// 19.4 Eğitmen bölümü kendi sesiyle anlatır: kayıt sürerken "Sonraki hamle" ile tahtayı ilerletir,
+// 19.4 / 20.2 Eğitmen kendi sesiyle anlatır: kayıt sürerken "Sonraki hamle" ile tahtayı ilerletir,
 // her hamlenin kayıttaki zamanı (ms) saklanır → oynatırken tahta sesle birlikte ilerler.
+// Açılış bölümü ve müfredat anlatım bölümü ortak kullanır (kaydet/sil eylemleri dışarıdan gelir).
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Chess } from "chess.js";
 import { ChessBoard } from "@/components/chess-board";
-import { FormMessage, dangerButtonClass, primaryButtonClass, secondaryButtonClass } from "../../../../ui";
-import { deleteChapterAudioAction, saveChapterAudioAction } from "../../../actions";
+import { FormMessage, dangerButtonClass, primaryButtonClass, secondaryButtonClass } from "@/app/(app)/ui";
+
+type Msg = { error?: string; success?: string };
 
 type Phase = "idle" | "recording" | "done";
 // Tarayıcının desteklediği ilk biçim (Chrome/Edge: webm, Firefox: ogg, Safari: mp4)
@@ -17,26 +19,29 @@ const FORMATS: [string, string][] = [
   ["audio/mp4", ".m4a"],
 ];
 
+// texts[k]: k. pozisyonda eğitmene gösterilecek metin (okuyabilsin diye)
 export function AudioRecorder({
-  chapterId, moves, comments, color, hasAudio,
+  startFen, moves, texts, color, hasAudio, onSave, onDelete,
 }: {
-  chapterId: string;
+  startFen?: string;
   moves: string[];
-  comments: string[];
+  texts: (string | null)[];
   color: "w" | "b";
   hasAudio: boolean;
+  onSave: (fd: FormData) => Promise<Msg>;
+  onDelete: () => Promise<Msg>;
 }) {
   const fens = useMemo(() => {
-    const chess = new Chess();
+    const chess = new Chess(startFen);
     return [chess.fen(), ...moves.map((u) => (chess.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }), chess.fen()))];
-  }, [moves]);
+  }, [moves, startFen]);
   const n = moves.length;
 
   const [phase, setPhase] = useState<Phase>("idle");
   const [ply, setPly] = useState(0);
   const [marks, setMarks] = useState<number[]>([]);
   const [blob, setBlob] = useState<{ url: string; data: Blob; ext: string } | null>(null);
-  const [msg, setMsg] = useState<{ error?: string; success?: string }>({});
+  const [msg, setMsg] = useState<Msg>({});
   const [pending, start] = useTransition();
   const rec = useRef<{ recorder: MediaRecorder; stream: MediaStream; t0: number } | null>(null);
 
@@ -108,7 +113,7 @@ export function AudioRecorder({
     fd.set("audio", new File([blob.data], "kayit" + blob.ext, { type: blob.data.type }));
     fd.set("marks", JSON.stringify(marks));
     start(async () => {
-      const r = await saveChapterAudioAction(chapterId, fd);
+      const r = await onSave(fd);
       setMsg(r);
       if (!r.error) setPhase("idle");
     });
@@ -126,7 +131,7 @@ export function AudioRecorder({
             <p className="text-sm tabular-nums text-zinc-500">{ply} / {n} hamle</p>
             <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm leading-relaxed dark:border-zinc-700 dark:bg-zinc-800">
               <span className="mb-1 block text-xs font-semibold uppercase text-zinc-400">Bu pozisyonun açıklaması</span>
-              {comments[ply] || <span className="text-zinc-400">Açıklama yok — istersen kendi sözlerinle anlat.</span>}
+              {texts[ply] || <span className="text-zinc-400">Açıklama yok — istersen kendi sözlerinle anlat.</span>}
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" className={primaryButtonClass} onClick={next} disabled={ply >= n}>Sonraki hamle ▶</button>
@@ -158,12 +163,12 @@ export function AudioRecorder({
               type="button"
               className={dangerButtonClass}
               disabled={pending}
-              onClick={() => confirm("Ses kaydı silinsin mi?") && start(async () => setMsg(await deleteChapterAudioAction(chapterId)))}
+              onClick={() => confirm("Ses kaydı silinsin mi?") && start(async () => setMsg(await onDelete()))}
             >
               Kaydı sil
             </button>
           )}
-          <span className="text-sm text-zinc-500">{hasAudio ? "Bu bölümde senin ses kaydın çalıyor." : "Kayıt yoksa açıklamalar tarayıcı sesiyle okunur."}</span>
+          <span className="text-sm text-zinc-500">{hasAudio ? "Bu bölümde senin ses kaydın çalıyor." : "Kayıt yoksa metin tarayıcı sesiyle okunur."}</span>
         </div>
       )}
       <FormMessage error={msg.error} success={msg.success} />

@@ -4,7 +4,8 @@
 import { dbForClub, prisma } from "./tenant-db";
 import type { Result } from "./members";
 import { Role, isChapterKind, isOpeningLevel } from "./constants";
-import { AUDIO_EXT, MAX_FILE_BYTES, deleteStoredFile, isAudioContent, saveFile } from "./storage";
+import { deleteStoredFile, saveFile } from "./storage";
+import { checkAudioUpload } from "./audio";
 import { parseChapterPgn } from "./opening-chapter";
 import { parseMoves } from "./puzzle-logic";
 import { playLine, startsWith } from "./opening-tree";
@@ -161,30 +162,13 @@ export async function saveChapterResult(
 }
 
 // ── 19.4 Eğitmenin ses kaydı ──
-// marks: k. pozisyonun kayıttaki başlangıç zamanı (ms). Kayıt bölüm bitmeden durdurulabilir → en fazla hamle sayısı + 1.
-export function parseMarks(json: string): number[] {
-  try {
-    const a = JSON.parse(json);
-    return Array.isArray(a) && a.every((x) => Number.isInteger(x) && x >= 0) ? a : [];
-  } catch {
-    return [];
-  }
-}
-
 export async function saveChapterAudio(clubId: string, chapterId: string, file: File, marksJson: string): Promise<Result> {
   const ch = await findChapter(clubId, chapterId);
   if (!ch) return fail("Bölüm bulunamadı.");
-  if (!file || file.size === 0) return fail("Kayıt boş.");
-  if (file.size > MAX_FILE_BYTES) return fail("Kayıt en fazla 8 MB olabilir (yaklaşık 30 dakika).");
-  const ext = (file.name.match(/\.[a-z0-9]+$/i)?.[0] ?? "").toLowerCase();
-  if (!AUDIO_EXT.includes(ext)) return fail("Desteklenmeyen ses biçimi.");
-  const data = Buffer.from(await file.arrayBuffer());
-  if (!isAudioContent(ext, data)) return fail("Dosya bir ses kaydı değil.");
-  const n = ch.moves.split(" ").filter(Boolean).length;
-  const marks = parseMarks(marksJson);
-  if (marks.length < 2 || marks.length > n + 1 || marks[0] !== 0 || marks.some((m, i) => i > 0 && m < marks[i - 1])) {
-    return fail("Hamle zamanları geçersiz. En az bir hamle ilerleterek kaydet.");
-  }
+  // Kayıt bölüm bitmeden durdurulabilir → en az 2, en fazla hamle sayısı + 1 zaman (lib/audio.ts)
+  const c = await checkAudioUpload(file, marksJson, ch.moves.split(" ").filter(Boolean).length, 2);
+  if ("error" in c) return fail(c.error);
+  const { ext, data, marks } = c;
   await deleteStoredFile(AUDIO_KIND, clubId, chapterId); // eski kayıt
   const name = await saveFile(AUDIO_KIND, clubId, chapterId, new File([], "kayit" + ext), data);
   await prisma.openingChapter.update({ where: { id: chapterId }, data: { audioName: name, audioMarks: JSON.stringify(marks) } });
