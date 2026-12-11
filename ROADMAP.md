@@ -233,11 +233,17 @@ _(Karar 2026-12-11: dil seçimi yine yok; temalar tarayıcıda saklanır, hesaba
 - [x] **23.1 Sınıf ayarları + müfredat ataması**: kapasite, aktif/pasif; sınıfa birden çok müfredat (biri ana);
       yönetici için sınıf tablosu, toplu müfredat atama ekranı (şema değişikliği)
 - [x] **23.2 Sınıf sayfası**: ders durumu (son işlenen, sıradaki konu, ilerleme) + "Dersi şimdi başlat" (bugün / her hafta)
-- [ ] **23.3 Ders oturumu**: konu seçicide işaretler (işlendi, son işlenen, ödev verildi), konuyu tek tıkla ödev ver,
+- [x] **23.3 Ders oturumu**: konu seçicide işaretler (işlendi, son işlenen, ödev verildi), konuyu tek tıkla ödev ver,
       öğrenci başına değerlendirme notu, "Dersi tamamla", simultaneye kısayol
 - [ ] **23.4 Ödev atama sihirbazı**: öğrenci seç (sınıf filtresi, arama, tümü) + birden çok müfredat dersi → kişiye özel ödev
 - [ ] **23.5 Ders programı**: aylık ve liste görünümü, eğitmen/sınıf filtresi, sınıf öğrencilerini önizleme
 - [ ] **23.6 Öğrenci yönetimi**: tabloda sınıf değiştirme/ek sınıf, son giriş, filtreler, CSV dışa aktarma
+- [x] **23.7 Anlatım ekranı (sunum)**: üstte müfredat · konu başlığı + Anlatım/Sorular sekmeleri, sağda bölümler listesi
+  (tıklayınca o bölüme gider), altta önceki/sonraki konu; ders oturumundan açılınca "Derse dön"
+- [ ] **23.8 Pozisyondan bota karşı oyna**: anlatımdaki konumdan zorluk ayarlı Stockfish ile oyna
+- [ ] **23.9 Canlı derse yansıt**: anlatım ekranındaki tahta öğrencilerin ekranında canlı (Socket.io)
+- [x] **23.10 Örnek müfredat içerikleri**: 45 boş konuya bölümler (anlatım + soru + mini oyun), `npm run courses:content`;
+  pozisyonlar uygulamanın kuralıyla, soru cevapları Stockfish ile (tek doğru hamle) doğrulandı
 Alınmayanlar: sınıf davet kodu/linki (açık üyelik ertelendi), kampüs/şube, online/hibrit canlı ders (Meet), maskot, dil seçimi.
 
 ## Ertelenenler

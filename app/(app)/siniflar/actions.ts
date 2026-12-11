@@ -51,7 +51,7 @@ export async function createGroupAction(_p: ActionState, fd: FormData): Promise<
   const { clubId } = await requireRole([Role.ADMIN]);
   return toState(await saveGroup(clubId, null, {
     name: f(fd, "name"), level: f(fd, "level"), description: f(fd, "description"), coachId: f(fd, "coachId"),
-    capacity: f(fd, "capacity"), primaryCourseId: f(fd, "primaryCourseId"),
+    capacity: f(fd, "capacity"), primaryCourseId: f(fd, "primaryCourseId"), active: f(fd, "status") !== "passive",
   }));
 }
 
@@ -156,16 +156,11 @@ export async function markAllPresentAction(lessonId: string): Promise<void> {
   refresh();
 }
 
-// 23.2 Sınıf sayfasından "Dersi şimdi başlat" → ders sayfasına git
+// 23.2 Sınıf sayfasındaki "Ders başlat" penceresi → ders ekranına git
 export async function startLessonAction(groupId: string, _p: ActionState, fd: FormData): Promise<ActionState> {
   const g = await managedGroup(groupId);
   if (!g) return { error: "Bu sınıfta ders başlatma yetkin yok." };
-  const r = await startLessonNow(g.clubId, g.tz, {
-    groupId,
-    courseLessonId: f(fd, "courseLessonId") || null,
-    durationMin: f(fd, "durationMin"),
-    weeks: fd.get("weekly") === "on" ? Number(f(fd, "weeks") || 12) : 0,
-  });
+  const r = await startLessonNow(g.clubId, g.tz, { groupId, start: f(fd, "start"), end: f(fd, "end"), weekly: f(fd, "repeat") === "weekly" });
   if (!r.ok) return { error: r.error };
   redirect(`/dersler/${r.lessonId}`);
 }

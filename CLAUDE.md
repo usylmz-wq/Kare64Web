@@ -62,6 +62,7 @@ Geliştirici: Ümit (tek kişi, lise öğrencisi). Adım adım plan: `ROADMAP.md
 - `npm run puzzles:import -- --file <csv>` → Lichess bulmacalarını ortak havuza aktar
 - `npm run puzzles:generate -- --mate1 300 --mate2 80` → deneme için mat bulmacaları üret (yavaş, arka planda çalıştır)
 - `npm run learn:seed` → öğrenme yolu temel içeriği (5 dünya); var olan dünyalar atlanır
+- `npm run courses:content` → örnek müfredatların boş konularına bölümler (`--dry` doğrula, `--replace "Müfredat/Konu"` yeniden yaz)
 - Stockfish (tarayıcı, GPL-3.0): `predev`/`prebuild` ile `public/stockfish/`'e kopyalanır (git'e girmez)
 - Pozisyon doğrularken: chess.js "sırası olmayan şah tehdit altında" durumunu kabul eder ama Stockfish
   reddeder → `illegalCheck()` (lib/learn/types.ts) / `validatePuzzle()` bunu kontrol eder

@@ -104,11 +104,11 @@ export function AssignBoard({ courses, groups, initial }: { courses: BoardCourse
           {msg && <span className={`text-sm ${msg.ok ? "text-brand" : "text-red-600"}`}>{msg.text}</span>}
           <button type="button" disabled={!dirty.length || pending} onClick={() => { setRows(base); setMsg(null); }}
             className="rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-800">
-            Geri al
+            Vazgeç
           </button>
           <button type="button" disabled={!dirty.length || pending} onClick={save}
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-40">
-            {pending ? "Kaydediliyor…" : `Kaydet${dirty.length ? ` (${dirty.length})` : ""}`}
+            className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-40">
+            {pending ? "Kaydediliyor…" : `Değişiklikleri kaydet${dirty.length ? ` (${dirty.length})` : ""}`}
           </button>
         </div>
       </div>
@@ -120,15 +120,15 @@ export function AssignBoard({ courses, groups, initial }: { courses: BoardCourse
             ? <>📌 <b>{selected.size} sınıf seçili</b>: bir karta tıkla → seçili sınıfların hepsine ekle (hepsinde varsa çıkar).</>
             : "Tablodan sınıf seçip bir karta tıklarsan o müfredat seçili sınıfların hepsine eklenir."}
         </p>
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
           {courses.map((c) => {
             const n = countByCourse(c.id);
             return (
               <li key={c.id}>
                 <button type="button" onClick={() => bulk(c.id)} disabled={!selected.size}
                   className={`flex h-full w-full flex-col items-start rounded-lg border p-2.5 text-left transition enabled:hover:border-brand disabled:cursor-default ${n ? "border-brand ring-1 ring-brand" : "border-zinc-200 dark:border-zinc-800"}`}>
-                  <span className="text-sm font-medium leading-snug">{c.title}</span>
-                  <span className="mt-0.5 text-xs text-zinc-500">{c.lessons} ders · {c.steps} bölüm</span>
+                  <span className="text-xs font-semibold leading-snug">{c.title}</span>
+                  <span className="mt-0.5 text-[11px] text-zinc-500">{c.lessons} konu · {c.steps} bölüm</span>
                   <span className={`mt-2 rounded-full px-2 py-0.5 text-[11px] font-medium ${n ? "bg-brand text-white" : "bg-zinc-100 text-zinc-400 dark:bg-zinc-800"}`}>{n} sınıf</span>
                 </button>
               </li>
@@ -260,7 +260,7 @@ function CoursePicker({ courses, row, label, onToggle }: { courses: BoardCourse[
                   <input type="checkbox" className="size-4" checked={row.ids.includes(c.id)} onChange={() => onToggle(c.id)} />
                   <span className="flex-1">{c.title}</span>
                   {row.primary === c.id && <span className="rounded-full bg-brand px-1.5 text-[11px] text-white">★ ana</span>}
-                  <span className="text-xs text-zinc-400">{c.lessons} ders</span>
+                  <span className="text-xs text-zinc-400">{c.lessons} konu</span>
                 </label>
               </li>
             ))}

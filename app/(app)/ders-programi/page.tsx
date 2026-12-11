@@ -43,7 +43,7 @@ async function Schedule({ searchParams }: { searchParams: Search }) {
         startsAt: { gte: zonedToUtc(monday, "00:00", tz), lt: zonedToUtc(addDays(monday, 7), "00:00", tz) },
       },
       select: {
-        id: true, startsAt: true, durationMin: true, topic: true,
+        id: true, startsAt: true, durationMin: true, topic: true, completedAt: true,
         group: { select: { name: true } },
         _count: { select: { attendance: true } },
       },
@@ -85,7 +85,7 @@ async function Schedule({ searchParams }: { searchParams: Search }) {
                     <span className="block font-medium">{formatTime(l.startsAt, tz)} · {l.durationMin} dk</span>
                     <span className="block">{l.group.name}</span>
                     {l.topic && <span className="block text-zinc-500">{l.topic}</span>}
-                    {canCreate && <span className="mt-1 block text-zinc-500">{l._count.attendance > 0 ? "✓ yoklama alındı" : "yoklama bekliyor"}</span>}
+                    {canCreate && <span className="mt-1 block text-zinc-500">{l.completedAt ? "✓ tamamlandı" : l._count.attendance > 0 ? "yoklama alındı · taslak" : "yoklama bekliyor"}</span>}
                   </>
                 );
                 return canCreate ? (

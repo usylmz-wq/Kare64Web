@@ -72,8 +72,9 @@ export function AppShell({ sections, club, brand, user, canSwitchClub, bell, chi
               )}
               <ul className="flex flex-col gap-0.5">
                 {section.items.map((item) => {
-                  const active =
-                    item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                  // En uzun eşleşen bağlantı etkin (ör. /mufredat/atama açıkken "Müfredat" değil "Müfredat atama")
+                  const matches = (h: string) => (h === "/" ? pathname === "/" : pathname === h || pathname.startsWith(h + "/"));
+                  const active = matches(item.href) && !sections.some((sec) => sec.items.some((o) => o.href.length > item.href.length && o.href.startsWith(item.href) && matches(o.href)));
                   if (item.soon) {
                     return (
                       <li key={item.href}>

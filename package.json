@@ -14,7 +14,8 @@
     "puzzles:generate": "tsx --env-file=.env scripts/generate-puzzles.ts",
     "learn:seed": "tsx --env-file=.env scripts/seed-learn.ts",
     "openings:chapters": "tsx --env-file=.env scripts/seed-opening-chapters.ts",
-    "openings:levels": "tsx --env-file=.env scripts/seed-level-openings.ts"
+    "openings:levels": "tsx --env-file=.env scripts/seed-level-openings.ts",
+    "courses:content": "tsx --env-file=.env scripts/seed-course-content.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

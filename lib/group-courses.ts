@@ -3,6 +3,7 @@
 
 import { dbForClub, prisma } from "./tenant-db";
 import type { Result } from "./members";
+import type { TopicMark } from "./topic-marks";
 
 const fail = (error: string): Result => ({ ok: false, error });
 const ok = (message: string): Result => ({ ok: true, message });
@@ -72,7 +73,7 @@ export async function courseLinksByGroup(clubId: string) {
 
 // ── 23.2 Sınıfın ders durumu ──
 // "İşlendi" = müfredat dersine bağlı ve saati geçmiş Lesson (17.3 ders ilerlemesiyle aynı kural).
-export type TopicMark = "done" | "last" | "planned" | null;
+export type { TopicMark } from "./topic-marks";
 export type CourseStatus = {
   courseId: string;
   title: string;
@@ -97,7 +98,9 @@ export async function groupLessonStatus(clubId: string, groupId: string, now = n
       orderBy: { startsAt: "asc" },
     }),
   ]);
-  const past = linked.filter((l) => l.startsAt <= now);
+  // Sınıfın müfredatı varsa sadece o müfredatların konuları sayılır (başka müfredattan işlenen ders "son işlenen" olmaz)
+  const own = new Set(courses.flatMap((c) => c.lessons.map((t) => t.id)));
+  const past = linked.filter((l) => l.startsAt <= now && (own.size === 0 || own.has(l.courseLessonId!)));
   const doneIds = new Set(past.map((l) => l.courseLessonId!));
   const plannedIds = new Set(linked.filter((l) => l.startsAt > now).map((l) => l.courseLessonId!));
   const lastPast = past.at(-1);

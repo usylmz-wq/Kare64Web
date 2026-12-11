@@ -19,15 +19,21 @@ export function ActionForm({
   buttonClassName = primaryButtonClass,
   resetOnSuccess = false,
   confirmText,
+  buttonAriaLabel,
+  secondary,
+  footerClassName = "flex flex-wrap items-center gap-3",
 }: {
   action: Action;
-  submitLabel: string;
-  pendingLabel?: string;
+  submitLabel: ReactNode; // metin ya da simge (simgeyse buttonAriaLabel ver)
+  pendingLabel?: ReactNode;
+  buttonAriaLabel?: string;
   children?: ReactNode;
   className?: string;
   buttonClassName?: string;
   resetOnSuccess?: boolean;
   confirmText?: string;
+  secondary?: ReactNode; // gönder düğmesinin önüne konan ikinci düğme/bağlantı (ör. İptal)
+  footerClassName?: string; // düğme satırının düzeni (ör. sağa yaslı, üstte çizgi)
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const ref = useRef<HTMLFormElement>(null);
@@ -49,8 +55,9 @@ export function ActionForm({
       className={className}
     >
       {children}
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pending} className={buttonClassName}>
+      <div className={footerClassName}>
+        {secondary}
+        <button type="submit" disabled={pending} className={buttonClassName} aria-label={buttonAriaLabel} title={buttonAriaLabel}>
           {pending ? pendingLabel : submitLabel}
         </button>
         <FormMessage error={state.error} success={state.success} />

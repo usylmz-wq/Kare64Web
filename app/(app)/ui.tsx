@@ -46,9 +46,9 @@ export const inputClass =
 export const primaryButtonClass =
   "rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:brightness-110 disabled:opacity-60";
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+export function Field({ label, hint, children, className = "" }: { label: string; hint?: string; children: ReactNode; className?: string }) {
   return (
-    <label className="flex flex-col gap-1.5">
+    <label className={`flex flex-col gap-1.5 ${className}`}>
       <span className="text-sm font-medium">{label}</span>
       {children}
       {hint && <span className="text-xs text-zinc-500">{hint}</span>}
@@ -58,7 +58,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 
 export function FormMessage({ error, success }: { error?: string; success?: string }) {
   return (
-    <p aria-live="polite" className="min-h-5 text-sm">
+    <p aria-live="polite" className="min-h-5 text-sm empty:absolute">
       {error && <span className="text-red-600 dark:text-red-400">{error}</span>}
       {success && <span className="text-green-700 dark:text-green-400">{success}</span>}
     </p>
