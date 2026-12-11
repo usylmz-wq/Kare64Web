@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
-import { Role } from "@/lib/constants";
+import { AssignmentType, Role } from "@/lib/constants";
+import { answerExam, startExam } from "@/lib/exams";
 import { createAssignment, deleteAssignment, gradeSubmission, submitAssignment } from "@/lib/assignments";
 import { completeStep } from "@/lib/course-assignments";
 import type { Result } from "@/lib/members";
@@ -27,9 +28,10 @@ export async function createAssignmentAction(_p: ActionState, fd: FormData): Pro
   const r = await createAssignment(v, v.tz, {
     title: f(fd, "title"), description: f(fd, "description"), groupId: f(fd, "groupId"), type: f(fd, "type"),
     dueDate: f(fd, "dueDate"), dueTime: f(fd, "dueTime"), maxScore: f(fd, "maxScore"), file: file(fd),
+    timeLimit: f(fd, "timeLimit"),
   });
   if (!r.ok) return { error: r.error };
-  notifyClub(v.clubId, `Yeni ödev: ${f(fd, "title")}`);
+  notifyClub(v.clubId, `${f(fd, "type") === AssignmentType.EXAM ? "Yeni sınav" : "Yeni ödev"}: ${f(fd, "title")}`);
   redirect(`/odevler/${r.id}`);
 }
 
@@ -56,4 +58,15 @@ export async function completeStepAction(assignmentId: string, stepId: string, m
   const v = await getViewer([Role.STUDENT]);
   const r = await completeStep(v, String(assignmentId), String(stepId), Array.isArray(moves) ? moves.map(String) : []);
   return r.ok ? {} : { error: r.error };
+}
+
+// 21.3 Sınav — tarayıcı bu iki action'ı doğrudan çağırır (yetki ve süre lib/exams.ts'te)
+export async function startExamAction(id: string) {
+  const v = await getViewer([Role.STUDENT]);
+  return startExam(v, String(id));
+}
+
+export async function answerExamAction(id: string, index: number, played: string[], timeUp = false) {
+  const v = await getViewer([Role.STUDENT]);
+  return answerExam(v, String(id), Number(index), Array.isArray(played) ? played.slice(0, 30).map(String) : [], timeUp === true);
 }

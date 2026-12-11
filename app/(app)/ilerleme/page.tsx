@@ -8,7 +8,7 @@ import { canViewStudent, studentBadges } from "@/lib/badges";
 import { puzzleStats } from "@/lib/puzzles";
 import { formatDate } from "@/lib/time";
 import { RatingChart } from "@/components/rating-chart";
-import { Loading, PageTitle, Section } from "../ui";
+import { Loading, PageTitle, Section, secondaryButtonClass } from "../ui";
 
 export const metadata: Metadata = { title: "İlerleme — Kare64" };
 type Search = Promise<{ ogrenci?: string }>;
@@ -53,7 +53,7 @@ async function Progress({ searchParams }: { searchParams: Search }) {
 
   return (
     <>
-      <PageTitle title={studentId === v.userId ? "İlerlemem" : member?.user.name ?? "İlerleme"} sub="Son 60 gün yoklama · tüm zamanlar oyun ve bulmaca" />
+      <PageTitle title={studentId === v.userId ? "İlerlemem" : member?.user.name ?? "İlerleme"} sub="Son 60 gün yoklama · tüm zamanlar oyun ve bulmaca" action={<Link href={studentId === v.userId ? "/karne" : `/karne?ogrenci=${studentId}`} className={secondaryButtonClass}>📄 Gelişim karnesi</Link>} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {tile("Kulüp puanı", member?.rating ?? "—", history.length ? `${history.length} puanlı oyun` : undefined)}
         {tile("Oyunlar", `${games.win}G ${games.draw}B ${games.loss}M`)}

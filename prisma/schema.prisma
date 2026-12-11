@@ -77,6 +77,8 @@ model Club {
   courseStepsDone CourseStepDone[]
   chapterResults OpeningChapterResult[]
   monthlyHonors  MonthlyHonor[]
+  reportNotes    ReportNote[]
+  examAttempts   ExamAttempt[]
 }
 
 // Tanıtım sayfasından gelen demo talepleri (henüz bir kulübe ait değil → clubId yok).
@@ -164,6 +166,9 @@ model User {
   simulsHosted       Simul[]            @relation("SimulHost")
   courseStepsDone    CourseStepDone[]
   chapterResults     OpeningChapterResult[]
+  reportNotes        ReportNote[]       @relation("ReportStudent")
+  reportNotesWritten ReportNote[]       @relation("ReportAuthor")
+  examAttempts       ExamAttempt[]
 
   @@index([email])
 }
@@ -280,6 +285,9 @@ model Assignment {
   // 18.1 Müfredat dersi ödevi (type = COURSE): dersin bölümlerini bitir
   courseLessonId String?
   courseLesson   CourseLesson? @relation(fields: [courseLessonId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  // 21.3 Sınav (type = EXAM): süre (dakika); sorular AssignmentPuzzle
+  timeLimitMin   Int?
+  examAttempts   ExamAttempt[]
 
   submissions Submission[]
   puzzles     AssignmentPuzzle[]
@@ -841,5 +849,46 @@ model OpeningChapterResult {
   updatedAt DateTime       @updatedAt
 
   @@unique([userId, chapterId])
+  @@index([clubId])
+}
+
+// ─────────────────────────────────────────────
+// 21.1 GELİŞİM KARNESİ: dönem başına eğitmen görüşü
+// ─────────────────────────────────────────────
+
+// term: okul dönemi anahtarı (lib/report-card.ts) → "2026-1" (Eylül–Ocak), "2026-2" (Şubat–Haziran), "2026-Y" (yaz)
+model ReportNote {
+  id        String   @id @default(cuid())
+  clubId    String
+  club      Club     @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  studentId String
+  student   User     @relation("ReportStudent", fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  authorId  String
+  author    User     @relation("ReportAuthor", fields: [authorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  term      String   @db.VarChar(10)
+  text      String   @db.NVarChar(2000)
+  updatedAt DateTime @updatedAt
+
+  @@unique([clubId, studentId, term])
+}
+
+// 21.3 Sınav girişi: öğrenci başına tek hak. Sunucu süreyi (endsAt) ve sıradaki soruyu (current) tutar.
+// results: her cevaplanan soru için "1" (doğru) / "0" (yanlış), soru sırasıyla
+model ExamAttempt {
+  id           String     @id @default(cuid())
+  clubId       String
+  club         Club       @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  assignmentId String
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  current      Int        @default(0)
+  results      String     @default("") @db.VarChar(100)
+  score        Int        @default(0)
+  startedAt    DateTime   @default(now())
+  endsAt       DateTime
+  finishedAt   DateTime?
+
+  @@unique([assignmentId, userId])
   @@index([clubId])
 }

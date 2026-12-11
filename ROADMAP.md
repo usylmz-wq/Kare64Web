@@ -212,6 +212,12 @@ Mesajlaşma şimdilik yok. Dil seçimi ve maskot yapılmayacak.)_
 - [x] **20.3 Güvenli Kare oyunu**: taşı rakibin saldırmadığı kareye koy (yeni mini oyun bölümü, sunucuda doğrulanır)
 - [x] **20.4 Panel küçükleri**: eğitmen panelinde "Analiz edilen oyunlar" sayacı ve "Öğrenci oyunları" bağlantısı
 
+## Faz 21 — Karne, sertifika, sınav
+
+- [x] **21.1 Gelişim karnesi**: öğrencinin dönem özeti (devam, ödev, bulmaca, kulüp puanı grafiği, eğitmen görüşü); yazdırılabilir, veli de görür
+- [x] **21.2 Sertifika**: müfredatı bitirene / turnuvada derece alana kulüp adı ve rengiyle yazdırılabilir sertifika
+- [x] **21.3 Sınav**: bulmacalardan süreli test (soru sayısı, süre), sınıfa açılır, sunucu puanlar, sonuç tablosu
+
 ## Ertelenenler
 
 - Herkese açık üyelik, Google ile giriş, e-postayla şifre sıfırlama, bireysel premium abonelik

@@ -5,7 +5,7 @@
 // - Öğrenci: kendi sınıflarının + kulüp geneli ödevlerini görür, sadece kendi teslimini yapar/görür.
 
 import { dbForClub } from "./tenant-db";
-import { AssignmentType, Role } from "./constants";
+import { AssignmentType, EXAM_MAX_MINUTES, EXAM_MIN_MINUTES, Role } from "./constants";
 import { isDateKey, isTime, zonedToUtc } from "./time";
 import { visibleGroupIds } from "./visibility";
 import { deleteStoredFile, saveFile, validateUpload } from "./storage";
@@ -37,6 +37,7 @@ export function canManageAssignment(v: Viewer, a: { createdById: string; group: 
 export type AssignmentInput = {
   title: string; description: string; groupId: string; type: string;
   dueDate: string; dueTime: string; maxScore: string; file: File | null;
+  timeLimit?: string; // 21.3 sınav süresi (dakika)
 };
 
 export async function createAssignment(v: Viewer, tz: string, input: AssignmentInput): Promise<Result & { id?: string }> {
@@ -44,7 +45,13 @@ export async function createAssignment(v: Viewer, tz: string, input: AssignmentI
   if (title.length < 2 || title.length > 300) return fail("Başlık 2-300 karakter olmalı.");
   const type = input.type || AssignmentType.HOMEWORK;
   // LEARN türü sadece öğrenme yolu sayfasından (dünya seçilerek) verilir
-  if (!([AssignmentType.HOMEWORK, AssignmentType.TASK, AssignmentType.PUZZLES] as string[]).includes(type)) return fail("Geçersiz ödev türü.");
+  if (!([AssignmentType.HOMEWORK, AssignmentType.TASK, AssignmentType.PUZZLES, AssignmentType.EXAM] as string[]).includes(type)) return fail("Geçersiz ödev türü.");
+  const isExam = type === AssignmentType.EXAM;
+  let timeLimitMin: number | null = null;
+  if (isExam) {
+    timeLimitMin = Number(input.timeLimit);
+    if (!(Number.isInteger(timeLimitMin) && timeLimitMin >= EXAM_MIN_MINUTES && timeLimitMin <= EXAM_MAX_MINUTES)) return fail(`Sınav süresi ${EXAM_MIN_MINUTES}-${EXAM_MAX_MINUTES} dakika olmalı.`);
+  }
 
   const groupId = input.groupId || null;
   if (v.role !== Role.ADMIN && !groupId) return fail("Sınıf seç.");
@@ -59,7 +66,7 @@ export async function createAssignment(v: Viewer, tz: string, input: AssignmentI
     dueAt = zonedToUtc(input.dueDate, input.dueTime || "23:59", tz);
   }
   let maxScore: number | null = null;
-  if (input.maxScore) {
+  if (input.maxScore && !isExam) { // sınavın puanı = doğru soru sayısı
     maxScore = Number(input.maxScore);
     if (!(Number.isInteger(maxScore) && maxScore >= 1 && maxScore <= 1000)) return fail("En yüksek puan 1-1000 arası olmalı.");
   }
@@ -71,7 +78,7 @@ export async function createAssignment(v: Viewer, tz: string, input: AssignmentI
   const db = dbForClub(v.clubId);
   const a = await db.assignment.create({
     data: {
-      clubId: v.clubId, title, description: input.description.trim() || null, type, dueAt, maxScore, groupId,
+      clubId: v.clubId, title, description: input.description.trim() || null, type, dueAt, maxScore, groupId, timeLimitMin,
       createdById: v.userId,
     },
   });
@@ -114,6 +121,7 @@ export async function submitAssignment(
   if (a.type === AssignmentType.PUZZLES) return fail("Bulmaca ödevleri bulmaca ekranından çözülür.");
   if (a.type === AssignmentType.LEARN) return fail("Öğrenme yolu ödevi seviyeler oynanarak tamamlanır.");
   if (a.type === AssignmentType.COURSE) return fail("Müfredat ödevi bölümler bitirilerek tamamlanır.");
+  if (a.type === AssignmentType.EXAM) return fail("Sınav, sınav ekranından çözülür.");
   const db = dbForClub(v.clubId);
   const existing = await db.submission.findFirst({ where: { assignmentId, studentId: v.userId } });
   if (existing?.gradedAt) return fail("Ödev puanlandı; artık değiştirilemez.");

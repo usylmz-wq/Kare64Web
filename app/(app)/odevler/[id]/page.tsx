@@ -12,6 +12,9 @@ import { deleteAssignmentAction, gradeAction, submitAssignmentAction } from "../
 import { StaffPuzzleSet, StudentPuzzleSet } from "./puzzle-set";
 import { LearnSet } from "./learn-set";
 import { CourseSet } from "./course-set";
+import { ExamPlayer } from "./exam-player";
+import { ExamResults } from "./exam-results";
+import { examQuestionCount, examStarted, examState } from "@/lib/exams";
 
 export const metadata: Metadata = { title: "Ödev — Kare64" };
 type Params = Promise<{ id: string }>;
@@ -46,7 +49,7 @@ async function Assignment({ params, searchParams }: { params: Params; searchPara
         sub={[
           a.group?.name ?? "Tüm kulüp",
           a.dueAt ? `Son: ${when(a.dueAt)}` : "Son tarih yok",
-          a.maxScore !== null ? `${a.maxScore} puan` : "puansız",
+          a.type === AssignmentType.EXAM ? `Sınav · ${a.timeLimitMin} dk` : a.maxScore !== null ? `${a.maxScore} puan` : "puansız",
           `Veren: ${a.createdBy.name}`,
         ].join(" · ")}
         action={manage && a.type === AssignmentType.PUZZLES ? <Link href={`/sunum?odev=${a.id}`} className={secondaryButtonClass}>📺 Sınıfta göster</Link> : undefined}
@@ -60,12 +63,15 @@ async function Assignment({ params, searchParams }: { params: Params; searchPara
 
       {a.type === AssignmentType.LEARN && <LearnSet clubId={v.clubId} a={a} userId={v.userId} staff={manage} />}
       {a.type === AssignmentType.COURSE && (v.role === Role.STUDENT || manage) && <CourseSet clubId={v.clubId} a={a} userId={v.userId} staff={manage} />}
-      {v.role === Role.STUDENT && a.type !== AssignmentType.PUZZLES && a.type !== AssignmentType.LEARN && a.type !== AssignmentType.COURSE && <StudentPart id={a.id} userId={v.userId} late={late} when={when} maxScore={a.maxScore} />}
+      {v.role === Role.STUDENT && a.type === AssignmentType.EXAM && <StudentExam />}
+      {v.role === Role.STUDENT && a.type !== AssignmentType.PUZZLES && a.type !== AssignmentType.LEARN && a.type !== AssignmentType.COURSE && a.type !== AssignmentType.EXAM && <StudentPart id={a.id} userId={v.userId} late={late} when={when} maxScore={a.maxScore} />}
       {v.role === Role.STUDENT && a.type === AssignmentType.PUZZLES && <StudentPuzzleSet clubId={v.clubId} a={a} userId={v.userId} />}
 
       {manage && (
         <>
-          {a.type === AssignmentType.LEARN || a.type === AssignmentType.COURSE ? null : a.type === AssignmentType.PUZZLES ? (
+          {a.type === AssignmentType.EXAM ? (
+            <StaffExam />
+          ) : a.type === AssignmentType.LEARN || a.type === AssignmentType.COURSE ? null : a.type === AssignmentType.PUZZLES ? (
             <StaffPuzzleSet clubId={v.clubId} a={a} theme={sp.tema} />
           ) : (
             <StaffTable assignment={a} when={when} late={late} />
@@ -77,6 +83,21 @@ async function Assignment({ params, searchParams }: { params: Params; searchPara
       )}
     </>
   );
+
+  // ── 21.3 Sınav: öğrenci ekranı / eğitmen sonuç tablosu + soru seçimi
+  async function StudentExam() {
+    const state = await examState(v, a!.id);
+    return state ? <ExamPlayer assignmentId={a!.id} initial={state} /> : null;
+  }
+  async function StaffExam() {
+    const [total, locked] = await Promise.all([examQuestionCount(a!.id), examStarted(v.clubId, a!.id)]);
+    return (
+      <>
+        <ExamResults clubId={v.clubId} a={a!} total={total} />
+        <StaffPuzzleSet clubId={v.clubId} a={a!} theme={sp.tema} exam locked={locked} />
+      </>
+    );
+  }
 
   // ── Öğrenci: kendi teslimi + teslim formu
   async function StudentPart({ id, userId, maxScore }: { id: string; userId: string; late: (d: Date) => boolean; when: (d: Date) => string; maxScore: number | null }) {

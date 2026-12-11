@@ -5,11 +5,13 @@
 //   PUZZLES       → ödevdeki bulmacaların kaçı ödev verildikten sonra çözüldü (PuzzleAttempt)
 //   LEARN         → dünyadaki seviyelerin kaçı tamamlandı (LearnProgress)
 //   COURSE        → müfredat dersinin bölümlerinden kaçı bitti (CourseStepDone)
+//   EXAM          → sınav bitti mi, puanı (ExamAttempt)
 
 import { prisma, dbForClub } from "./tenant-db";
 import { AssignmentType } from "./constants";
 import { assignmentStudents } from "./assignments";
 import { classProgress } from "./learn/service";
+import { examQuestionCount, examResults } from "./exams";
 
 export type TrackCell =
   | { kind: "submit"; state: "graded" | "submitted" | "missing" | "pending"; late: boolean; score: number | null }
@@ -20,15 +22,16 @@ export const isComplete = (c: TrackCell) => (c.kind === "submit" ? c.state === "
 const MAX_COLUMNS = 15;
 
 // groupId: çağıran tarafta yetkiyle seçilmiş, bu kulübe ait sınıf
-export async function assignmentTracking(clubId: string, groupId: string) {
+// range (21.1 karne): sadece bu aralıkta verilen ödevler (son 15 sınırı yerine en çok 100)
+export async function assignmentTracking(clubId: string, groupId: string, range?: { from: Date; to: Date }) {
   const db = dbForClub(clubId);
   const [students, assignments] = await Promise.all([
     assignmentStudents(clubId, groupId),
     db.assignment.findMany({
-      where: { OR: [{ groupId }, { groupId: null }] }, // sınıfın + kulüp geneli ödevleri
+      where: { OR: [{ groupId }, { groupId: null }], ...(range ? { createdAt: { gte: range.from, lt: range.to } } : {}) }, // sınıfın + kulüp geneli ödevleri
       select: { id: true, title: true, type: true, dueAt: true, maxScore: true, createdAt: true, groupId: true, learnWorldId: true, courseLessonId: true },
       orderBy: { createdAt: "desc" },
-      take: MAX_COLUMNS,
+      take: range ? 100 : MAX_COLUMNS,
     }),
   ]);
   assignments.reverse(); // eskiden yeniye (soldan sağa)
@@ -38,14 +41,23 @@ export async function assignmentTracking(clubId: string, groupId: string) {
   const hasLearn = assignments.some((a) => a.type === AssignmentType.LEARN);
   const lessonIds = [...new Set(assignments.map((a) => a.courseLessonId).filter((x): x is string => !!x))];
 
-  const [subs, items, learn, courseSteps] = await Promise.all([
+  const examIds = assignments.filter((a) => a.type === AssignmentType.EXAM).map((a) => a.id);
+  const [subs, items, learn, courseSteps, exams] = await Promise.all([
     db.submission.findMany({ where: { assignmentId: { in: ids }, studentId: { in: userIds } }, select: { assignmentId: true, studentId: true, submittedAt: true, gradedAt: true, score: true } }),
     // AssignmentPuzzle'ın clubId'si yok: ödev id'leri yukarıda bu kulüpten geldi
     puzzleIds.length ? prisma.assignmentPuzzle.findMany({ where: { assignmentId: { in: puzzleIds } }, select: { assignmentId: true, puzzleId: true } }) : [],
     hasLearn ? classProgress(clubId, userIds) : null,
     // 18.1 Müfredat ödevleri: derslerin bölümleri (CourseStep'te clubId yok → course.clubId ile)
     lessonIds.length ? prisma.courseStep.findMany({ where: { courseLessonId: { in: lessonIds }, courseLesson: { course: { clubId } } }, select: { id: true, courseLessonId: true } }) : [],
+    // 21.3 Sınav girişleri
+    examIds.length ? Promise.all(examIds.map(async (id) => [id, await examResults(clubId, id)] as const)) : [],
   ]);
+  const examMap = new Map(exams);
+  // Sınavın en yüksek puanı = soru sayısı (tablo "3/4" gösterir, karne not ortalamasına girer)
+  if (examIds.length) {
+    const counts = await Promise.all(examIds.map((id) => examQuestionCount(id)));
+    examIds.forEach((id, i) => { const a = assignments.find((x) => x.id === id); if (a) a.maxScore = counts[i] || null; });
+  }
 
   // Bulmaca denemeleri: en eski bulmaca ödevinden beri, ödevdeki bulmacalar
   const oldest = assignments.find((a) => a.type === AssignmentType.PUZZLES)?.createdAt;
@@ -76,6 +88,11 @@ export async function assignmentTracking(clubId: string, groupId: string) {
     if (a.type === AssignmentType.COURSE) {
       const list = courseSteps.filter((s) => s.courseLessonId === a.courseLessonId);
       return { kind: "count", done: list.filter((s) => doneSet.has(`${studentId}:${s.id}`)).length, total: list.length };
+    }
+    if (a.type === AssignmentType.EXAM) {
+      const e = examMap.get(a.id)?.get(studentId);
+      if (e?.finished) return { kind: "submit", state: "graded", late: false, score: e.score };
+      return { kind: "submit", state: !e && a.dueAt && a.dueAt < now ? "missing" : "pending", late: false, score: null };
     }
     if (a.type === AssignmentType.LEARN) {
       const c = a.learnWorldId ? learn?.cell.get(`${studentId}:${a.learnWorldId}`) : undefined;

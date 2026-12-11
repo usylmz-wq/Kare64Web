@@ -41,7 +41,7 @@ export async function getNotifications(v: Viewer): Promise<Notification[]> {
       : [],
   ]);
   const items: Notification[] = [
-    ...assignments.map((a) => ({ id: `a:${a.id}`, text: `${a.type === AssignmentType.PUZZLES ? "Yeni bulmaca ödevi" : "Yeni ödev"}: ${a.title}`, href: `/odevler/${a.id}`, at: a.createdAt.getTime() })),
+    ...assignments.map((a) => ({ id: `a:${a.id}`, text: `${a.type === AssignmentType.PUZZLES ? "Yeni bulmaca ödevi" : a.type === AssignmentType.EXAM ? "Yeni sınav" : "Yeni ödev"}: ${a.title}`, href: `/odevler/${a.id}`, at: a.createdAt.getTime() })),
     ...tournaments.map((t) => ({ id: `t:${t.id}`, text: `Turnuva kaydı açık: ${t.name}`, href: `/turnuvalar/${t.id}`, at: t.createdAt.getTime() })),
     ...announcements.map((a) => ({ id: `d:${a.id}`, text: `Duyuru: ${a.title}`, href: "/duyurular", at: a.createdAt.getTime() })),
     ...stars.map((s) => ({ id: `s:${s.id}`, text: `⭐ Yıldız kazandın: ${StarReasonLabel[s.reason as StarReason] ?? s.reason}`, href: "/yildizlar", at: s.createdAt.getTime() })),

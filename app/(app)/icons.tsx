@@ -26,6 +26,7 @@ const PATHS: Record<IconName | "menu" | "close" | "chevron" | "logout" | "swap",
   close: "M18 6 6 18M6 6l12 12",
   chevron: "m6 9 6 6 6-6",
   logout: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
+  doc: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5",
   swap: "M7 16V4M3 8l4-4 4 4M17 8v12M21 16l-4 4-4-4",
 };
 

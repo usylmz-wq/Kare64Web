@@ -9,6 +9,7 @@ import { parseMoves, validatePuzzle, verifySolution } from "./puzzle-logic";
 import { findAssignment, canManageAssignment } from "./assignments";
 import type { Viewer } from "./content";
 import type { Result } from "./members";
+import { examStarted } from "./exams";
 
 const fail = (error: string): Result => ({ ok: false, error });
 
@@ -153,13 +154,14 @@ export async function createClubPuzzle(
 
 async function managedPuzzleAssignment(v: Viewer, assignmentId: string) {
   const a = await findAssignment(v, assignmentId);
-  if (!a || !canManageAssignment(v, a) || a.type !== AssignmentType.PUZZLES) return null;
+  if (!a || !canManageAssignment(v, a) || (a.type !== AssignmentType.PUZZLES && a.type !== AssignmentType.EXAM)) return null;
   return a;
 }
 
 export async function addPuzzleToAssignment(v: Viewer, assignmentId: string, puzzleId: string): Promise<Result> {
   const a = await managedPuzzleAssignment(v, assignmentId);
   if (!a) return fail("Bu ödeve bulmaca ekleyemezsin.");
+  if (a.type === AssignmentType.EXAM && (await examStarted(v.clubId, a.id))) return fail("Sınava giren öğrenci var; sorular artık değiştirilemez.");
   if (!(await getPuzzle(v.clubId, puzzleId))) return fail("Bulmaca bulunamadı.");
   const count = await prisma.assignmentPuzzle.count({ where: { assignmentId } });
   if (count >= 50) return fail("Bir ödevde en fazla 50 bulmaca olabilir.");
@@ -172,7 +174,9 @@ export async function addPuzzleToAssignment(v: Viewer, assignmentId: string, puz
 }
 
 export async function removePuzzleFromAssignment(v: Viewer, assignmentId: string, puzzleId: string): Promise<Result> {
-  if (!(await managedPuzzleAssignment(v, assignmentId))) return fail("Bu ödevi düzenleyemezsin.");
+  const a = await managedPuzzleAssignment(v, assignmentId);
+  if (!a) return fail("Bu ödevi düzenleyemezsin.");
+  if (a.type === AssignmentType.EXAM && (await examStarted(v.clubId, a.id))) return fail("Sınava giren öğrenci var; sorular artık değiştirilemez.");
   await prisma.assignmentPuzzle.deleteMany({ where: { assignmentId, puzzleId } });
   return { ok: true, message: "Bulmaca çıkarıldı." };
 }

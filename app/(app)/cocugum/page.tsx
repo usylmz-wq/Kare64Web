@@ -83,7 +83,7 @@ async function Child({ id, name, rating, clubId, tz, payments }: { id: string; n
     <section className="mb-10">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 className="text-xl font-semibold">{name}</h2>
-        <Link href={`/ilerleme?ogrenci=${id}`} className="text-sm underline">Ayrıntılı ilerleme →</Link>
+        <span className="flex gap-4"><Link href={`/karne?ogrenci=${id}`} className="text-sm underline">Gelişim karnesi →</Link><Link href={`/ilerleme?ogrenci=${id}`} className="text-sm underline">Ayrıntılı ilerleme →</Link></span>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[["Kulüp puanı", rating], ["Devam (60 gün)", attend.rate === null ? "—" : `%${attend.rate}`], ["Gelmediği ders", attend.absent], ["Bekleyen ödev", assignments.filter((a) => !a.submission && (!a.dueAt || a.dueAt >= now)).length]].map(([l, x]) => (

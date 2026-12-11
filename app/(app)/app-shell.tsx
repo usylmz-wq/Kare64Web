@@ -39,7 +39,7 @@ export function AppShell({ sections, club, brand, user, canSwitchClub, bell, chi
 
       {/* Yan menü */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-zinc-200 bg-white transition-transform dark:border-zinc-800 dark:bg-zinc-950 md:sticky md:top-0 md:h-dvh md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 print:hidden flex-col border-r border-zinc-200 bg-white transition-transform dark:border-zinc-800 dark:bg-zinc-950 md:sticky md:top-0 md:h-dvh md:translate-x-0 ${
           menuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -114,7 +114,7 @@ export function AppShell({ sections, club, brand, user, canSwitchClub, bell, chi
 
       {/* Sağ taraf: üst bar + sayfa içeriği */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-zinc-200 bg-white/90 px-4 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
+        <header className="sticky top-0 z-20 flex h-14 print:hidden items-center gap-3 border-b border-zinc-200 bg-white/90 px-4 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
           <button
             aria-label="Menüyü aç"
             onClick={() => setMenuOpen(true)}
@@ -150,7 +150,7 @@ export function AppShell({ sections, club, brand, user, canSwitchClub, bell, chi
           <UserMenu user={user} canSwitchClub={canSwitchClub} />
         </header>
 
-        <main className="flex-1 bg-zinc-50 p-4 md:p-8 dark:bg-zinc-950">{children}</main>
+        <main className="flex-1 bg-zinc-50 p-4 md:p-8 dark:bg-zinc-950 print:bg-white print:p-0">{children}</main>
       </div>
     </div>
   );

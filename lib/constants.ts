@@ -58,7 +58,10 @@ export const AssignmentType = {
   PUZZLES: "PUZZLES",
   LEARN: "LEARN", // 13.4 öğrenme yolu dünyası
   COURSE: "COURSE", // 18.1 müfredat dersi (bölümleri bitir)
+  EXAM: "EXAM", // 21.3 süreli bulmaca sınavı
 } as const;
+export const EXAM_MIN_MINUTES = 1;
+export const EXAM_MAX_MINUTES = 180;
 export type AssignmentType = (typeof AssignmentType)[keyof typeof AssignmentType];
 
 export const TournamentFormat = {

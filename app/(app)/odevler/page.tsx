@@ -70,6 +70,7 @@ async function Assignments() {
                   <span>
                     <span className="font-medium">{a.title}</span>
                     {a.type === AssignmentType.PUZZLES && <span className="ml-2 rounded bg-zinc-100 px-1.5 py-0.5 text-xs dark:bg-zinc-800">Bulmaca</span>}
+                    {a.type === AssignmentType.EXAM && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Sınav</span>}
                     {a.type === AssignmentType.COURSE && <span className="ml-2 rounded bg-brand/10 px-1.5 py-0.5 text-xs text-brand">📚 Ders</span>}
                     <span className="block text-sm text-zinc-500">
                       {a.group?.name ?? "Tüm kulüp"}
@@ -103,9 +104,13 @@ async function Assignments() {
                 <option value={AssignmentType.HOMEWORK}>Ödev</option>
                 <option value={AssignmentType.TASK}>Görev</option>
                 <option value={AssignmentType.PUZZLES}>Bulmaca seti (bulmacaları sonra eklersin)</option>
+                <option value={AssignmentType.EXAM}>Sınav · süreli bulmaca testi (soruları sonra eklersin)</option>
               </select>
             </Field>
-            <Field label="En yüksek puan" hint="Boş bırakırsan puansız olur">
+            <Field label="Sınav süresi (dakika)" hint="Sadece sınav türünde: öğrenci başlayınca geri sayım başlar, tek hak">
+              <input name="timeLimit" type="number" min={1} max={180} defaultValue={20} className={inputClass} />
+            </Field>
+            <Field label="En yüksek puan" hint="Boş bırakırsan puansız olur · sınavda puan = doğru soru sayısı">
               <input name="maxScore" type="number" min={1} max={1000} className={inputClass} />
             </Field>
             <Field label="Son tarih (isteğe bağlı)"><input name="dueDate" type="date" min={toDateKey(now, v.tz)} className={inputClass} /></Field>

@@ -31,7 +31,8 @@ export async function StudentPuzzleSet({ clubId, a, userId }: { clubId: string; 
   );
 }
 
-export async function StaffPuzzleSet({ clubId, a, theme }: { clubId: string; a: A; theme?: string }) {
+// exam (21.3): ilerleme listesi yerine sınav sonuç tablosu gösterilir; locked → öğrenci girdi, sorular değişmez
+export async function StaffPuzzleSet({ clubId, a, theme, exam, locked = false }: { clubId: string; a: A; theme?: string; exam?: boolean; locked?: boolean }) {
   const students = await assignmentStudents(clubId, a.groupId);
   const { puzzles, solvedBy } = await puzzleAssignmentProgress(clubId, a.id, a.createdAt, students.map((s) => s.user.id));
   const [themes, candidates] = await Promise.all([
@@ -48,7 +49,7 @@ export async function StaffPuzzleSet({ clubId, a, theme }: { clubId: string; a: 
 
   return (
     <>
-      <Section title={`Öğrenci ilerlemesi (${puzzles.length} bulmaca)`}>
+      {!exam && <Section title={`Öğrenci ilerlemesi (${puzzles.length} bulmaca)`}>
         <ul className="flex flex-col gap-1 text-sm">
           {students.map((s) => {
             const n = solvedBy.get(s.user.id)?.size ?? 0;
@@ -60,22 +61,22 @@ export async function StaffPuzzleSet({ clubId, a, theme }: { clubId: string; a: 
             );
           })}
         </ul>
-      </Section>
+      </Section>}
 
-      <Section title="Ödevdeki bulmacalar">
+      <Section title={exam ? "Sınav soruları" : "Ödevdeki bulmacalar"} hint={locked ? "Sınava giren öğrenci var; sorular artık değiştirilemez." : exam ? "Sorular bu sırayla sorulur." : undefined}>
         {puzzles.length === 0 ? <p className="text-sm text-zinc-500">Henüz bulmaca eklenmedi.</p> : (
           <ul className="flex flex-col gap-2">
             {puzzles.map((p, i) => (
               <li key={p.id} className="flex items-center justify-between gap-2 text-sm">
                 <Link href={`/bulmacalar/${p.id}`} className="hover:underline">{i + 1}. {label(p)}</Link>
-                <ActionForm action={removeAssignmentPuzzleAction.bind(null, a.id, p.id)} submitLabel="Çıkar" className="flex" buttonClassName={dangerButtonClass} />
+                {!locked && <ActionForm action={removeAssignmentPuzzleAction.bind(null, a.id, p.id)} submitLabel="Çıkar" className="flex" buttonClassName={dangerButtonClass} />}
               </li>
             ))}
           </ul>
         )}
       </Section>
 
-      <Section title="Bulmaca ekle">
+      {!locked && <Section title={exam ? "Soru ekle" : "Bulmaca ekle"}>
         <form method="get" className="mb-3 flex gap-2">
           <select name="tema" defaultValue={theme ?? ""} className={`${inputClass} w-56`}>
             <option value="">Tüm temalar</option>
@@ -91,7 +92,7 @@ export async function StaffPuzzleSet({ clubId, a, theme }: { clubId: string; a: 
             </li>
           ))}
         </ul>
-      </Section>
+      </Section>}
     </>
   );
 }
