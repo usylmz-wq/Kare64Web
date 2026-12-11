@@ -223,6 +223,7 @@ _(Karar 2026-12-11: dil seçimi yine yok; temalar tarayıcıda saklanır, hesaba
 
 - [x] **22.1 Temalar**: Gündüz / Keskin (açık, yüksek kontrast) / Arduvaz (koyu, mavi-gri) / Gece (koyu, yüksek kontrast); üst çubukta tema menüsü
 - [x] **22.2 Açılış anlatımları**: bölümü olmayan 38 açılışa ikişer anlatımlı bölüm (`npm run openings:chapters`, `--dry` ile sadece doğrula)
+- [x] **22.3 Usta Hazırlık yapıları**: 45 yapı dersi (Usta seviyesi, ikişer anlatımlı bölüm; `npm run openings:master`, `--dry` ile doğrula)
 
 ## Ertelenenler
 

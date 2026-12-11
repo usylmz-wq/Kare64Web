@@ -13,7 +13,8 @@
     "puzzles:import": "tsx --env-file=.env scripts/import-lichess-puzzles.ts",
     "puzzles:generate": "tsx --env-file=.env scripts/generate-puzzles.ts",
     "learn:seed": "tsx --env-file=.env scripts/seed-learn.ts",
-    "openings:chapters": "tsx --env-file=.env scripts/seed-opening-chapters.ts"
+    "openings:chapters": "tsx --env-file=.env scripts/seed-opening-chapters.ts",
+    "openings:master": "tsx --env-file=.env scripts/seed-master-openings.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

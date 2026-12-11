@@ -15,7 +15,7 @@ const LEVELS = Object.values(OpeningLevel);
 const LEVEL_HINT: Record<OpeningLevel, string> = {
   BASIC: "İlk öğrenilecek açılışlar: ana fikirler, kısa varyantlar.",
   ADVANCED: "Turnuva oynayanlar için daha derin varyantlar.",
-  MASTER: "Usta hazırlığı: ana hatlar ve kritik yan varyantlar.",
+  MASTER: "Repertuvarın bittiği yerden başlar: yapıyı okuma, plan seçme ve tipik orta oyun fikirleri.",
 };
 
 // 16.6 Açılış kütüphanesi: eğitmen varyantları hazırlar, öğrenci ağaçta gezer ve antrenman yapar
