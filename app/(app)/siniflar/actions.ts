@@ -21,6 +21,7 @@ import {
   setAttendance,
   updateLesson,
 } from "@/lib/groups";
+import { setGroupCourses, setManyGroupCourses } from "@/lib/group-courses";
 import type { ActionState } from "../action-form";
 
 const f = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -49,6 +50,7 @@ export async function createGroupAction(_p: ActionState, fd: FormData): Promise<
   const { clubId } = await requireRole([Role.ADMIN]);
   return toState(await saveGroup(clubId, null, {
     name: f(fd, "name"), level: f(fd, "level"), description: f(fd, "description"), coachId: f(fd, "coachId"),
+    capacity: f(fd, "capacity"), primaryCourseId: f(fd, "primaryCourseId"),
   }));
 }
 
@@ -56,7 +58,25 @@ export async function updateGroupAction(groupId: string, _p: ActionState, fd: Fo
   const { clubId } = await requireRole([Role.ADMIN]);
   return toState(await saveGroup(clubId, groupId, {
     name: f(fd, "name"), level: f(fd, "level"), description: f(fd, "description"), coachId: f(fd, "coachId"),
+    capacity: f(fd, "capacity"), active: fd.get("isActive") === "on",
   }));
+}
+
+// ── 23.1 Müfredat ataması (sadece yönetici) ──
+export async function setGroupCoursesAction(groupId: string, _p: ActionState, fd: FormData): Promise<ActionState> {
+  const { clubId } = await requireRole([Role.ADMIN]);
+  return toState(await setGroupCourses(clubId, groupId, fd.getAll("courseId").map(String), f(fd, "primaryId") || null));
+}
+
+// Toplu atama: alanlar "c:<sınıfId>" (seçili müfredatlar) ve "p:<sınıfId>" (ana müfredat); "g" = sayfadaki sınıflar
+export async function saveCourseMatrixAction(_p: ActionState, fd: FormData): Promise<ActionState> {
+  const { clubId } = await requireRole([Role.ADMIN]);
+  const rows = fd.getAll("g").map(String).map((groupId) => ({
+    groupId,
+    courseIds: fd.getAll(`c:${groupId}`).map(String),
+    primaryId: f(fd, `p:${groupId}`) || null,
+  }));
+  return toState(await setManyGroupCourses(clubId, rows));
 }
 
 export async function deleteGroupAction(groupId: string): Promise<ActionState> {

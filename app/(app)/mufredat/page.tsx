@@ -23,15 +23,21 @@ export default function CurriculumPage() {
 }
 
 async function Courses() {
-  await getViewer([Role.ADMIN, Role.COACH]);
+  const v = await getViewer([Role.ADMIN, Role.COACH]);
   const db = await getClubDb();
   const courses = await db.course.findMany({
-    select: { id: true, title: true, description: true, _count: { select: { lessons: true } } },
+    select: { id: true, title: true, description: true, _count: { select: { lessons: true, groups: true } } },
     orderBy: [{ order: "asc" }, { createdAt: "asc" }],
   });
 
   return (
     <>
+      {v.role === Role.ADMIN && courses.length > 0 && (
+        <p className="mb-3 text-sm">
+          <Link href="/mufredat/atama" className="font-medium text-brand hover:underline">📚 Müfredat atama →</Link>{" "}
+          <span className="text-zinc-500">hangi sınıf hangi müfredatı işleyecek</span>
+        </p>
+      )}
       {courses.length === 0 ? (
         <p className="text-sm text-zinc-500">Henüz müfredat yok. Aşağıdan ilkini oluştur (ör. “Başlangıç 1”).</p>
       ) : (
@@ -43,7 +49,7 @@ async function Courses() {
                 <span className="block font-semibold">{c.title}</span>
                 {c.description && <span className="block truncate text-sm text-zinc-500">{c.description}</span>}
               </Link>
-              <span className="shrink-0 text-sm text-zinc-500">{c._count.lessons} ders</span>
+              <span className="shrink-0 text-sm text-zinc-500">{c._count.lessons} ders{c._count.groups ? ` · ${c._count.groups} sınıf` : ""}</span>
             </li>
           ))}
         </ul>

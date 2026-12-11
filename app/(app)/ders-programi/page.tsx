@@ -50,7 +50,7 @@ async function Schedule({ searchParams }: { searchParams: Search }) {
       orderBy: { startsAt: "asc" },
     }),
     canCreate
-      ? db.group.findMany({ where: { id: { in: groupIds } }, select: { id: true, name: true }, orderBy: { name: "asc" } })
+      ? db.group.findMany({ where: { id: { in: groupIds }, isActive: true }, select: { id: true, name: true }, orderBy: { name: "asc" } })
       : [],
   ]);
   const byDay = new Map<string, typeof lessons>();

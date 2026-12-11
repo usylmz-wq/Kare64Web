@@ -43,7 +43,7 @@ async function Assignments() {
       take: 200,
     }),
     isStaff
-      ? db.group.findMany({ where: v.role === Role.ADMIN ? {} : { coachId: v.userId }, select: { id: true, name: true }, orderBy: { name: "asc" } })
+      ? db.group.findMany({ where: { isActive: true, ...(v.role === Role.ADMIN ? {} : { coachId: v.userId }) }, select: { id: true, name: true }, orderBy: { name: "asc" } })
       : [],
   ]);
 

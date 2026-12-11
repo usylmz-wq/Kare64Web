@@ -9,14 +9,14 @@
 
 import { PrismaClient } from "@prisma/client";
 import { parseChapterPgn } from "../lib/opening-chapter";
-import { ChapterKind } from "../lib/constants";
+import { ChapterKind, OpeningLevel } from "../lib/constants";
 
 const prisma = new PrismaClient();
 
 type Chapter = { title: string; pgn: string };
 const DATA: Record<string, Chapter[]> = {
   // ───────────── BEYAZ ─────────────
-  "Beyaz Açılış - d4 - Benoni ve Benkö": [
+  "Benoni ve Benkö'ye Karşı": [
     {
       title: "Modern Benoni — merkezi kilitle",
       pgn: `{Siyah 2...c5 ile merkezi zorlar. Beyaz d5'e ilerleyip alan avantajı alır.}
@@ -28,7 +28,7 @@ const DATA: Record<string, Chapter[]> = {
 1. d4 Nf6 2. c4 c5 3. d5 b5 4. cxb5 {★ Gambiti kabul et: bir piyon öndesin.} a6 5. bxa6 Bxa6 6. Nc3 d6 7. e4 {★ Merkezi kur. Siyah filleri değiştirmek zorunda kalır.} Bxf1 8. Kxf1 {Rok hakkı gitti ama şah g2'ye yürüyecek.} g6 9. g3 Bg7 10. Kg2 {Şah güvende. Beyaz fazla piyonla rahat oynar.} O-O 11. Nf3 Nbd7`,
     },
   ],
-  "Beyaz Açılış - d4 - Fianchetto (Kral Hint)": [
+  "Kral Hint'e Karşı Fiyanko": [
     {
       title: "Fiyanko sistemi — klasik ana hat",
       pgn: `{Beyaz fili g2'ye koyar. Bu fil uzun çaprazdan bütün oyun boyunca merkezi gözetir.}
@@ -40,7 +40,7 @@ const DATA: Record<string, Chapter[]> = {
 1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 4. g3 O-O 5. Bg2 d6 6. O-O Nc6 7. Nc3 a6 8. d5 {★ Atı kovala, merkezde yer kazan.} Na5 9. Nd2 {★ Atı c4'e getirmeden önce b3 için yol aç.} c5 10. Qc2 Rb8 11. b3 {a5'teki atın gidecek yeri azaldı. Beyazın yapısı çok sağlam.}`,
     },
   ],
-  "Beyaz Açılış - d4 - Hollanda Savunması": [
+  "Hollanda'ya Karşı": [
     {
       title: "Leningrad'a karşı fiyanko",
       pgn: `{Siyah f5 ile e4 karesini kontrol eder. Beyaz da fiyanko ile karşılık verir.}
@@ -52,7 +52,7 @@ const DATA: Record<string, Chapter[]> = {
 1. d4 f5 2. g3 Nf6 3. Bg2 e6 4. Nf3 d5 5. O-O Bd6 6. c4 c6 7. b3 {★ Fil a3'e gelecek.} Qe7 8. Ba3 {★ Siyahın en iyi filini değiştir.} Bxa3 9. Nxa3 O-O 10. Nc2 {At e3 veya b4 üzerinden iyi karelere gider. e5 karesi beyazın.}`,
     },
   ],
-  "Beyaz Açılış - d4 - London": [
+  "London Sistemi": [
     {
       title: "Londra — ...d5 kuruluşuna karşı",
       pgn: `{Londra sisteminde beyaz her rakibe karşı aynı yapıyı kurar: d4, Ff4, e3, c3.}
@@ -64,7 +64,7 @@ const DATA: Record<string, Chapter[]> = {
 1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 d6 6. h3 {★ Fil için h2'de kaçış yeri.} Nbd7 7. O-O Qe8 8. c4 {Vezir kanadında yer kazan.} e5 9. Bh2 {★ Fili koru: e5 piyonuna baskı sürer.}`,
     },
   ],
-  "Beyaz Açılış - d4 - Nimzo-Hint'e Karşı": [
+  "Nimzo-Hint'e Karşı": [
     {
       title: "Rubinstein sistemi (4.e3)",
       pgn: `{Siyah Fb4 ile c3'teki atı bağlar. Beyaz sakin e3 ile gelişmeye devam eder.}
@@ -76,7 +76,7 @@ const DATA: Record<string, Chapter[]> = {
 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 {★ Piyon yapısı bozulmasın.} O-O 5. a3 Bxc3+ 6. Qxc3 {Çift fil beyazda.} b6 7. Bg5 Bb7 8. f3 {★ e4 karesini al.} h6 9. Bh4 d5 10. e3 {Beyaz e4 ile merkezi açmaya hazırlanır.}`,
     },
   ],
-  "Beyaz Açılış - d4 - Seyrek Savunmalara Karşı": [
+  "1.d4: Seyrek Savunmalara Karşı": [
     {
       title: "Eski Hint'e karşı (1...d6)",
       pgn: `{Siyah d6, Ag4 ve e5 ile merkezde karşı oyun ister. Beyaz sakin kalır.}
@@ -88,7 +88,7 @@ const DATA: Record<string, Chapter[]> = {
 1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bf4 Qb4+ 5. Bd2 Qxb2 6. Nc3 {★ 6.Fc3?? oynarsan 6...Fb4 7.Vd2 Fxc3 8.Vxc3 Vc1 mat olur! At ile kapat.} Bb4 7. Rb1 {★ Veziri kovala.} Qa3 8. Rb3 Qa5 9. e4 {Beyaz bir piyon önde ve çok daha iyi gelişmiş.}`,
     },
   ],
-  "Beyaz Açılış - d4 - Vezir Gambiti": [
+  "Vezir Gambiti": [
     {
       title: "Vezir Gambiti Reddi — ortodoks savunma",
       pgn: `{2.c4 ile beyaz d5 piyonunu çeker. Siyah e6 ile merkezi tutar.}
@@ -100,7 +100,7 @@ const DATA: Record<string, Chapter[]> = {
 1. d4 d5 2. c4 dxc4 3. Nf3 Nf6 4. e3 {★ Fil c4'ü almaya hazır.} e6 5. Bxc4 {Piyon geri alındı.} c5 6. O-O a6 7. a4 {★ b5'i engelle.} Nc6 8. Qe2 cxd4 9. Rd1 Be7 10. exd4 O-O 11. Nc3 {Beyazın tek piyonu var ama taşları çok aktif.}`,
     },
   ],
-  "Beyaz Açılış - e4 - Açık Sicilya": [
+  "Sicilya'ya Karşı: Açık Sistem": [
     {
       title: "Najdorf'a karşı İngiliz saldırısı",
       pgn: `{Açık Sicilya'da beyaz d4 ile merkezi açar ve hızlı gelişmeyle saldırır.}
@@ -112,7 +112,7 @@ const DATA: Record<string, Chapter[]> = {
 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 6. Ndb5 {★ At d6'ya baskı yapar.} d6 7. Bg5 a6 8. Na3 b5 9. Bxf6 {★ d5'i savunan atı al.} gxf6 10. Nd5 {At d5'te çok güçlü. Siyahın piyon yapısı bozuldu.} f5`,
     },
   ],
-  "Beyaz Açılış - e4 - Alapin": [
+  "Sicilya'ya Karşı: Alapin (2.c3)": [
     {
       title: "Alapin — 2...Af6 hattı",
       pgn: `{2.c3 ile beyaz d4'ü piyonla destekler, Sicilya'nın keskin hatlarına girmez.}
@@ -124,7 +124,7 @@ const DATA: Record<string, Chapter[]> = {
 1. e4 c5 2. c3 d5 3. exd5 Qxd5 4. d4 {★ c3 olduğu için Ac3 ile vezir kovalanamaz, merkezi kur.} Nf6 5. Nf3 e6 6. Be2 Nc6 7. O-O cxd4 8. cxd4 Be7 9. Nc3 {★ Şimdi vezir kovalanıyor.} Qd6 10. Nb5 {At d6'daki veziri rahatsız ediyor.} Qd8 11. Bf4`,
     },
   ],
-  "Beyaz Açılış - e4 - Fil Açılışı": [
+  "Fil Açılışı": [
     {
       title: "Fil Açılışı — sakin kuruluş",
       pgn: `{2.Fc4 ile fil f7'ye bakar. Beyaz esnek kalır, atını sonra çıkarır.}
@@ -136,7 +136,7 @@ const DATA: Record<string, Chapter[]> = {
 1. e4 e5 2. Bc4 Nc6 3. Nf3 Nf6 4. d3 {★ Sağlam merkez.} Bc5 5. c3 {★ d4 hazırlığı.} d6 6. O-O O-O 7. Bb3 a6 8. Nbd2 Ba7 9. h3 {Ag4'ü engelle. Uzun bir manevra oyunu başlıyor.}`,
     },
   ],
-  "Beyaz Açılış - e4 - Fransız'a Karşı": [
+  "Fransız'a Karşı": [
     {
       title: "İlerleme varyantı — ana hat",
       pgn: `{3.e5 ile beyaz alan kazanır. Siyah c5 ile d4'e saldırır.}
@@ -148,7 +148,7 @@ const DATA: Record<string, Chapter[]> = {
 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Bd7 6. Be2 Nge7 7. Na3 {★ At c2'ye gelip d4'ü korur.} cxd4 8. cxd4 Nf5 9. Nc2 {★ d4 piyonu iki taşla korunuyor.}`,
     },
   ],
-  "Beyaz Açılış - e4 - İskandinav'a Karşı": [
+  "İskandinav'a Karşı": [
     {
       title: "2...Vxd5 — veziri kovala",
       pgn: `{Siyah veziri erken çıkarır. Beyaz gelişirken veziri kovalayıp zaman kazanır.}
@@ -160,7 +160,7 @@ const DATA: Record<string, Chapter[]> = {
 1. e4 d5 2. exd5 Nf6 3. d4 Nxd5 4. Nf3 g6 5. c4 {★ Atı kovala.} Nb6 6. Nc3 Bg7 7. h3 {Ag4'ü engelle.} O-O 8. Be3 {★ Güçlü merkez, rahat gelişme.}`,
     },
   ],
-  "Beyaz Açılış - e4 - İspanyol": [
+  "İspanyol Açılışı": [
     {
       title: "Kapalı İspanyol — ana hat",
       pgn: `{3.Fb5 ile beyaz e5'i savunan ata baskı yapar. En köklü açılışlardan biri.}
@@ -172,7 +172,7 @@ const DATA: Record<string, Chapter[]> = {
 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 {★ Değişim.} dxc6 5. O-O f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 9. Rxd1 {Vezirler gitti. Beyazın şah kanadı piyon çoğunluğu oyun sonunda avantaj.}`,
     },
   ],
-  "Beyaz Açılış - e4 - Seyrek Savunmalara Karşı": [
+  "1.e4: Seyrek Savunmalara Karşı": [
     {
       title: "Pirc'e karşı 150 saldırısı",
       pgn: `{Siyah fiyanko yapar. Beyaz Fe3, Vd2 ve Fh6 ile siyahın filini değiştirmeye çalışır.}
@@ -184,7 +184,7 @@ const DATA: Record<string, Chapter[]> = {
 1. e4 Nf6 2. e5 {★ Atı kovala.} Nd5 3. d4 d6 4. Nf3 Bg4 5. Be2 e6 6. O-O Be7 7. h3 Bh5 8. c4 {★ Atı tekrar kovala.} Nb6 9. Nc3 O-O 10. Be3 {Geniş merkez ve rahat gelişme.}`,
     },
   ],
-  "Beyaz Açılış - e4 - Viyana": [
+  "Viyana Açılışı": [
     {
       title: "Viyana Gambiti (3.f4)",
       pgn: `{2.Ac3 ile beyaz önce gelişir, sonra f4 ile saldırır.}
@@ -234,7 +234,7 @@ const DATA: Record<string, Chapter[]> = {
 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be2 e5 {★ Atı kovala, merkezde yer al.} 7. Nb3 Be7 8. O-O O-O 9. Be3 Be6 {★ d5 karesini kontrol et.}`,
     },
   ],
-  "Siyah Açılış - Af3 - Reti": [
+  "Reti'ye Karşı": [
     {
       title: "Reti'ye karşı Slav kuruluşu",
       pgn: `{1.Af3 esnek bir hamle. Siyah d5, Af6, c6 ve Fg4 ile sağlam kurulur.}
@@ -246,7 +246,7 @@ const DATA: Record<string, Chapter[]> = {
 1. Nf3 d5 2. c4 d4 {★ İlerle, beyazın atını rahatsız et.} 3. e3 Nc6 4. exd4 Nxd4 {★ At merkezde.} 5. Nxd4 Qxd4 6. Nc3 e5 7. d3 Bc5 {Siyah merkezde güçlü ve f2'ye baskı yapıyor.}`,
     },
   ],
-  "Siyah Açılış - c4 - İngiliz": [
+  "İngiliz'e Karşı": [
     {
       title: "Ters Sicilya (1...e5)",
       pgn: `{1...e5 ile siyah, Sicilya'yı bir tempo eksiğiyle ama rahat oynar.}
@@ -258,7 +258,7 @@ const DATA: Record<string, Chapter[]> = {
 1. c4 e5 2. g3 Nf6 3. Bg2 c6 {★ d5 hazırlığı.} 4. Nf3 e4 5. Nd4 d5 6. cxd5 Qb6 {★ d4'teki ata baskı.} 7. Nb3 cxd5 8. O-O Nc6 {Siyahın güçlü bir merkezi var.}`,
     },
   ],
-  "Siyah Açılış - c4 - Kirpi": [
+  "Kirpi Sistemi": [
     {
       title: "Kirpi kuruluşu — sabır",
       pgn: `{Kirpide siyah piyonları altıncı sırada tutar (a6, b6, d6, e6) ve doğru anı bekler.}
@@ -270,7 +270,7 @@ const DATA: Record<string, Chapter[]> = {
 1. c4 c5 2. Nc3 Nf6 3. g3 e6 4. Nf3 b6 5. Bg2 Bb7 6. O-O Be7 7. d4 cxd4 8. Qxd4 d6 {★ e5'i kontrol et.} 9. e4 a6 {★ b5 hazırlığı.} 10. Qe3 Nbd7`,
     },
   ],
-  "Siyah Açılış - d4 - Benoni-Benkö": [
+  "Benoni ve Benkö Gambiti": [
     {
       title: "Benkö Gambiti",
       pgn: `{Siyah bir piyon verir. Karşılığında a ve b hatları açılır, fiyanko fili uzun çaprazda güçlenir.}
@@ -282,7 +282,7 @@ const DATA: Record<string, Chapter[]> = {
 1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. Nf3 g6 {★ Fil g7'de çok güçlü.} 7. g3 Bg7 8. Bg2 O-O 9. O-O a6 10. a4 Re8 {★ e4'e baskı.} 11. Nd2 Nbd7`,
     },
   ],
-  "Siyah Açılış - d4 - Grünfeld": [
+  "Grünfeld Savunması": [
     {
       title: "Değişim varyantı",
       pgn: `{Grünfeld'de siyah beyaza büyük bir merkez verir, sonra o merkeze saldırır.}
@@ -294,7 +294,7 @@ const DATA: Record<string, Chapter[]> = {
 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. Qb3 dxc4 6. Qxc4 O-O 7. e4 a6 {★ b5 hazırlığı.} 8. Be2 b5 {★ Veziri kovala.} 9. Qb3 c5 {Siyah merkezi zorluyor.}`,
     },
   ],
-  "Siyah Açılış - d4 - Hollanda": [
+  "Hollanda Savunması": [
     {
       title: "Leningrad Hollanda",
       pgn: `{Siyah f5 ve fiyanko ile şah kanadında oyun arar.}
@@ -306,7 +306,7 @@ const DATA: Record<string, Chapter[]> = {
 1. d4 f5 2. e4 fxe4 {★ Piyonu al.} 3. Nc3 Nf6 4. Bg5 e6 5. Nxe4 Be7 6. Bxf6 Bxf6 7. Nf3 O-O 8. Bd3 d5 {★ Merkezi kur.} 9. Ng3 c5`,
     },
   ],
-  "Siyah Açılış - d4 - Kral Hint": [
+  "Kral Hint Savunması": [
     {
       title: "Klasik varyant — şah kanadı saldırısı",
       pgn: `{Kral Hint'te siyah beyaza merkezi bırakır, sonra f5 ile şah kanadında saldırır.}
@@ -318,7 +318,7 @@ const DATA: Record<string, Chapter[]> = {
 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 c5 {★ Merkezi zorla.} 7. dxc5 dxc5 8. Qxd8 Rxd8 9. Bxc5 Nc6 {★ Siyah piyon karşılığı hızlı gelişme kazandı.}`,
     },
   ],
-  "Siyah Açılış - d4 - Saf Slav": [
+  "Slav Savunması": [
     {
       title: "Ana hat — 4...dxc4 ve Ff5",
       pgn: `{Slav'da siyah d5'i c6 ile korur ve beyaz kareli fili zincirin dışına çıkarır.}
@@ -330,7 +330,7 @@ const DATA: Record<string, Chapter[]> = {
 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Bf4 Nc6 {★ d4'e baskı.} 6. e3 Bf5 {★ Simetri: fil aktif.} 7. Nf3 e6`,
     },
   ],
-  "Siyah Açılış - d4 - Vezir Gambiti Kabulü": [
+  "Vezir Gambiti Kabulü": [
     {
       title: "Klasik varyant",
       pgn: `{Siyah c4 piyonunu alır ama tutmaya çalışmaz; zamanı gelişmeye ve c5'e harcar.}
@@ -342,7 +342,7 @@ const DATA: Record<string, Chapter[]> = {
 1. d4 d5 2. c4 dxc4 3. e4 e5 {★ Merkeze karşı vuruş.} 4. Nf3 exd4 5. Bxc4 Nc6 6. O-O Be6 {★ Fil değişimi teklif et.} 7. Bxe6 fxe6 8. Qb3 Qd7 9. Qxb7 Rb8 10. Qa6 Nf6 {Siyah piyon karşılığı hızlı gelişti.}`,
     },
   ],
-  "Siyah Açılış - d4 - Vezir Gambiti Reddi": [
+  "Vezir Gambiti Reddi": [
     {
       title: "Tartakower varyantı",
       pgn: `{Siyah d5'i e6 ile korur ve beyaz kareli fili b7'ye fiyanko yapar.}
@@ -354,7 +354,7 @@ const DATA: Record<string, Chapter[]> = {
 1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 c6 {★ d5 sağlam.} 6. Qc2 Be7 7. e3 Nbd7 8. Bd3 O-O 9. Nge2 Re8 {★ e4 karesini kontrol et.}`,
     },
   ],
-  "Siyah Açılış - d4 - Yarı-Slav Üçgeni": [
+  "Yarı-Slav ve Üçgen": [
     {
       title: "Meran varyantı",
       pgn: `{Yarı-Slav'da siyah c6, d5 ve e6 üçgenini kurar; sonra dxc4 ve b5 ile vezir kanadında genişler.}
@@ -366,7 +366,7 @@ const DATA: Record<string, Chapter[]> = {
 1. d4 d5 2. c4 e6 3. Nc3 c6 4. Nf3 dxc4 {★ Piyonu al.} 5. a4 Bb4 6. e3 b5 {★ Piyonu tut.} 7. Bd2 a5 8. axb5 Bxc3 9. Bxc3 cxb5 10. b3 Bb7 {Siyahın vezir kanadında iki geçer piyonu olabilir.}`,
     },
   ],
-  "Siyah Açılış - Diğer - Seyrek İlk Hamleler": [
+  "Seyrek İlk Hamlelere Karşı": [
     {
       title: "1.b3'e karşı (Larsen)",
       pgn: `{Beyaz fili b2'ye fiyanko yapar. Siyah merkezi piyonlarla alır.}
@@ -378,7 +378,7 @@ const DATA: Record<string, Chapter[]> = {
 1. f4 d5 {★ Merkez.} 2. Nf3 Nf6 3. e3 g6 4. Be2 Bg7 5. O-O O-O 6. d3 c5 {★ Vezir kanadında yer kazan.} 7. Qe1 Nc6`,
     },
   ],
-  "Siyah Açılış - e4 - Açık Oyun": [
+  "1.e4 e5: Açık Oyunlar": [
     {
       title: "İtalyan'a karşı sağlam kuruluş",
       pgn: `{1...e5 ile siyah merkezi paylaşır. İtalyan'a karşı aynı sakin yapıyı kurar.}
@@ -390,7 +390,7 @@ const DATA: Record<string, Chapter[]> = {
 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6 {★ e4'e saldır.} 5. Nxc6 bxc6 6. e5 Qe7 {★ Atı bağla.} 7. Qe2 Nd5 8. c4 Ba6 {c4 piyonu bağlandı, siyah aktif.}`,
     },
   ],
-  "Siyah Açılış - e4 - Alapin": [
+  "Alapin'e Karşı (2.c3)": [
     {
       title: "2...d5 — vezirle al",
       pgn: `{c3 oynandığı için beyaz Ac3 ile veziri kovalayamaz. Siyah d5 ile hemen eşitler.}
@@ -402,7 +402,7 @@ const DATA: Record<string, Chapter[]> = {
 1. e4 c5 2. c3 Nf6 {★ e4'e saldır.} 3. e5 Nd5 4. d4 cxd4 5. Nf3 e6 6. cxd4 d6 {★ e5 piyonuna baskı.} 7. Bc4 Nc6 8. O-O Be7 9. Qe2 O-O`,
     },
   ],
-  "Siyah Açılış - e4 - Anti-Sicilya": [
+  "Anti-Sicilya Sistemlerine Karşı": [
     {
       title: "Rossolimo'ya karşı (3.Fb5)",
       pgn: `{Beyaz Açık Sicilya'ya girmek istemez. Siyah fiyanko ile esnek kalır.}
@@ -414,7 +414,7 @@ const DATA: Record<string, Chapter[]> = {
 1. e4 c5 2. Nc3 Nc6 3. f4 g6 4. Nf3 Bg7 5. Bc4 e6 {★ c4 filinin çaprazını kapat.} 6. O-O Nge7 7. d3 d5 {★ Merkezde karşı vuruş.} 8. Bb3 O-O`,
     },
   ],
-  "Siyah Açılış - e4 - Ejderha": [
+  "Sicilya: Ejderha": [
     {
       title: "Yugoslav saldırısına karşı",
       pgn: `{Ejderhada siyahın fili g7'den uzun çaprazı kontrol eder. Şahlar ters kanatlarda, hız önemli.}
@@ -426,7 +426,7 @@ const DATA: Record<string, Chapter[]> = {
 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be2 Bg7 7. O-O O-O 8. Be3 Nc6 9. Nb3 Be6 {★ d5 hazırlığı.} 10. f4 Na5 {★ At c4'e gelecek.}`,
     },
   ],
-  "Siyah Açılış - e4 - Fransız": [
+  "Fransız Savunması": [
     {
       title: "İlerleme varyantına karşı",
       pgn: `{Fransız'da siyah e6 ve d5 ile sağlam kurulur, sonra c5 ile beyazın piyon zincirine saldırır.}
@@ -438,7 +438,7 @@ const DATA: Record<string, Chapter[]> = {
 1. e4 e6 2. d4 d5 3. Nd2 c5 {★ Merkezi aç.} 4. exd5 Qxd5 5. Ngf3 cxd4 6. Bc4 Qd6 7. O-O Nf6 8. Nb3 Nc6 9. Nbxd4 Nxd4 10. Nxd4 a6 {★ b5 hazırlığı. Siyahın yapısı sağlam.}`,
     },
   ],
-  "Siyah Açılış - e4 - Fransız Winawer": [
+  "Fransız: Winawer": [
     {
       title: "Zehirli piyon (7.Vg4)",
       pgn: `{Winawer'de siyah Fb4 ile atı bağlar. Keskin ve çift taraflı bir açılış.}
@@ -450,7 +450,7 @@ const DATA: Record<string, Chapter[]> = {
 1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 c5 5. a3 Bxc3+ 6. bxc3 Ne7 7. Nf3 Qa5 {★ c3'e baskı.} 8. Bd2 Nbc6 9. a4 Bd7 10. Be2 c4 {★ Vezir kanadını kilitle.}`,
     },
   ],
-  "Siyah Açılış - e4 - Hızlandırılmış Ejderha": [
+  "Sicilya: Hızlandırılmış Ejderha": [
     {
       title: "Maroczy bağına karşı",
       pgn: `{Siyah d6 oynamadan fiyanko yapar. Beyaz c4 ile Maroczy bağını kurarsa siyah sabırla oynar.}
@@ -462,7 +462,7 @@ const DATA: Record<string, Chapter[]> = {
 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. Bc4 Qa5 {★ Vezir aktif, c3 bağlandı.} 8. O-O O-O 9. Bb3 d6 10. h3 Bd7`,
     },
   ],
-  "Siyah Açılış - e4 - İskandinav": [
+  "İskandinav Savunması": [
     {
       title: "3...Va5 ana hat",
       pgn: `{İskandinav'da siyah hemen d5 ile e4'e saldırır; vezir erken çıkar ama a5'te güvendedir.}
@@ -502,7 +502,8 @@ async function main() {
   let added = 0, skipped = 0, failed = 0;
   for (const [name, chapters] of Object.entries(DATA)) {
     const openings = await prisma.opening.findMany({
-      where: { name, ...(clubId ? { clubId } : {}) },
+      // Temel seviye (ve "Örnek:" açılışları); Turnuva/Uzman aynı adları kullanır, onlara seed-level-openings bakar
+      where: { name, ...(name.startsWith("Örnek:") ? {} : { level: OpeningLevel.BASIC }), ...(clubId ? { clubId } : {}) },
       select: { id: true, color: true, _count: { select: { chapters: true } } },
     });
     for (const o of openings) {

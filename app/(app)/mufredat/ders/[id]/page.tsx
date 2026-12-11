@@ -37,7 +37,7 @@ async function CourseLesson({ params, searchParams }: { params: Params; searchPa
   const [steps, groups] = await Promise.all([
     prisma.courseStep.findMany({ where: { courseLessonId: id }, orderBy: { order: "asc" } }),
     // 18.1 ödev verilebilecek sınıflar: eğitmen kendi sınıfları, yönetici hepsi
-    (await getClubDb()).group.findMany({ where: v.role === Role.ADMIN ? {} : { coachId: v.userId }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    (await getClubDb()).group.findMany({ where: { isActive: true, ...(v.role === Role.ADMIN ? {} : { coachId: v.userId }) }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
   const editing = adim ? steps.find((s) => s.id === adim) : undefined;
   const self = `/mufredat/ders/${id}`;

@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { getClubDb, getCurrentUser, requireRole } from "@/lib/auth";
 import { Role } from "@/lib/constants";
 import { canManage, findGroup } from "@/lib/groups";
+import { groupCourses } from "@/lib/group-courses";
 import { daysAgo, formatDate, formatTime } from "@/lib/time";
 import { ActionForm } from "../../action-form";
 import { Empty, Field, Loading, PageTitle, Section, dangerButtonClass, inputClass, secondaryButtonClass } from "../../ui";
@@ -14,6 +15,7 @@ import {
   deleteGroupAction,
   moveStudentAction,
   removeStudentAction,
+  setGroupCoursesAction,
   updateGroupAction,
 } from "../actions";
 
@@ -41,7 +43,7 @@ async function GroupDetail({ params }: { params: Params }) {
   const isAdmin = club.role === Role.ADMIN;
   const db = await getClubDb();
 
-  const [members, students, otherGroups, coaches, lessons] = await Promise.all([
+  const [members, students, otherGroups, coaches, lessons, courses, allCourses] = await Promise.all([
     db.clubMember.findMany({
       where: { role: Role.STUDENT, user: { memberships: { some: { groupId } } } },
       select: { isActive: true, rating: true, user: { select: { id: true, name: true } } },
@@ -53,7 +55,7 @@ async function GroupDetail({ params }: { params: Params }) {
       orderBy: { user: { name: "asc" } },
     }),
     db.group.findMany({
-      where: { id: { not: groupId }, ...(isAdmin ? {} : { coachId: me.id }) },
+      where: { id: { not: groupId }, isActive: true, ...(isAdmin ? {} : { coachId: me.id }) },
       select: { id: true, name: true },
       orderBy: { name: "asc" },
     }),
@@ -69,14 +71,23 @@ async function GroupDetail({ params }: { params: Params }) {
       take: 6,
       select: { id: true, startsAt: true, topic: true },
     }),
+    groupCourses(club.clubId, groupId),
+    isAdmin ? db.course.findMany({ select: { id: true, title: true }, orderBy: [{ order: "asc" }, { createdAt: "asc" }] }) : [],
   ]);
+  const primary = courses.find((c) => c.isPrimary) ?? courses[0];
+  const full = group.capacity !== null && members.length >= group.capacity;
   const coach = group.coachId ? coaches.find((c) => c.user.id === group.coachId)?.user.name : null;
 
   return (
     <>
       <PageTitle
         title={group.name}
-        sub={[group.level, isAdmin ? coach ?? (group.coachId ? "" : "Eğitmen yok") : null].filter(Boolean).join(" · ")}
+        sub={[
+          group.isActive ? null : "Pasif sınıf",
+          group.level,
+          isAdmin ? coach ?? (group.coachId ? "" : "Eğitmen yok") : null,
+          primary ? `📚 ${primary.course.title}${courses.length > 1 ? ` +${courses.length - 1}` : ""}` : null,
+        ].filter(Boolean).join(" · ")}
         back={["/siniflar", "Sınıflar"]}
         action={
           <Link href={`/yoklama/rapor?sinif=${group.id}`} className={secondaryButtonClass}>
@@ -85,7 +96,7 @@ async function GroupDetail({ params }: { params: Params }) {
         }
       />
 
-      <Section title={`Öğrenciler (${members.length})`}>
+      <Section title={`Öğrenciler (${members.length}${group.capacity !== null ? ` / ${group.capacity}` : ""})`} hint={full ? "Sınıf dolu: yeni öğrenci eklemek için kapasiteyi artır." : undefined}>
         {members.length === 0 ? (
           <Empty>Sınıfta öğrenci yok.</Empty>
         ) : (
@@ -110,7 +121,7 @@ async function GroupDetail({ params }: { params: Params }) {
             ))}
           </ul>
         )}
-        {students.length > 0 && (
+        {students.length > 0 && !full && (
           <ActionForm action={addStudentAction.bind(null, group.id)} submitLabel="Ekle" className="mt-4 flex flex-wrap items-end gap-3" buttonClassName={secondaryButtonClass}>
             <Field label="Öğrenci ekle">
               <select name="userId" defaultValue="" className={`${inputClass} w-64`}>
@@ -141,6 +152,31 @@ async function GroupDetail({ params }: { params: Params }) {
 
       {isAdmin && (
         <>
+          <Section title="Müfredatlar" hint="Sınıfta işlenecek müfredatlar. ★ ana müfredat: ders ilerlemesi ve sıradaki konu buna göre gösterilir.">
+            {allCourses.length === 0 ? (
+              <Empty>Önce <Link href="/mufredat" className="underline">Müfredat</Link> sayfasından müfredat oluştur.</Empty>
+            ) : (
+              <ActionForm action={setGroupCoursesAction.bind(null, group.id)} submitLabel="Müfredatları kaydet" className="flex flex-col gap-3" buttonClassName={secondaryButtonClass}>
+                <ul className="flex flex-col gap-1.5 text-sm">
+                  {allCourses.map((c) => {
+                    const link = courses.find((x) => x.courseId === c.id);
+                    return (
+                      <li key={c.id} className="flex flex-wrap items-center gap-3">
+                        <label className="flex min-w-56 items-center gap-2">
+                          <input type="checkbox" name="courseId" value={c.id} defaultChecked={!!link} className="size-4" />
+                          {c.title}
+                        </label>
+                        <label className="flex items-center gap-1.5 text-xs text-zinc-500">
+                          <input type="radio" name="primaryId" value={c.id} defaultChecked={!!link?.isPrimary} />
+                          ★ ana müfredat
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </ActionForm>
+            )}
+          </Section>
           <Section title="Sınıfı düzenle">
             <ActionForm action={updateGroupAction.bind(null, group.id)} submitLabel="Kaydet" className="grid gap-4 sm:grid-cols-2">
               <GroupFields coaches={coaches.map((c) => c.user)} value={group} />

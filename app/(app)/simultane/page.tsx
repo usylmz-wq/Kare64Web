@@ -64,7 +64,7 @@ async function Simuls({ searchParams }: { searchParams: Search }) {
       orderBy: { createdAt: "desc" },
       take: 30,
     }),
-    db.group.findMany({ where: v.role === Role.ADMIN ? {} : { coachId: v.userId }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    db.group.findMany({ where: { isActive: true, ...(v.role === Role.ADMIN ? {} : { coachId: v.userId }) }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
   const selected = groups.find((g) => g.id === sinif) ?? groups[0];
   const students = selected

@@ -1,15 +1,14 @@
-// scripts/master-openings-data.ts — 22.3 Usta Hazırlık: repertuvarın bittiği yerden başlayan yapı dersleri.
+// scripts/master-openings-data.ts — 22.3 Uzman seviyesi: açılıştan orta oyuna geçiş, yapı ve planlar.
 // Her açılış: öğrencinin rengi, kısa açıklama, iki anlatımlı bölüm.
 // PGN: İngilizce SAN, {Türkçe açıklama}. "★" ile başlayan açıklama → öğrencinin hamlesiyse yıldızlı hamle.
 
 export type MasterChapter = { title: string; pgn: string };
-export type MasterOpening = { name: string; color: "w" | "b"; description: string; chapters: MasterChapter[] };
+export type SeedOpening = { name: string; color: "w" | "b"; description: string; chapters: MasterChapter[] };
 
-const U = "Usta Hazırlık - ";
 
-export const MASTER_OPENINGS: MasterOpening[] = [
+export const MASTER_OPENINGS: SeedOpening[] = [
   {
-    name: `${U}Af3 - Reti Yapısı`, color: "b", description: "Reti'ye karşı merkezi tut, fiyankoyu kapat.",
+    name: "Reti'ye Karşı", color: "b", description: "Reti'ye karşı merkezi tut, fiyankoyu kapat.",
     chapters: [
       { title: "d5-c6 sağlam kurulum", pgn: `{Reti'de beyaz merkezi uzaktan, fiyanko filiyle baskılar. Siyahın en sağlam cevabı d5-c6 üçgenidir: g2 filinin çapraz yolu kapanır, fil Ff5 ile zincirin dışına çıkar.}
 1. Nf3 d5 2. c4 c6 {★ Slav üçgeni: d5 piyonu sağlam.} 3. g3 Nf6 4. Bg2 Bf5 {★ Fil zincirin dışına, e6'dan önce.} 5. O-O e6 6. d3 Be7 7. Nc3 O-O 8. Nd4 Bg6 {Filin değişmesine izin verme; g6'da hem güvende hem e4'ü gözetliyor.} 9. e4 dxe4 10. dxe4 e5 {★ Merkezde eşit pay: beyazın atı geri gitmek zorunda.} 11. Nf3 Nbd7 12. b3 Qc7 {Plan: Kale d8'e, Ac5 ve a5 ile vezir kanadında alan. Yapı simetrik ama siyahın taşları daha uyumlu.}` },
@@ -18,7 +17,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}c3 - Alapin Yapısı`, color: "b", description: "Alapin'de izole piyona karşı abluka planı.",
+    name: "Alapin'e Karşı (2.c3)", color: "b", description: "Alapin'de izole piyona karşı abluka planı.",
     chapters: [
       { title: "2...Af6: izole piyona karşı", pgn: `{Alapin'in sık doğurduğu yapı: beyazın d4'te izole piyonu. Siyahın planı d5 karesini ablukaya almak, taşları değişip sonoyunda zayıf piyonu almaktır.}
 1. e4 c5 2. c3 Nf6 {★ e4'e hemen baskı.} 3. e5 Nd5 4. d4 cxd4 5. Nf3 Nc6 6. cxd4 d6 {★ e5'i hedef al.} 7. Bc4 Nb6 8. Bb5 dxe5 9. Nxe5 Bd7 10. Nxd7 Qxd7 11. O-O e6 {★ d5 karesi siyahın.} 12. Nc3 Be7 {Plan: O-O, Kfd8, Ad5 ile ablukaya al, taş değişimleri izole piyonu zayıflatır.}` },
@@ -27,7 +26,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}c4 - İngiliz (Beyaz) Yapısı`, color: "w", description: "Ters Sicilya: fiyanko + vezir kanadı açılımı.",
+    name: "İngiliz Açılışı", color: "w", description: "Ters Sicilya: fiyanko + vezir kanadı açılımı.",
     chapters: [
       { title: "Ters Sicilya: b4 açılımı", pgn: `{1.c4 e5'te beyaz Sicilya'yı bir tempo fazlasıyla oynar. Yapının anahtarı: g2 fili büyük çaprazda, oyun vezir kanadında b4-b5 ile açılır.}
 1. c4 e5 2. Nc3 Nf6 3. g3 {★ Fiyanko: büyük çapraz.} d5 4. cxd5 Nxd5 5. Bg2 Nb6 6. Nf3 Nc6 7. O-O Be7 8. d3 O-O 9. a3 {★ b4 için hazırlık.} Be6 10. b4 {★ Vezir kanadında alan.} f6 11. Rb1 {★ Kale açılacak b hattının arkasında. Plan: b5 ile Ac6'yı kovala, e4 karesini zayıflat.}` },
@@ -36,7 +35,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}c4 - İngiliz Yapısı`, color: "b", description: "İngiliz'e karşı Ters Ejderha ve simetrik kurulum.",
+    name: "İngiliz'e Karşı", color: "b", description: "İngiliz'e karşı Ters Ejderha ve simetrik kurulum.",
     chapters: [
       { title: "Ters Ejderha", pgn: `{Siyah 1...e5 ile Ejderha'nın tersini kurar. Beyaz b4-b5 ile vezir kanadında oynarken siyah Ad4 ve şah kanadında f5 ile karşılık verir.}
 1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. g3 d5 {★ Merkezi aç.} 5. cxd5 Nxd5 6. Bg2 Nb6 {★ At b6'da c4'ü ve d5'i gözetler.} 7. O-O Be7 8. d3 O-O 9. a3 Be6 10. b4 a5 {★ b4'ü sorgula: beyazın açılımı yavaşlar.} 11. b5 Nd4 {★ Ad4: merkezde güçlü at. Plan: f6, c6 ile merkezi tut.}` },
@@ -45,7 +44,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}c4 - Kirpi Yapısı`, color: "b", description: "Kirpi: altıncı sırada bekle, ...b5 ve ...d5 ile patla.",
+    name: "Kirpi Sistemi", color: "b", description: "Kirpi: altıncı sırada bekle, ...b5 ve ...d5 ile patla.",
     chapters: [
       { title: "Kirpi kurulumu", pgn: `{Kirpi yapısında siyahın piyonları a6-b6-d6-e6'dadır. Siyah az alan alır ama yapı sağlamdır; doğru anda b5 veya d5 ile patlar.}
 1. c4 c5 2. Nf3 Nf6 3. Nc3 e6 4. g3 b6 {★ Fil b7'ye.} 5. Bg2 Bb7 6. O-O Be7 7. d4 cxd4 8. Qxd4 d6 {★ Kirpinin dikenleri: d6-e6.} 9. Rd1 a6 {★ b5 için hazırlık, Ab5'i engeller.} 10. b3 Nbd7 11. e4 Qc7 12. Bb2 O-O {Yapı kuruldu. Beyaz alan avantajında; siyah sabırla bekler.}` },
@@ -54,7 +53,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}c5 - Anti-Sicilya Yapısı`, color: "b", description: "Grand Prix ve Kapalı Sicilya'ya karşı planlar.",
+    name: "Anti-Sicilya Sistemlerine Karşı", color: "b", description: "Grand Prix ve Kapalı Sicilya'ya karşı planlar.",
     chapters: [
       { title: "Grand Prix'ye karşı", pgn: `{Beyaz f4 ile şah kanadından saldırır. Siyahın cevabı: fiyanko, Ad4 ile merkez ve vezir kanadında karşı oyun.}
 1. e4 c5 2. Nc3 Nc6 3. f4 g6 {★ Fiyanko: e5 karesini kontrol et.} 4. Nf3 Bg7 5. Bb5 Nd4 {★ At d4'te: beyazın atını değişmeye zorla.} 6. O-O a6 7. Bd3 d6 8. Nxd4 cxd4 {★ c hattı açılır, d4 piyonu atı kovalar.} 9. Ne2 Nf6 10. c3 O-O {Plan: Vb6+, Fg4 veya e5 ile merkezi kilitleyip vezir kanadında oyna.}` },
@@ -63,7 +62,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}d4 - Benoni Yapısı`, color: "w", description: "Benoni'de merkez çoğunluğu: e5 kırılması.",
+    name: "Benoni'ye Karşı", color: "w", description: "Benoni'de merkez çoğunluğu: e5 kırılması.",
     chapters: [
       { title: "Klasik: e5 kırılması", pgn: `{Benoni yapısında beyazın merkezde, siyahın vezir kanadında çoğunluğu vardır. Beyazın ana planı e4-e5 ile merkezi açmaktır.}
 1. d4 Nf6 2. c4 c5 3. d5 {★ Alan: d5 piyonu siyahı sıkıştırır.} e6 4. Nc3 exd5 5. cxd5 d6 6. e4 {★ Merkez çoğunluğu.} g6 7. Nf3 Bg7 8. Be2 O-O 9. O-O Re8 10. Nd2 {★ At c4'e: d6 zayıflığına baskı ve e5'i destekler.} Na6 11. f3 Nc7 12. a4 {★ b5'i engelle.} b6 13. Nc4 {Plan: Ff4, Ve1-g3 ve doğru anda e5. Siyahın b5'i durduruldu.}` },
@@ -72,7 +71,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}d4 - Carlsbad Yapısı`, color: "w", description: "Carlsbad: azınlık saldırısı ya da merkez planı.",
+    name: "Carlsbad Yapısı", color: "w", description: "Carlsbad: azınlık saldırısı ya da merkez planı.",
     chapters: [
       { title: "Azınlık saldırısı", pgn: `{Carlsbad yapısı Vezir Gambiti değişme varyantından doğar: beyaz d4-e3, siyah c6-d5. Beyazın ünlü planı az piyonla saldırmaktır: b4-b5 ile c6 piyonunu zayıflat.}
 1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 {★ Yapıyı belirle.} exd5 5. Bg5 c6 6. e3 Be7 7. Bd3 Nbd7 8. Qc2 O-O 9. Nf3 Re8 10. O-O Nf8 11. Rab1 {★ Azınlık saldırısı başlıyor.} a5 12. a3 Ne4 13. Bxe7 Qxe7 14. b4 {★ b5 ile c6'ya saldırı.} axb4 15. axb4 {Plan: b5, bxc6 ile siyahta geri kalmış c6 ya da izole d5 piyonu kalır.}` },
@@ -81,7 +80,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}d4 - Fianchetto Yapısı`, color: "w", description: "Kral Hint'e karşı fiyanko: sağlam merkez, uzun vadeli baskı.",
+    name: "Kral Hint'e Karşı Fiyanko", color: "w", description: "Kral Hint'e karşı fiyanko: sağlam merkez, uzun vadeli baskı.",
     chapters: [
       { title: "Klasik merkez: e4 ile", pgn: `{Fiyanko kurulumunda beyazın şahı çok güvenlidir. Siyah e5 ile merkezde oynar; beyaz d4'ü korur ya da exd4 sonrası merkezdeki atıyla avantaj arar.}
 1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 4. g3 {★ Fiyanko: siyahın filiyle karşı karşıya.} O-O 5. Bg2 d6 6. O-O Nbd7 7. Nc3 e5 8. e4 {★ Merkezde alan.} c6 9. h3 {★ Ag4'ü engeller.} Qb6 10. Re1 exd4 11. Nxd4 Re8 12. Rb1 {Plan: Fe3, Vc2; d6 piyonu siyahın zayıf noktası.}` },
@@ -90,7 +89,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}d4 - Hollanda Yapısı`, color: "w", description: "Hollanda'ya karşı e4 kırılması ve kara karelerde oyun.",
+    name: "Hollanda'ya Karşı", color: "w", description: "Hollanda'ya karşı e4 kırılması ve kara karelerde oyun.",
     chapters: [
       { title: "Leningrad'a karşı", pgn: `{Leningrad Hollanda'da siyah f5-g6 kurar. Beyazın anahtar fikri: d5 ile alan, e4 ile f5 piyonunu sorgulamak.}
 1. d4 f5 2. g3 {★ Fiyanko: siyahın e4 planını zorlaştırır.} Nf6 3. Bg2 g6 4. Nf3 Bg7 5. O-O O-O 6. c4 d6 7. Nc3 Qe8 8. d5 {★ e6 ve c6 karelerini al.} a5 9. Nd4 {★ At e6'yı gözetler.} Na6 10. e4 {★ f5'i sorgula.} fxe4 11. Nxe4 Nxe4 12. Bxe4 {Plan: Ae6 veya Fg2; e6 karesi siyahın zayıflığı.}` },
@@ -99,7 +98,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}d4 - London Yapısı`, color: "w", description: "London: e5 karesi, şah kanadı saldırısı.",
+    name: "London Sistemi", color: "w", description: "London: e5 karesi, şah kanadı saldırısı.",
     chapters: [
       { title: "Klasik kurulum ve Ae5", pgn: `{London'da beyaz d4-e3-c3 üçgeni ve Ff4 ile kurulur. Plan: Ae5, f4 ile şah kanadında saldırı.}
 1. d4 d5 2. Bf4 {★ Fil zincirin dışında.} Nf6 3. e3 e6 4. Nf3 c5 5. c3 {★ d4'ü sağlamlaştır.} Nc6 6. Nbd2 Bd6 7. Bg3 {★ Fil değişimini kabul et: h hattı açılabilir.} O-O 8. Bd3 b6 9. Ne5 {★ Merkezde güçlü at.} Bb7 10. f4 Ne7 11. Qf3 {Plan: g4-g5, Vh3; kaleler f hattına. Ae5'i kaldırmak zor.}` },
@@ -108,7 +107,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}d4 - Nimzo Yapısı`, color: "w", description: "Nimzo-Hint: çift fil karşılığında katlı c piyonları.",
+    name: "Nimzo-Hint'e Karşı", color: "w", description: "Nimzo-Hint: çift fil karşılığında katlı c piyonları.",
     chapters: [
       { title: "Rubinstein 4.e3", pgn: `{Nimzo'da siyah Fxc3 ile beyaza katlı piyon verir, karşılığında beyaz çift fil alır. Rubinstein sisteminde beyaz merkezi sağlam tutar, sonra e4 ile filleri açar.}
 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. e3 {★ Sağlam merkez.} O-O 5. Bd3 d5 6. Nf3 c5 7. O-O Nc6 8. a3 {★ Fili sorgula: çift fil kazan.} Bxc3 9. bxc3 dxc4 10. Bxc4 Qc7 11. Bd3 e5 12. Qc2 {★ e4 hazırlığı. Plan: e4, Fb2; çift fil açık pozisyonda güçlenir.}` },
@@ -117,7 +116,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}d4 - Vezir Gambiti Kabulü Yapısı`, color: "b", description: "VGK: izole piyona karşı abluka ve vezir kanadı çoğunluğu.",
+    name: "Vezir Gambiti Kabulü", color: "b", description: "VGK: izole piyona karşı abluka ve vezir kanadı çoğunluğu.",
     chapters: [
       { title: "Klasik: ...c5 ve ...b5", pgn: `{Vezir Gambiti Kabulü'nde siyah merkezi bırakır, sonra c5 ile vurur. Beyazda çoğunlukla izole d4 piyonu oluşur; siyah vezir kanadında b5 ile alan alır.}
 1. d4 d5 2. c4 dxc4 3. Nf3 Nf6 4. e3 e6 5. Bxc4 c5 {★ Merkeze vur.} 6. O-O a6 {★ b5 hazırlığı.} 7. Qe2 b5 8. Bb3 Bb7 {★ Büyük çapraz.} 9. Rd1 Nbd7 10. Nc3 Qc7 11. e4 cxd4 12. Nxd4 Bc5 {Plan: O-O, Kfd8; Fb7 e4'e baskı. Beyazın e5 hamlesine hazır ol.}` },
@@ -126,7 +125,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}d4 - Vezir Gambiti Reddi Yapısı`, color: "b", description: "VGR: Tartakower'de asılı piyonlar, Lasker'de sadeleşme.",
+    name: "Vezir Gambiti Reddi", color: "b", description: "VGR: Tartakower'de asılı piyonlar, Lasker'de sadeleşme.",
     chapters: [
       { title: "Tartakower: asılı piyonlar", pgn: `{Tartakower'de siyah b6-Fb7 kurar. Değişimlerden sonra c5-d5'te "asılı piyonlar" oluşur: aktif ama hedef olabilir. Siyah onları dinamik kullanmalıdır.}
 1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 h6 7. Bh4 b6 {★ Tartakower.} 8. cxd5 Nxd5 9. Bxe7 Qxe7 10. Nxd5 exd5 11. Rc1 Be6 12. Qa4 c5 {★ Asılı piyonlar: c5-d5.} 13. Qa3 Rc8 {★ c5'i koru. Plan: Ad7, c4 veya d4 ile ilerleme; piyonları sabit bırakma.}` },
@@ -135,7 +134,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}d4 - Yarı-Slav Yapısı`, color: "b", description: "Yarı-Slav: Meran ve Moskova planları.",
+    name: "Yarı-Slav ve Üçgen", color: "b", description: "Yarı-Slav: Meran ve Moskova planları.",
     chapters: [
       { title: "Meran: ...b5 ve ...c5", pgn: `{Meran'da siyah c4'ü alır, b5 ile zaman kazanır, sonra c5 ile merkezi vurur. Fil b7'de büyük çaprazda güçlüdür.}
 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. e3 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 {★ Tempoyla genişle.} 8. Bd3 Bb7 9. O-O a6 10. e4 c5 {★ Merkeze vur.} 11. d5 Qc7 {Plan: c4 veya Fd6, O-O; d5 piyonu ileride ama siyahın vezir kanadı çoğunluğu güçlü.}` },
@@ -144,7 +143,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - 1.e4-d5'e Karşı (Beyaz) Yapısı`, color: "w", description: "İskandinav'a karşı gelişme üstünlüğü.",
+    name: "İskandinav'a Karşı", color: "w", description: "İskandinav'a karşı gelişme üstünlüğü.",
     chapters: [
       { title: "3...Va5: gelişme üstünlüğü", pgn: `{İskandinav'da siyah vezirini erken çıkarır. Beyazın planı hızlı gelişip veziri kovalamak ve merkezde d4 ile alan tutmaktır.}
 1. e4 d5 2. exd5 Qxd5 3. Nc3 {★ Tempo kazan.} Qa5 4. d4 Nf6 5. Nf3 c6 6. Bc4 Bf5 7. Bd2 {★ Ad5 tehdidi: vezir açığa çıkar.} e6 8. Nd5 Qd8 9. Nxf6+ Qxf6 10. Qe2 Nd7 11. O-O-O {★ Uzun rok: d hattında baskı. Plan: d5 kırılması, g4 ile şah kanadı.}` },
@@ -153,7 +152,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Açık Oyun Yapısı`, color: "b", description: "1.e4 e5: Giuoco Pianissimo ve Berlin yapıları.",
+    name: "1.e4 e5: Açık Oyunlar", color: "b", description: "1.e4 e5: Giuoco Pianissimo ve Berlin yapıları.",
     chapters: [
       { title: "Giuoco Pianissimo", pgn: `{Yavaş İtalyan'da iki taraf da sağlam kurulur. Siyahın planı: Fa7 ile fili koru, doğru anda d5 ile merkezi aç.}
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O a6 {★ Fil için kaçış yolu.} 7. a4 Ba7 {★ Fil a7'de güvende.} 8. Re1 O-O 9. h3 h6 {★ Fg5 iğnesini engelle.} 10. Nbd2 Re8 11. b4 Be6 {★ c4 filini değiş. Plan: Ae7-g6, d5.}` },
@@ -162,7 +161,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Açık Sicilya (Beyaz) Yapısı`, color: "w", description: "Açık Sicilya: uzun rok ve şah kanadı piyon saldırısı.",
+    name: "Sicilya'ya Karşı: Açık Sistem", color: "w", description: "Açık Sicilya: uzun rok ve şah kanadı piyon saldırısı.",
     chapters: [
       { title: "İngiliz saldırısı (Najdorf)", pgn: `{İngiliz saldırısında beyaz Fe3-f3-Vd2 kurar, uzun rok yapar ve g4-g5 ile şah kanadından saldırır. Taraflar zıt kanatlarda yarışır.}
 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 {★ İngiliz saldırısı.} e5 7. Nb3 Be6 8. f3 {★ g4 için hazırlık, e4 sağlam.} Be7 9. Qd2 O-O 10. O-O-O {★ Zıt rok: yarış başladı.} Nbd7 11. g4 b5 12. g5 Nh5 {Plan: Ad5, h4-h5; d5 karesi beyazın anahtar noktası.}` },
@@ -171,7 +170,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Alapin (Beyaz) Yapısı`, color: "w", description: "Alapin: izole piyonla aktif taşlar.",
+    name: "Sicilya'ya Karşı: Alapin (2.c3)", color: "w", description: "Alapin: izole piyonla aktif taşlar.",
     chapters: [
       { title: "2...Af6: izole piyonla saldırı", pgn: `{Alapin çoğu zaman beyaza izole d4 piyonu verir. İzole piyonun sahibi aktif taşlarla şah kanadında saldırmalıdır.}
 1. e4 c5 2. c3 {★ d4 için hazırlık.} Nf6 3. e5 Nd5 4. d4 cxd4 5. Nf3 e6 6. cxd4 d6 7. Bc4 Nc6 8. O-O Be7 9. Qe2 O-O 10. Nc3 Nxc3 11. bxc3 dxe5 12. dxe5 {Yapı değişti: e5 piyonu siyahın şahını sıkıştırır. Plan: Fd3, Ve4, Kd1.}` },
@@ -180,7 +179,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Ejderha Yapısı`, color: "b", description: "Ejderha: c hattı, büyük çapraz ve kale fedası.",
+    name: "Sicilya: Ejderha", color: "b", description: "Ejderha: c hattı, büyük çapraz ve kale fedası.",
     chapters: [
       { title: "Yugoslav'a karşı karşı-saldırı", pgn: `{Yugoslav saldırısında yarış vardır: beyaz h hattında, siyah c hattında oynar. Ejderha filinin büyük çaprazı ve c3'teki kale fedası siyahın silahlarıdır.}
 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 {★ Ejderha.} 6. Be3 Bg7 7. f3 O-O 8. Qd2 Nc6 9. Bc4 Bd7 10. O-O-O Rc8 {★ c hattı siyahın.} 11. Bb3 Ne5 {★ At c4'e gidecek.} 12. h4 Nc4 13. Bxc4 Rxc4 {★ Kale aktif.} 14. g4 Qa5 {★ Vezir saldırıya katıldı. Plan: Kfc8, Kxc3 fedası, b5-b4.}` },
@@ -189,7 +188,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Fil Açılışı Yapısı`, color: "w", description: "Fil Açılışı: d3 ile yavaş kurulum ve Ad2-f1-g3 manevrası.",
+    name: "Fil Açılışı", color: "w", description: "Fil Açılışı: d3 ile yavaş kurulum ve Ad2-f1-g3 manevrası.",
     chapters: [
       { title: "Yavaş kurulum: Ad2-f1-g3", pgn: `{Fil Açılışı'nda beyaz d3-c3 ile sağlam kurulur. Klasik manevra Ad2-f1-g3: at şah kanadına gelir, f5 karesini gözetler.}
 1. e4 e5 2. Bc4 {★ f7'ye bakan fil.} Nf6 3. d3 {★ Sağlam merkez.} Bc5 4. Nf3 d6 5. c3 O-O 6. O-O a6 7. Bb3 Ba7 8. Nbd2 Nc6 9. h3 Be6 10. Re1 h6 11. Nf1 Re8 12. Ng3 {★ At şah kanadında. Plan: Fe3, d4 kırılması veya Ah4-f5.}` },
@@ -198,7 +197,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Fransız Winawer Yapısı`, color: "b", description: "Winawer: katlı piyonlara karşı kapalı merkez.",
+    name: "Fransız: Winawer", color: "b", description: "Winawer: katlı piyonlara karşı kapalı merkez.",
     chapters: [
       { title: "7.Vg4 O-O hattı", pgn: `{Winawer'de siyah çift fili verip beyaza katlı c piyonları bırakır. Beyaz şah kanadında saldırır; siyah kapalı merkez ve vezir kanadı baskısıyla cevap verir.}
 1. e4 e6 2. d4 d5 3. Nc3 Bb4 {★ Winawer.} 4. e5 c5 5. a3 Bxc3+ 6. bxc3 Ne7 7. Qg4 O-O {★ Şahı güvenceye al.} 8. Bd3 Nbc6 9. Qh5 Ng6 {★ h7'yi koru.} 10. Nf3 Qc7 11. Be3 c4 {★ Vezir kanadını kilitle.} 12. Bxg6 fxg6 13. Qg4 Qf7 {Plan: Fd7, Kae8, e8'den f hattına; c3 ve a3 piyonları uzun vadeli hedef.}` },
@@ -207,7 +206,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Fransız Yapısı`, color: "b", description: "Fransız: zincirin tabanına saldırı.",
+    name: "Fransız Savunması", color: "b", description: "Fransız: zincirin tabanına saldırı.",
     chapters: [
       { title: "İlerleme: d4'e baskı", pgn: `{Fransız ilerlemede beyazın piyon zinciri d4-e5'tedir. Siyahın kuralı: zincirin tabanına (d4) saldır. Vb6, Ac6, Af5 hepsi d4'ü hedefler.}
 1. e4 e6 2. d4 d5 3. e5 c5 {★ Zincirin tabanına vur.} 4. c3 Nc6 5. Nf3 Qb6 {★ d4 ve b2'ye baskı.} 6. a3 c4 7. Nbd2 Na5 {★ b3 karesine bak.} 8. Be2 Bd7 9. O-O Ne7 10. Rb1 Nf5 {Af5 d4'e üçüncü baskı. Plan: Fe7, h5; beyaz b3 oynayamaz.}` },
@@ -216,7 +215,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Fransız'a Karşı (Beyaz) Yapısı`, color: "w", description: "Fransız'a karşı alan avantajı ve şah kanadı.",
+    name: "Fransız'a Karşı", color: "w", description: "Fransız'a karşı alan avantajı ve şah kanadı.",
     chapters: [
       { title: "İlerleme: Milner-Barry fikri", pgn: `{İlerleme varyantında beyaz alan alır. Siyah d4'e baskı yaparsa beyaz d4 piyonunu feda edip gelişme üstünlüğüyle oynayabilir.}
 1. e4 e6 2. d4 d5 3. e5 {★ Alan.} c5 4. c3 Nc6 5. Nf3 Qb6 6. Bd3 {★ Gelişmeyi önde tut.} cxd4 7. cxd4 Bd7 8. O-O Nxd4 9. Nxd4 Qxd4 10. Nc3 {★ Piyon karşılığında gelişme.} a6 11. Qe2 {Plan: Kd1, Ab5; siyahın veziri merkezde rahatsız edilir.}` },
@@ -225,7 +224,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Hızlandırılmış Ejderha Yapısı`, color: "b", description: "Maroczy bağına karşı sabır ve kara kareler.",
+    name: "Sicilya: Hızlandırılmış Ejderha", color: "b", description: "Maroczy bağına karşı sabır ve kara kareler.",
     chapters: [
       { title: "Maroczy bağı", pgn: `{Beyaz c4-e4 ile Maroczy bağını kurarsa d5 kırılması zorlaşır. Siyah taş değiştirip alan açar, kara karelerde (c5, d4) oyun arar.}
 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 Nf6 6. Nc3 d6 7. Be2 Nxd4 {★ Değişimle alan aç.} 8. Qxd4 Bg7 9. Be3 O-O 10. Qd2 Be6 {★ c4'e baskı.} 11. O-O Qa5 {★ Vezir aktif.} 12. Rab1 Rfc8 13. b3 a6 {Plan: b5 kırılması; c4 piyonu hedef.}` },
@@ -234,7 +233,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - İspanyol Yapısı`, color: "w", description: "Kapalı İspanyol: e5'e uzun vadeli baskı.",
+    name: "İspanyol Açılışı", color: "w", description: "Kapalı İspanyol: e5'e uzun vadeli baskı.",
     chapters: [
       { title: "Chigorin: Ad2-f1-g3", pgn: `{Kapalı İspanyol'da beyaz d4 ile merkezi korur, atını Ad2-f1-g3 yolundan şah kanadına getirir. Siyahın vezir kanadı çoğunluğu ile beyazın merkezi yarışır.}
 1. e4 e5 2. Nf3 Nc6 3. Bb5 {★ e5'in koruyucusuna baskı.} a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 {★ d4 hazırlığı, fil için c2 yolu.} O-O 9. h3 {★ Fg4'ü engelle.} Na5 10. Bc2 c5 11. d4 Qc7 12. Nbd2 cxd4 13. cxd4 Nc6 14. Nb3 {Plan: Fd2, Kc1; c hattı ve d5 ilerlemesi.}` },
@@ -243,7 +242,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - İtalyan Yapısı`, color: "w", description: "Giuoco Pianissimo: yavaş manevra, d4 kırılması.",
+    name: "İtalyan Açılışı", color: "w", description: "Giuoco Pianissimo: yavaş manevra, d4 kırılması.",
     chapters: [
       { title: "Pianissimo: b4 ve d4", pgn: `{Yavaş İtalyan'da beyaz c3-d3 ile kurulur. Plan: önce vezir kanadında alan (a4, b4), sonra d4 ile merkez.}
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 {★ d4 hazırlığı.} Nf6 5. d3 d6 6. O-O a6 7. a4 {★ Vezir kanadında alan.} Ba7 8. h3 O-O 9. Re1 h6 10. Nbd2 Be6 11. Bxe6 fxe6 12. b4 {★ Plan: Fb2, Vb3; e6 piyonu siyahın zayıflığı, d4 kırılması hazır.}` },
@@ -252,7 +251,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Kan Yapısı`, color: "b", description: "Kan Sicilya: esnek kurulum ve Kirpi yapısı.",
+    name: "Sicilya: Kan", color: "b", description: "Kan Sicilya: esnek kurulum ve Kirpi yapısı.",
     chapters: [
       { title: "Maroczy'e karşı fiyanko", pgn: `{Kan'da siyah a6-e6 ile esnek kurulur. Beyaz c4 ile Maroczy bağı kurarsa siyah fiyanko yapıp kara karelerde oynar.}
 1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 a6 {★ Kan: Ab5'i engelle, b5 hazırlığı.} 5. Bd3 Nf6 6. O-O Qc7 7. Qe2 d6 8. c4 g6 {★ Fiyanko: e5 ve d4 karelerine bak.} 9. Nc3 Bg7 10. Nf3 O-O 11. Bf4 Nc6 {Plan: Ae5, Fd7, b5 kırılması.}` },
@@ -261,7 +260,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Kapalı Sicilya (Beyaz) Yapısı`, color: "w", description: "Kapalı Sicilya: f4-f5 ile şah kanadı saldırısı.",
+    name: "Sicilya'ya Karşı: Kapalı Sistem", color: "w", description: "Kapalı Sicilya: f4-f5 ile şah kanadı saldırısı.",
     chapters: [
       { title: "f4 ile şah kanadı", pgn: `{Kapalı Sicilya'da beyaz d4 oynamaz. Plan: g3-Fg2, f4 ve doğru anda f5 ile şah kanadını açmak.}
 1. e4 c5 2. Nc3 Nc6 3. g3 {★ Fiyanko.} g6 4. Bg2 Bg7 5. d3 d6 6. f4 {★ Şah kanadında alan.} e6 7. Nf3 Nge7 8. O-O O-O 9. Be3 Nd4 10. Qd2 Rb8 11. Nd1 b5 12. c3 Nxf3+ 13. Bxf3 {Plan: Ff2, g4, f5; siyahın b hattındaki oyunu yavaş.}` },
@@ -270,7 +269,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Karo-Kann'a Karşı (Beyaz) Yapısı`, color: "w", description: "Karo-Kann'a karşı alan ve h piyonuyla sıkıştırma.",
+    name: "Karo-Kann'a Karşı", color: "w", description: "Karo-Kann'a karşı alan ve h piyonuyla sıkıştırma.",
     chapters: [
       { title: "İlerleme: Kısa sistemi", pgn: `{İlerleme varyantında beyaz e5 ile alan alır, sakin gelişir. Siyah c5 ile vurursa beyaz c4 ile merkezi açıp gelişme farkını kullanır.}
 1. e4 c6 2. d4 d5 3. e5 {★ Alan.} Bf5 4. Nf3 e6 5. Be2 c5 6. Be3 {★ c5'e baskı.} Nd7 7. O-O Ne7 8. c4 {★ Merkezi aç.} dxc4 9. Na3 Nd5 10. Nxc4 Be7 {Plan: Ad6+ fikri, Vb3; beyaz daha iyi gelişmiş.}` },
@@ -279,7 +278,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Klasik Sicilya Yapısı`, color: "b", description: "Klasik Sicilya: Richter-Rauzer ve Sozin'e karşı.",
+    name: "Sicilya: Klasik", color: "b", description: "Klasik Sicilya: Richter-Rauzer ve Sozin'e karşı.",
     chapters: [
       { title: "Richter-Rauzer", pgn: `{Rauzer'de beyaz Fg5 ile siyahın şah kanadını bozar. Siyah gxf6 sonrası çift file ve merkezde güçlü piyonlara sahip olur.}
 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6 {★ Klasik Sicilya.} 6. Bg5 e6 7. Qd2 a6 8. O-O-O Bd7 9. f4 b5 {★ Vezir kanadında hızlı karşı oyun.} 10. Bxf6 gxf6 {★ Çift fil, f5 kırılması fikri.} 11. Kb1 Qb6 {Plan: Fe7, şahı merkezde ya da uzun rokta tut; f5 ve b4 ile iki kanatta oyna.}` },
@@ -288,7 +287,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Najdorf Yapısı`, color: "b", description: "Najdorf: d5 karesi ve vezir kanadı karşı oyunu.",
+    name: "Sicilya: Najdorf", color: "b", description: "Najdorf: d5 karesi ve vezir kanadı karşı oyunu.",
     chapters: [
       { title: "6.Fe2 e5: d5 karesi", pgn: `{Najdorf'ta siyah e5 oynayınca d5 karesi zayıflar ama siyahın merkez kontrolü ve aktif taşları bunu dengeler. Kural: d5 karesini asla beyaza bırakma.}
 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 {★ Najdorf.} 6. Be2 e5 {★ Merkezde alan.} 7. Nb3 Be7 8. O-O O-O 9. Be3 Be6 {★ d5'i kontrol et.} 10. Qd2 Nbd7 11. a4 Rc8 12. a5 Qc7 {Plan: Kfd8, b5 veya d5 kırılması.}` },
@@ -297,7 +296,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Petroff Yapısı`, color: "b", description: "Petroff: simetrik merkez ve aktif atlar.",
+    name: "Petroff Savunması", color: "b", description: "Petroff: simetrik merkez ve aktif atlar.",
     chapters: [
       { title: "Klasik 3.Axe5", pgn: `{Petroff'ta siyah simetrik oynar. Ae4 merkezde güçlüdür; siyah onu destekleyip gerekirse değişir.}
 1. e4 e5 2. Nf3 Nf6 {★ Petroff.} 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 {★ At e4'te sağlam.} 6. Bd3 Nc6 7. O-O Be7 8. c4 Nb4 {★ Fili kovala.} 9. Be2 O-O 10. Nc3 Bf5 11. a3 Nxc3 12. bxc3 Nc6 {Plan: dxc4, Fd6; beyazın c3 piyonu zayıf.}` },
@@ -306,7 +305,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Rossolimo ve Moskova (Beyaz) Yapısı`, color: "w", description: "Fb5 sistemleri: yapı bozma ve hızlı gelişme.",
+    name: "Sicilya'ya Karşı: Fb5 Sistemleri", color: "w", description: "Fb5 sistemleri: yapı bozma ve hızlı gelişme.",
     chapters: [
       { title: "Rossolimo 3.Fb5", pgn: `{Rossolimo'da beyaz Fxc6 ile siyahın piyonlarını katlar. Plan: d3-h3-Fe3, Fh6 ile Ejderha filini değiş, siyahın katlı piyonlarını hedef al.}
 1. e4 c5 2. Nf3 Nc6 3. Bb5 {★ Rossolimo.} g6 4. Bxc6 {★ Yapıyı boz.} dxc6 5. d3 Bg7 6. h3 Nf6 7. Nc3 O-O 8. Be3 b6 9. Qd2 e5 10. Bh6 {★ Kara kareli fili değiş. Plan: Ah2, f4; d5 ve e5 kareleri.}` },
@@ -315,7 +314,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Scheveningen Yapısı`, color: "b", description: "Scheveningen: küçük merkez (d6-e6) ve esnek oyun.",
+    name: "Sicilya: Scheveningen", color: "b", description: "Scheveningen: küçük merkez (d6-e6) ve esnek oyun.",
     chapters: [
       { title: "Klasik Fe2", pgn: `{Scheveningen'de siyahın d6-e6 küçük merkezi sağlamdır. Beyaz f4-e5 veya g4 ile saldırır; siyah vezir kanadında b5 ve d5 kırılmalarıyla oynar.}
 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e6 {★ Scheveningen.} 6. Be2 Be7 7. O-O O-O 8. f4 Nc6 9. Be3 a6 10. a4 Qc7 11. Kh1 Re8 {★ e5'e karşı hazırlık: fil f8'e gidebilir.} 12. Bf3 Rb8 {★ b5 hazırlığı. Plan: Axd4, e5 veya b5.}` },
@@ -324,7 +323,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Sveshnikov Yapısı`, color: "b", description: "Sveshnikov: d5 zayıflığı karşılığında aktif oyun.",
+    name: "Sicilya: Sveshnikov", color: "b", description: "Sveshnikov: d5 zayıflığı karşılığında aktif oyun.",
     chapters: [
       { title: "9.Fxf6 gxf6: f5 kırılması", pgn: `{Sveshnikov'da siyah e5 ile d5 karesini zayıflatır ama zaman kazanır. 9.Fxf6 gxf6 sonrası siyahın çift fili ve f5 kırılması vardır.}
 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 {★ Sveshnikov.} 6. Ndb5 d6 7. Bg5 a6 8. Na3 b5 {★ a3'teki atı oyun dışında bırak.} 9. Bxf6 gxf6 10. Nd5 f5 {★ Merkezi kır.} 11. Bd3 Be6 12. Qh5 Bg7 {Plan: O-O, f4, Fxd5; a3'teki at hâlâ uzakta.}` },
@@ -333,7 +332,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Taimanov Yapısı`, color: "b", description: "Taimanov: esnek taşlar, e5 ve b4 kareleri.",
+    name: "Sicilya: Taimanov", color: "b", description: "Taimanov: esnek taşlar, e5 ve b4 kareleri.",
     chapters: [
       { title: "İngiliz saldırısına karşı", pgn: `{Taimanov'da siyah Ac6-Vc7 ile esnek kurulur. İngiliz saldırısına karşı Fb4 ve Ae5 ile beyazın vezir kanadına baskı yapar.}
 1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 {★ Taimanov.} 5. Nc3 Qc7 6. Be3 a6 7. Qd2 Nf6 8. O-O-O Bb4 {★ c3'e baskı.} 9. f3 Ne5 {★ c4 karesine bak.} 10. Nb3 b5 {Plan: Fb7, Kc8; uzun rok yapan beyaz şaha saldırı.}` },
@@ -342,7 +341,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: `${U}e4 - Viyana Yapısı`, color: "w", description: "Viyana: f4 ile f hattı ve gelişme.",
+    name: "Viyana Açılışı", color: "w", description: "Viyana: f4 ile f hattı ve gelişme.",
     chapters: [
       { title: "Viyana gambiti", pgn: `{Viyana'da beyaz f4 ile e5'i sorgular. Plan: f hattını açmak, hızlı gelişip rok yapmak.}
 1. e4 e5 2. Nc3 {★ Viyana.} Nf6 3. f4 {★ Gambit.} d5 4. fxe5 Nxe4 5. Nf3 Be7 6. d4 O-O 7. Bd3 f5 8. exf6 Bxf6 9. O-O {★ f hattı açık. Plan: Axe4 dxe4 Fxe4; f7 hedef.}` },
@@ -351,7 +350,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: "Usta Hazırlık · 1.e4-d5 Siyah", color: "b", description: "İskandinav: vezirle hızlı merkez, sağlam yapı.",
+    name: "İskandinav Savunması", color: "b", description: "İskandinav: vezirle hızlı merkez, sağlam yapı.",
     chapters: [
       { title: "3...Vd6 ana yapı", pgn: `{İskandinav'da siyah c6-e6 ile Karo-Kann'a benzer sağlam bir yapı kurar. Fil önce zincirin dışına çıkar.}
 1. e4 d5 {★ İskandinav.} 2. exd5 Qxd5 3. Nc3 Qd6 {★ Vezir güvende, d4'e bakıyor.} 4. d4 Nf6 5. Nf3 a6 6. Be2 Bf5 {★ Fil dışarıda.} 7. O-O Nbd7 8. Re1 e6 9. Bd3 Bxd3 10. Qxd3 Be7 11. Bg5 O-O {Plan: c5 ile d4'e vur, Kd8.}` },
@@ -360,7 +359,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: "Usta Hazırlık · Benoni-Benkö Siyah", color: "b", description: "Benkö gambiti ve Modern Benoni: vezir kanadı baskısı.",
+    name: "Benoni ve Benkö Gambiti", color: "b", description: "Benkö gambiti ve Modern Benoni: vezir kanadı baskısı.",
     chapters: [
       { title: "Benkö gambiti", pgn: `{Benkö'de siyah bir piyon feda eder, karşılığında a ve b hatları açılır. Siyahın taşları vezir kanadında uzun süre baskı yapar.}
 1. d4 Nf6 2. c4 c5 3. d5 b5 {★ Benkö gambiti.} 4. cxb5 a6 {★ Hatları aç.} 5. bxa6 g6 6. Nc3 Bxa6 7. e4 Bxf1 8. Kxf1 d6 9. Nf3 Bg7 10. g3 O-O 11. Kg2 Nbd7 12. Re1 Qa5 {★ Plan: Kfb8, Ab6; a2 ve b2 hedef. Sonoyun bile siyah için rahat.}` },
@@ -369,7 +368,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: "Usta Hazırlık · Grünfeld Siyah", color: "b", description: "Grünfeld: beyazın merkezine taşla baskı.",
+    name: "Grünfeld Savunması", color: "b", description: "Grünfeld: beyazın merkezine taşla baskı.",
     chapters: [
       { title: "Değişme varyantı", pgn: `{Grünfeld'de siyah beyaza büyük merkez verir, sonra c5 ve Fg7 ile ona saldırır. Merkez dağılırsa siyahın vezir kanadı çoğunluğu sonoyunda değerli olur.}
 1. d4 Nf6 2. c4 g6 3. Nc3 d5 {★ Grünfeld.} 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 {★ Büyük çapraz.} 7. Nf3 c5 {★ Merkeze vur.} 8. Be3 Qa5 9. Qd2 O-O 10. Rc1 cxd4 11. cxd4 Qxd2+ 12. Kxd2 Rd8 {★ d4'e baskı. Sonoyunda siyah rahat.}` },
@@ -378,7 +377,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: "Usta Hazırlık · Hollanda Siyah", color: "b", description: "Leningrad ve Stonewall: e4 karesi siyahın.",
+    name: "Hollanda Savunması", color: "b", description: "Leningrad ve Stonewall: e4 karesi siyahın.",
     chapters: [
       { title: "Leningrad", pgn: `{Leningrad'da siyah f5-g6 ile şah kanadında alan tutar. Plan: e5 kırılması; Ve8-h5 ile şah saldırısı.}
 1. d4 f5 {★ Hollanda.} 2. g3 Nf6 3. Bg2 g6 4. Nf3 Bg7 5. O-O O-O 6. c4 d6 7. Nc3 Qe8 {★ Vezir h5 veya f7'ye.} 8. d5 a5 9. Be3 Na6 {★ At c5'e gidecek.} 10. Rb1 Bd7 11. a3 c6 {Plan: Ac5, Vf7; merkezde d5'i sorgula.}` },
@@ -387,7 +386,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: "Usta Hazırlık · Karo-Kann Siyah", color: "b", description: "Karo-Kann: sağlam yapı, iyi fil dışarıda.",
+    name: "Karo-Kann Savunması", color: "b", description: "Karo-Kann: sağlam yapı, iyi fil dışarıda.",
     chapters: [
       { title: "Klasik 4...Ff5", pgn: `{Klasik Karo-Kann'da siyah filini zincirin dışına çıkarır, sonra e6 ile sağlam kurulur. Beyazın h piyonu ilerlerse fil h7'ye çekilir.}
 1. e4 c6 {★ Karo-Kann.} 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 {★ Fil dışarıda.} 5. Ng3 Bg6 6. h4 h6 {★ h5'e karşı kaçış.} 7. Nf3 Nd7 8. h5 Bh7 9. Bd3 Bxd3 10. Qxd3 e6 11. Bd2 Ngf6 12. O-O-O Be7 {Plan: O-O veya Vc7-O-O-O; c5 ile merkeze vur.}` },
@@ -396,7 +395,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: "Usta Hazırlık · Kral Hint Siyah", color: "b", description: "Kral Hint: kapalı merkez, şah kanadında piyon fırtınası.",
+    name: "Kral Hint Savunması", color: "b", description: "Kral Hint: kapalı merkez, şah kanadında piyon fırtınası.",
     chapters: [
       { title: "Klasik: ...f5 saldırısı", pgn: `{Klasik Kral Hint'te merkez kapanınca taraflar kanatlarda yarışır: beyaz vezir kanadında c5, siyah şah kanadında f5-f4-g5-g4.}
 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 {★ Merkez kırılması.} 7. O-O Nc6 8. d5 Ne7 9. Ne1 Nd7 {★ f5 için yol aç.} 10. Nd3 f5 {★ Saldırı başlar.} 11. Bd2 Nf6 12. f3 f4 13. g4 g5 {★ Piyon fırtınası. Plan: h5, Ag6, g4 kırılması.}` },
@@ -405,7 +404,7 @@ export const MASTER_OPENINGS: MasterOpening[] = [
     ],
   },
   {
-    name: "Usta Hazırlık · Saf Slav Siyah", color: "b", description: "Saf Slav: sağlam d5, fil zincirin dışında.",
+    name: "Slav Savunması", color: "b", description: "Saf Slav: sağlam d5, fil zincirin dışında.",
     chapters: [
       { title: "4...dxc4 5.a4 Ff5", pgn: `{Slav'da siyah c4'ü alır, beyaz a4 ile b5'i engeller. Siyah filini f5'e çıkarır ve sağlam e6 yapısıyla oynar.}
 1. d4 d5 2. c4 c6 {★ Slav.} 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 Bf5 {★ Fil dışarıda.} 6. e3 e6 7. Bxc4 Bb4 {★ Aktif fil.} 8. O-O Nbd7 9. Qe2 Bg6 10. e4 O-O 11. Bd3 Bh5 12. e5 Nd5 {Ad5 merkezde sağlam. Plan: c5 veya f6 ile beyazın e5 piyonunu sorgula.}` },

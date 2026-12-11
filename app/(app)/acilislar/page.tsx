@@ -14,12 +14,12 @@ type Search = Promise<{ seviye?: string }>;
 const LEVELS = Object.values(OpeningLevel);
 const LEVEL_HINT: Record<OpeningLevel, string> = {
   BASIC: "İlk öğrenilecek açılışlar: ana fikirler, kısa varyantlar.",
-  ADVANCED: "Turnuva oynayanlar için daha derin varyantlar.",
-  MASTER: "Repertuvarın bittiği yerden başlar: yapıyı okuma, plan seçme ve tipik orta oyun fikirleri.",
+  ADVANCED: "Turnuvada oynayacağın açılışlar: her birinde ana hat ve rakibin sık seçtiği iki yol.",
+  MASTER: "Açılıştan orta oyuna geçiş: hangi piyon yapısı çıkar, iki taraf neyi hedefler, hangi kırılma ne zaman gelir.",
 };
 
 // 16.6 Açılış kütüphanesi: eğitmen varyantları hazırlar, öğrenci ağaçta gezer ve antrenman yapar
-// 17.5 Seviyeler: Temel / İleri / Usta Hazırlık sekmeleri
+// 17.5 Seviyeler: Temel / Turnuva / Uzman sekmeleri
 export default function OpeningsPage({ searchParams }: { searchParams: Search }) {
   return (
     <div className="mx-auto max-w-3xl">

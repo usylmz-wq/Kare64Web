@@ -179,7 +179,7 @@ export const isGameStep = (t: string) => t === StepType.FIND_SQUARE || t === Ste
 // 17.5 Açılış seviyeleri (kütüphanede sekme olarak gösterilir, sıra önemli)
 export const OpeningLevel = { BASIC: "BASIC", ADVANCED: "ADVANCED", MASTER: "MASTER" } as const;
 export type OpeningLevel = (typeof OpeningLevel)[keyof typeof OpeningLevel];
-export const OpeningLevelLabel: Record<OpeningLevel, string> = { BASIC: "Temel", ADVANCED: "İleri", MASTER: "Usta Hazırlık" };
+export const OpeningLevelLabel: Record<OpeningLevel, string> = { BASIC: "Temel", ADVANCED: "Turnuva", MASTER: "Uzman" };
 export const isOpeningLevel = (s: string): s is OpeningLevel => s in OpeningLevelLabel;
 
 // 17.6 Simultane

@@ -223,7 +223,22 @@ _(Karar 2026-12-11: dil seçimi yine yok; temalar tarayıcıda saklanır, hesaba
 
 - [x] **22.1 Temalar**: Gündüz / Keskin (açık, yüksek kontrast) / Arduvaz (koyu, mavi-gri) / Gece (koyu, yüksek kontrast); üst çubukta tema menüsü
 - [x] **22.2 Açılış anlatımları**: bölümü olmayan 38 açılışa ikişer anlatımlı bölüm (`npm run openings:chapters`, `--dry` ile sadece doğrula)
-- [x] **22.3 Usta Hazırlık yapıları**: 45 yapı dersi (Usta seviyesi, ikişer anlatımlı bölüm; `npm run openings:master`, `--dry` ile doğrula)
+- [x] **22.3 Uzman seviyesi (yapı ve planlar)**: 45 açılış (ikişer anlatımlı bölüm; `npm run openings:levels`, `--dry` ile doğrula)
+- [x] **22.4 Turnuva seviyesi repertuvarları**: 48 açılış (20 beyaz, 28 siyah), her birinde ana hat + iki önemli sapma (aynı `openings:levels` betiği)
+- [x] **22.5 Anlatımlı ders hissi**: hamleler arası rastgele "düşünme" beklemesi, taş sesi (Web Audio, dosyasız), son açıklama iki kez okunmuyor
+- [x] **22.6 Özgün adlandırma**: seviyeler Temel / Turnuva / Uzman; açılış adları ve sekme açıklamaları kendi düzenimizle (ör. "Sicilya: Najdorf", "London Sistemi")
+
+## Faz 23 — Sınıf ve ders yönetimi (eğitmen/yönetici iş akışı)
+İlham: Ümit'in gösterdiği ekranlar (2026-12-11). Sadece iş akışı alınır; görünüm, metin ve adlar Kare64'ün.
+- [x] **23.1 Sınıf ayarları + müfredat ataması**: kapasite, aktif/pasif; sınıfa birden çok müfredat (biri ana);
+      yönetici için sınıf tablosu, toplu müfredat atama ekranı (şema değişikliği)
+- [ ] **23.2 Sınıf sayfası**: ders durumu (son işlenen, sıradaki konu, ilerleme) + "Dersi şimdi başlat" (bugün / her hafta)
+- [ ] **23.3 Ders oturumu**: konu seçicide işaretler (işlendi, son işlenen, ödev verildi), konuyu tek tıkla ödev ver,
+      öğrenci başına değerlendirme notu, "Dersi tamamla", simultaneye kısayol
+- [ ] **23.4 Ödev atama sihirbazı**: öğrenci seç (sınıf filtresi, arama, tümü) + birden çok müfredat dersi → kişiye özel ödev
+- [ ] **23.5 Ders programı**: aylık ve liste görünümü, eğitmen/sınıf filtresi, sınıf öğrencilerini önizleme
+- [ ] **23.6 Öğrenci yönetimi**: tabloda sınıf değiştirme/ek sınıf, son giriş, filtreler, CSV dışa aktarma
+Alınmayanlar: sınıf davet kodu/linki (açık üyelik ertelendi), kampüs/şube, online/hibrit canlı ders (Meet), maskot, dil seçimi.
 
 ## Ertelenenler
 

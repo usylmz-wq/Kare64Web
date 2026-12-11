@@ -6,9 +6,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { ChessBoard, type BoardMove } from "@/components/chess-board";
 import { canSpeak, speak, wait } from "@/lib/speech";
+import { playMoveSound, thinkMs } from "@/lib/move-sound";
 
 const SPEEDS = [0.75, 1, 1.25, 1.5];
-const MOVE_PAUSE_MS = 1100; // açıklaması olmayan hamleden sonra bekleme (×1)
+// Hamleler arasında "düşünme" beklemesi: thinkMs() (×1 hızda 1,6–2,6 sn, rastgele)
 
 type Score = { found: number; total: number };
 type Finish = (found: number[]) => Promise<{ best?: number; total?: number; error?: string }>;
@@ -65,6 +66,16 @@ export function ChapterPlayer({
   // Effect içinde güncel değerleri okumak için (bağımlılık olup tekrar okutmasın)
   const settings = useRef({ speed, sound });
   const userMoved = useRef(false);
+  const spokenPly = useRef(-1); // açıklaması en son okunan pozisyon (durunca aynısı tekrar okunmasın)
+  const prevPly = useRef(0);
+
+  // Taş sesi: pozisyon değişince (ses açıksa)
+  useEffect(() => {
+    const prev = prevPly.current;
+    prevPly.current = ply;
+    if (ply === 0 || ply === prev || !settings.current.sound) return;
+    playMoveSound(san[ply - 1].includes("x"));
+  }, [ply, san]);
   useEffect(() => {
     settings.current = { speed, sound };
   }, [speed, sound]);
@@ -89,13 +100,18 @@ export function ChapterPlayer({
     const voice = on && canSpeak();
 
     if (!playing) {
-      if (userMoved.current && voice && text) speak(text, rate);
+      // Elle gezinince yeni pozisyonun açıklamasını oku; oynatma durduğu için tekrar okuma
+      if (userMoved.current && voice && text && spokenPly.current !== ply) {
+        spokenPly.current = ply;
+        speak(text, rate);
+      }
       return () => {
         signal.cancelled = true;
       };
     }
     (async () => {
       if (text) {
+        spokenPly.current = ply; // durdurup devam edince yeniden okunur (yarıda kesilmiş olabilir)
         if (voice) await speak(text, rate);
         else await wait(Math.max(1500, text.length * 55) / rate); // okuma süresi
       }
@@ -107,9 +123,12 @@ export function ChapterPlayer({
         setFeedback(null); // önceki ★ hamlenin mesajı kalmasın
         return;
       }
-      await wait(MOVE_PAUSE_MS / rate);
       if (signal.cancelled) return;
-      if (ply < n) return setPly(ply + 1);
+      if (ply < n) {
+        await wait(thinkMs() / rate); // sıradaki taraf "düşünür"
+        if (signal.cancelled) return;
+        return setPly(ply + 1);
+      }
       setPlaying(false);
       if (!quiz) return;
       // Sına bitti: sonucu göster ve kaydet (bulunanlar ref'ten: effect bağımlılığı olmasın)

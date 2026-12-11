@@ -7,6 +7,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { canSpeak, speak, stopSpeaking, wait } from "@/lib/speech";
+import { isCapture, playMoveSound, thinkMs } from "@/lib/move-sound";
 import Link from "next/link";
 import { Chess } from "chess.js";
 import { ChessBoard, type BoardMove } from "@/components/chess-board";
@@ -189,6 +190,14 @@ function StepView({ step, isDone, saving, error, onFinish, onNext }: {
   const quiz = step.type === StepType.QUIZ;
   const solver = new Chess(step.fen).turn();
   const [history, setHistory] = useState<Pos[]>([{ fen: step.fen, lastMove: null }]);
+  // Taş sesi: yeni hamle eklendiğinde (geri alma / baştan başlatma sessiz)
+  const prevLen = useRef(1);
+  useEffect(() => {
+    const prev = prevLen.current;
+    prevLen.current = history.length;
+    if (history.length <= prev) return;
+    playMoveSound(isCapture(history[history.length - 2].fen, history[history.length - 1].fen));
+  }, [history]);
   const [played, setPlayed] = useState<string[]>([]); // öğrencinin kendi hamleleri (sunucu doğrulaması için)
   const [wrongSq, setWrongSq] = useState<string | null>(null);
   const [hint, setHint] = useState(false);
@@ -226,7 +235,7 @@ function StepView({ step, isDone, saving, error, onFinish, onNext }: {
     }
     if (step.text && canSpeak()) await speak(step.text);
     for (let i = 1; i < line.length; i++) {
-      await wait(1100);
+      await wait(thinkMs()); // "düşünme" beklemesi
       if (run.current !== id) return;
       setHistory(line.slice(0, i + 1));
     }
@@ -279,7 +288,7 @@ function StepView({ step, isDone, saving, error, onFinish, onNext }: {
         setSolved(true);
         onFinish(mine);
       }
-    }, 500);
+    }, thinkMs(1100, 1800)); // rakip hemen oynamaz, biraz düşünür
     return true;
   }
 

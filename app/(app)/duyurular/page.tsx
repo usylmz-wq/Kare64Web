@@ -39,7 +39,7 @@ async function Announcements() {
     }),
     isStaff
       ? db.group.findMany({
-          where: v.role === Role.ADMIN ? {} : { coachId: v.userId },
+          where: { isActive: true, ...(v.role === Role.ADMIN ? {} : { coachId: v.userId }) },
           select: { id: true, name: true },
           orderBy: { name: "asc" },
         })

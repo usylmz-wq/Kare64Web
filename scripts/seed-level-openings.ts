@@ -1,18 +1,25 @@
-// scripts/seed-master-openings.ts — 22.3 Usta Hazırlık seviyesine yapı dersleri (açılış + anlatımlı bölümler).
-// Çalıştır: npm run openings:master                   → açılış kütüphanesi olan bütün kulüplere
-//           npm run openings:master -- --club <clubId>
-//           npm run openings:master -- --dry           → sadece doğrula, veritabanına yazmaz
+// scripts/seed-level-openings.ts — Seviye açılışları: Turnuva (22.4) ve Uzman (22.3) dersleri.
+// Çalıştır: npm run openings:levels                   → açılış kütüphanesi olan bütün kulüplere
+//           npm run openings:levels -- --club <clubId>
+//           npm run openings:levels -- --dry           → sadece doğrula, veritabanına yazmaz
 // Kurallar:
-//  - Aynı adda açılış varsa yeniden oluşturulmaz; bölümü yoksa bölümler eklenir (eğitmenin yazdıkları ezilmez).
+//  - Aynı ad + aynı seviyede açılış varsa yeniden oluşturulmaz; bölümü yoksa bölümler eklenir
+//    (Temel seviyede aynı adlı açılış olabilir, karışmaz; eğitmenin yazdıkları ezilmez).
 //  - Hamleler chess.js ile doğrulanır; bir açılışın bölümlerinden biri hatalıysa o açılış hiç yazılmaz.
 //  - "★" ile başlayan açıklama, öğrencinin rengindeki hamleyse "Sına" modunda yıldızlı hamle olur.
 
 import { PrismaClient } from "@prisma/client";
 import { parseChapterPgn } from "../lib/opening-chapter";
 import { ChapterKind, OpeningLevel, Role } from "../lib/constants";
-import { MASTER_OPENINGS, type MasterOpening } from "./master-openings-data";
+import { MASTER_OPENINGS, type SeedOpening } from "./master-openings-data";
+import { ADVANCED_OPENINGS } from "./advanced-openings-data";
 
 const prisma = new PrismaClient();
+
+const SETS: { level: OpeningLevel; openings: SeedOpening[] }[] = [
+  { level: OpeningLevel.ADVANCED, openings: ADVANCED_OPENINGS },
+  { level: OpeningLevel.MASTER, openings: MASTER_OPENINGS },
+];
 
 function arg(name: string) {
   const i = process.argv.indexOf(name);
@@ -22,7 +29,7 @@ function arg(name: string) {
 type Built = { title: string; moves: string; comments: string; stars: string };
 
 // Bölümleri doğrula ve kayda hazırla; hata varsa mesaj listesi döner
-function build(o: MasterOpening): { ok: true; chapters: Built[] } | { ok: false; errors: string[] } {
+function build(o: SeedOpening): { ok: true; chapters: Built[] } | { ok: false; errors: string[] } {
   const side = o.color === "b" ? 1 : 0;
   const chapters: Built[] = [];
   const errors: string[] = [];
@@ -45,11 +52,12 @@ function build(o: MasterOpening): { ok: true; chapters: Built[] } | { ok: false;
 
 async function main() {
   const dry = process.argv.includes("--dry");
-  const built = MASTER_OPENINGS.map((o) => ({ o, r: build(o) }));
+  const built = SETS.flatMap(({ level, openings }) => openings.map((o) => ({ level, o, r: build(o) })));
   let bad = 0;
   for (const { o, r } of built) if (!r.ok) { bad++; for (const e of r.errors) console.error(`✗ ${o.name} / ${e}`); }
   if (dry) {
-    console.log(bad ? `${bad} sorunlu açılış` : `Hepsi geçerli: ${MASTER_OPENINGS.length} açılış, ${MASTER_OPENINGS.reduce((n, o) => n + o.chapters.length, 0)} bölüm.`);
+    for (const { level, openings } of SETS) console.log(`${level}: ${openings.length} açılış, ${openings.reduce((n, o) => n + o.chapters.length, 0)} bölüm`);
+    console.log(bad ? `${bad} sorunlu açılış` : "Hepsi geçerli.");
     return;
   }
 
@@ -61,13 +69,13 @@ async function main() {
   for (const clubId of clubIds) {
     const admin = await prisma.clubMember.findFirst({ where: { clubId, role: Role.ADMIN, isActive: true }, select: { userId: true } });
     if (!admin) { console.error(`✗ ${clubId}: kulüp yöneticisi yok, atlandı`); continue; }
-    for (const { o, r } of built) {
+    for (const { level, o, r } of built) {
       if (!r.ok) continue;
-      const existing = await prisma.opening.findFirst({ where: { clubId, name: o.name }, select: { id: true, _count: { select: { chapters: true } } } });
+      const existing = await prisma.opening.findFirst({ where: { clubId, name: o.name, level }, select: { id: true, _count: { select: { chapters: true } } } });
       if (existing && existing._count.chapters > 0) { skipped++; continue; }
       const openingId = existing
         ? existing.id
-        : (await prisma.opening.create({ data: { clubId, name: o.name, color: o.color, level: OpeningLevel.MASTER, description: o.description, createdById: admin.userId }, select: { id: true } })).id;
+        : (await prisma.opening.create({ data: { clubId, name: o.name, color: o.color, level, description: o.description, createdById: admin.userId }, select: { id: true } })).id;
       if (existing) filled++; else created++;
       await prisma.openingChapter.createMany({
         data: r.chapters.map((c, order) => ({ openingId, title: c.title, kind: ChapterKind.VARIANT, moves: c.moves, comments: c.comments, stars: c.stars, order })),
