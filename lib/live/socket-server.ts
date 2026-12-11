@@ -15,6 +15,7 @@ import { eloChanges } from "./elo";
 import { applyMove, buildPgn, clocksAt, colorOf, isUntimed, movesOf, rebuild, resultScore, timeoutOutcome, type GameRow } from "./engine";
 import { onTournamentGameFinished } from "../tournament/service";
 import { registerDuel } from "./duel";
+import { registerMirror } from "./mirror";
 
 // Test sırasında kısaltılabilir (ör. LIVE_DISCONNECT_GRACE_MS=3000)
 const DISCONNECT_GRACE_MS = Number(process.env.LIVE_DISCONNECT_GRACE_MS ?? 60_000);
@@ -436,6 +437,7 @@ export function attachLiveServer(httpServer: HttpServer) {
 
     // 12.3 Bulmaca Düellosu (aynı kulübün çevrimiçi üyeleri arasında)
     registerDuel(io, socket, me, (userId) => onlineUsers(me.clubId).some((u) => u.userId === userId));
+    registerMirror(io, socket, me); // 23.9 canlı derse yansıt
 
     socket.on("disconnecting", () => {
       for (const room of socket.rooms) if (room.startsWith("game:")) setTimeout(() => onPlayerGone(room.slice(5)), 0);

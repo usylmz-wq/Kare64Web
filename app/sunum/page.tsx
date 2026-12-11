@@ -102,6 +102,7 @@ async function Present({ searchParams }: { searchParams: Search }) {
         backHref={backHref}
         backLabel={backLabel}
         lesson={lesson}
+        mirrorLessonId={session ?? undefined}
       />
     );
   }

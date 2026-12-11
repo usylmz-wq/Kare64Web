@@ -28,7 +28,11 @@ export const BOT_LEVELS = [
 type Ply = { fen: string; lastMove: string | null; san: string | null };
 const btn = "rounded-xl border border-zinc-600 px-4 py-3 text-lg font-medium text-zinc-100 hover:bg-zinc-800 disabled:opacity-40";
 
-export function BotPlay({ startFen, sizeClass, onExit }: { startFen: string; sizeClass: string; onExit: () => void }) {
+// onPosition: 23.9 canlı yansıtma için tahtadaki konum (sunum ekranı öğrencilere gönderir)
+export function BotPlay({ startFen, sizeClass, onExit, onPosition }: {
+  startFen: string; sizeClass: string; onExit: () => void;
+  onPosition?: (p: { fen: string; lastMove: string | null; orientation: "white" | "black" }) => void;
+}) {
   const startTurn = new Chess(startFen).turn();
   const [color, setColor] = useState<"w" | "b">(startTurn); // öğrenci (sınıf) sırası gelen tarafla başlar
   const [level, setLevel] = useState(3);
@@ -45,6 +49,10 @@ export function BotPlay({ startFen, sizeClass, onExit }: { startFen: string; siz
   const chess = new Chess(current.fen);
   const over = chess.isGameOver();
   const botTurn = !over && chess.turn() !== color;
+
+  useEffect(() => {
+    onPosition?.({ fen: current.fen, lastMove: current.lastMove, orientation: color === "w" ? "white" : "black" });
+  }, [onPosition, current.fen, current.lastMove, color]);
 
   // Sıra bottaysa hamle yap
   useEffect(() => {

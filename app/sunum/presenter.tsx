@@ -6,6 +6,7 @@
 // Klavye: → ▶ · ← ◀ · H ipucu · R baştan · F tam ekran · PageDown/PageUp sonraki/önceki bulmaca
 // 23.7 Müfredat konusu (lesson): üstte müfredat · konu başlığı + Anlatım/Sorular sekmeleri, sağda BÖLÜMLER listesi,
 //   altta önceki/sonraki konu geçişi
+// 23.9 "📡 Canlı derse yansıt" (sadece ders oturumundan açılınca, mirrorLessonId): tahta öğrencilere canlı gider
 // 23.8 "🤖 Bota karşı oyna": tahtadaki konumdan zorluk ayarlı Stockfish'e karşı (bot-play.tsx)
 // Not: burada kayıt tutulmaz (deneme/ilerleme yazılmaz), sadece gösterim.
 
@@ -15,6 +16,8 @@ import { Chess } from "chess.js";
 import { ChessBoard, type BoardMove } from "@/components/chess-board";
 import { isAcceptable, parseMoves, playUci, startPosition, uci } from "@/lib/puzzle-logic";
 import { BotPlay } from "./bot-play";
+import { MirrorControl } from "./mirror-control";
+import type { MirrorState } from "@/lib/mirror";
 
 // explain: müfredat anlatım adımı (hamleler sadece ▶ ile oynatılır, tahtada deneme yok) · title/text: adım başlığı ve açıklaması
 export type PresentItem = { id: string; fen: string; moves: string; source: string | null; rating: number | null; themes: string[]; explain?: boolean; title?: string; text?: string | null };
@@ -26,11 +29,12 @@ type Status = "idle" | "right" | "wrong" | "solved";
 const btn = "rounded-xl border border-zinc-600 px-4 py-3 text-lg font-medium text-zinc-100 hover:bg-zinc-800 disabled:opacity-40";
 
 // goal: müfredat dersinin hedefi (18.4), ilk sayfada gösterilir
-export function Presenter({ items, freeFen, title, backHref, backLabel = "← Çık", goal, lesson }: {
-  items: PresentItem[]; freeFen?: string; title: string; backHref: string; backLabel?: string; goal?: string | null; lesson?: LessonNav;
+export function Presenter({ items, freeFen, title, backHref, backLabel = "← Çık", goal, lesson, mirrorLessonId }: {
+  items: PresentItem[]; freeFen?: string; title: string; backHref: string; backLabel?: string; goal?: string | null; lesson?: LessonNav; mirrorLessonId?: string;
 }) {
   const [idx, setIdx] = useState(0);
   const [botFen, setBotFen] = useState<string | null>(null); // doluysa bota karşı oyun modu
+  const [botPos, setBotPos] = useState<{ fen: string; lastMove: string | null; orientation: "white" | "black" } | null>(null);
   const item = items[idx] as PresentItem | undefined;
   const moves = useMemo(() => (item ? parseMoves(item.moves) : []), [item]);
   const start = useMemo(() => (item ? startPosition(item) : { fen: freeFen!, index: 0, lastMove: null, solverColor: new Chess(freeFen!).turn() }), [item, freeFen]);
@@ -152,7 +156,7 @@ export function Presenter({ items, freeFen, title, backHref, backLabel = "← Ç
 
   const sizeClass = lesson ? "w-full lg:w-[min(calc(100vh-12rem),calc(100vw-28rem))] xl:w-[min(calc(100vh-12rem),calc(100vw-46rem))]" : "w-full lg:w-[min(calc(100vh-2rem),calc(100vw-26rem))]";
   const canPlayBot = !new Chess(current.fen).isGameOver();
-  const board = botFen ? <BotPlay key={botFen} startFen={botFen} sizeClass={sizeClass} onExit={() => setBotFen(null)} /> : (
+  const board = botFen ? <BotPlay key={botFen} startFen={botFen} sizeClass={sizeClass} onExit={() => setBotFen(null)} onPosition={setBotPos} /> : (
     <ChessBoard
       key={item?.id ?? "free"}
       fen={current.fen}
@@ -213,6 +217,11 @@ export function Presenter({ items, freeFen, title, backHref, backLabel = "← Ç
     );
   }
 
+  // 23.9 Öğrencilere giden durum: bot oyunu sürüyorsa onun tahtası, yoksa bölümün tahtası
+  const mirrorState: MirrorState = botFen && botPos
+    ? { fen: botPos.fen, lastMove: botPos.lastMove, orientation: botPos.orientation, title: "Bota karşı oyun", text: null, caption: `${lesson.course} · ${lesson.topic}`, arrows: [] }
+    : { fen: current.fen, lastMove: current.lastMove, orientation: start.solverColor === "w" ? "white" : "black", title: item?.title ?? null, text: item?.text ?? null, caption: `${lesson.course} · ${lesson.topic}`, arrows: next && hint >= 2 ? [next] : [] };
+
   // 23.7 Konu sunumu: sekmeler = bölüm türleri (anlatım / soru); tıklayınca o türün ilk bölümüne gider
   const explainIdx = items.flatMap((x, i) => (x.explain ? [i] : []));
   const quizIdx = items.flatMap((x, i) => (x.explain ? [] : [i]));
@@ -225,7 +234,8 @@ export function Presenter({ items, freeFen, title, backHref, backLabel = "← Ç
   return (
     <div className="flex min-h-screen flex-col gap-4 bg-zinc-950 p-4 text-zinc-100">
       <LessonHeader lesson={lesson} backHref={backHref} backLabel={backLabel}>
-        <nav className="flex flex-wrap gap-2 sm:ml-auto" aria-label="Konu bölümleri">
+        {mirrorLessonId && <div className="sm:ml-auto"><MirrorControl lessonId={mirrorLessonId} state={mirrorState} /></div>}
+        <nav className={`flex flex-wrap gap-2 ${mirrorLessonId ? "" : "sm:ml-auto"}`} aria-label="Konu bölümleri">
           {tabs.map((t) => (
             <button
               key={t.key}

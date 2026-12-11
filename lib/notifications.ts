@@ -2,7 +2,8 @@
 // Ayrı tablo yok: son 14 günün ödev/turnuva/duyuru/yıldız kayıtlarından hesaplanır.
 // "Okundu" bilgisi cookie'de (bildirim_okundu = zaman damgası) tutulur.
 
-import { dbForClub } from "./tenant-db";
+import { dbForClub, prisma } from "./tenant-db";
+import { activeMirrors } from "./mirror";
 import { AssignmentType, GameStatus, Role, StarReason, StarReasonLabel, TournamentStatus } from "./constants";
 import { assignmentWhere } from "./assignments";
 import { contentWhere, type Viewer } from "./content";
@@ -47,6 +48,13 @@ export async function getNotifications(v: Viewer): Promise<Notification[]> {
     ...stars.map((s) => ({ id: `s:${s.id}`, text: `⭐ Yıldız kazandın: ${StarReasonLabel[s.reason as StarReason] ?? s.reason}`, href: "/yildizlar", at: s.createdAt.getTime() })),
   ].sort((x, y) => y.at - x.at);
   if (tourGame) items.unshift({ id: `g:${tourGame.id}`, text: tourGame.simulId ? "Simultane başladı — tahtana git" : "Turnuva oyunun başladı — oynamaya git", href: tourGame.simulId ? `/simultane/${tourGame.simulId}` : `/oyna/${tourGame.id}`, at: tourGame.createdAt.getTime(), urgent: true });
+  // 23.9 Öğrencinin sınıfında şu an yansıtılan ders (en üstte)
+  if (v.role === Role.STUDENT) {
+    const groups = await prisma.groupMember.findMany({ where: { userId: v.userId, group: { clubId: v.clubId, isActive: true } }, select: { groupId: true } });
+    for (const m of activeMirrors(v.clubId, groups.map((x) => x.groupId))) {
+      items.unshift({ id: `m:${m.lessonId}`, text: `📡 Canlı ders: ${m.groupName} — izlemek için tıkla`, href: `/canli/${m.lessonId}`, at: m.startedAt, urgent: true });
+    }
+  }
   return items.slice(0, 15);
 }
 
