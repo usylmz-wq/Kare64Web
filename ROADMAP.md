@@ -218,6 +218,11 @@ Mesajlaşma şimdilik yok. Dil seçimi ve maskot yapılmayacak.)_
 - [x] **21.2 Sertifika**: müfredatı bitirene / turnuvada derece alana kulüp adı ve rengiyle yazdırılabilir sertifika
 - [x] **21.3 Sınav**: bulmacalardan süreli test (soru sayısı, süre), sınıfa açılır, sunucu puanlar, sonuç tablosu
 
+## Faz 22 — Görünüm
+_(Karar 2026-12-11: dil seçimi yine yok; temalar tarayıcıda saklanır, hesaba yazılmaz.)_
+
+- [x] **22.1 Temalar**: Gündüz / Keskin (açık, yüksek kontrast) / Arduvaz (koyu, mavi-gri) / Gece (koyu, yüksek kontrast); üst çubukta tema menüsü
+
 ## Ertelenenler
 
 - Herkese açık üyelik, Google ile giriş, e-postayla şifre sıfırlama, bireysel premium abonelik

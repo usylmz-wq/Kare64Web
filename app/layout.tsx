@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { THEME_SCRIPT } from "@/lib/themes";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,8 +26,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning // tema betiği "dark" sınıfını sayfa çizilmeden ekleyebilir
     >
       <head>
-        {/* Kullanıcı koyu temayı seçtiyse sayfa beyaz yanıp sönmeden koyu açılsın */}
-        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("tema")==="koyu")document.documentElement.classList.add("dark")}catch(e){}` }} />
+        {/* Seçilen tema sayfa çizilmeden uygulansın (beyaz yanıp sönmesin) — lib/themes.ts */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>

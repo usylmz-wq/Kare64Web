@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* Tema: varsayılan AÇIK. Koyu tema sadece kullanıcı seçerse (<html class="dark">), işletim sistemine bakılmaz.
-   Seçim localStorage'da tutulur (components/theme-toggle.tsx, app/layout.tsx'teki küçük betik). */
+/* Tema: varsayılan Gündüz (açık). Kullanıcı seçerse <html data-theme="..."> (+ koyularda class="dark"),
+   işletim sistemine bakılmaz. Seçim localStorage'da (lib/themes.ts, components/theme-toggle.tsx). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
@@ -29,4 +29,59 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* ── Temalar ──────────────────────────────────────────────
+   Arayüzdeki bütün griler Tailwind'in zinc tonları (bg-zinc-900, text-zinc-500...).
+   Tailwind v4'te bunlar CSS değişkeni olduğu için her tema sadece bu değişkenleri değiştirir;
+   bileşenlere dokunmak gerekmez. Gündüz = varsayılan (değişiklik yok). */
+
+/* Keskin: açık + yüksek kontrast (soluk griler koyulaşır, çerçeveler belirginleşir) */
+[data-theme="keskin"] {
+  --color-zinc-50: #f6f6f7;
+  --color-zinc-100: #ebebed;
+  --color-zinc-200: #a1a1aa;
+  --color-zinc-300: #71717a;
+  --color-zinc-400: #52525b;
+  --color-zinc-500: #3f3f46;
+  --color-zinc-600: #27272a;
+  --color-zinc-700: #18181b;
+  --color-zinc-800: #0f0f11;
+  --color-zinc-900: #000000;
+  --color-zinc-950: #000000;
+  --foreground: #000000;
+}
+
+/* Arduvaz: koyu, mavi-gri (Tailwind slate tonları) */
+[data-theme="arduvaz"] {
+  --color-zinc-50: #f8fafc;
+  --color-zinc-100: #f1f5f9;
+  --color-zinc-200: #e2e8f0;
+  --color-zinc-300: #cbd5e1;
+  --color-zinc-400: #94a3b8;
+  --color-zinc-500: #8193ab;
+  --color-zinc-600: #475569;
+  --color-zinc-700: #334155;
+  --color-zinc-800: #263449;
+  --color-zinc-900: #172033;
+  --color-zinc-950: #0d1424;
+  --background: #0d1424;
+  --foreground: #e2e8f0;
+}
+
+/* Gece: koyu + yüksek kontrast (simsiyah zemin, parlak yazı, belirgin çerçeve) */
+[data-theme="gece"] {
+  --color-zinc-50: #ffffff;
+  --color-zinc-100: #fafafa;
+  --color-zinc-200: #f4f4f5;
+  --color-zinc-300: #e4e4e7;
+  --color-zinc-400: #d4d4d8;
+  --color-zinc-500: #b4b4bc;
+  --color-zinc-600: #8a8a94;
+  --color-zinc-700: #5c5c66;
+  --color-zinc-800: #3f3f46;
+  --color-zinc-900: #0b0b0c;
+  --color-zinc-950: #000000;
+  --background: #000000;
+  --foreground: #ffffff;
 }
