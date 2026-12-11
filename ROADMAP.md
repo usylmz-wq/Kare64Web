@@ -198,6 +198,13 @@ Mesajlaşma şimdilik yok. Dil seçimi ve maskot yapılmayacak.)_
 - [x] **18.3 Süreli simultane** (öğrenci süresi + ek süre, eğitmen 3 katı)
 - [x] **18.4 Küçük cilalar**: eğitmen panelinde Ödev Takibi / Simultane kartları, tema düğmesi, derste "Hedef" satırı
 
+## Faz 19 — Anlatımlı açılış dersleri
+
+- [x] **19.1 Açılış bölümleri**: her açılışa numaralı bölümler (varyant / model parti / eğitim oyunu); açıklamalı PGN yapıştırarak eklenir ({yorum} → hamle açıklaması)
+- [x] **19.2 Anlatımlı oynatıcı**: solda açılış/bölüm listesi, ▶ otomatik oynatma (hız, çevir, x/n), her hamlenin açıklaması tarayıcı sesiyle okunur
+- [x] **19.3 Yıldızlı hamleler**: eğitmen önemli hamleleri ★ işaretler, öğrenci "Sına" modunda bulur (★ x/n), ilerleme kaydedilir
+- [x] **19.4 Eğitmen ses kaydı**: bölüme mikrofonla kayıt (varsa tarayıcı sesi yerine çalar)
+
 ## Ertelenenler
 
 - Herkese açık üyelik, Google ile giriş, e-postayla şifre sıfırlama, bireysel premium abonelik

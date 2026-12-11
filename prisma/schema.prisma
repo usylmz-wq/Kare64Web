@@ -75,6 +75,7 @@ model Club {
   openings       Opening[]
   simuls         Simul[]
   courseStepsDone CourseStepDone[]
+  chapterResults OpeningChapterResult[]
   monthlyHonors  MonthlyHonor[]
 }
 
@@ -162,6 +163,7 @@ model User {
   openingsCreated    Opening[]          @relation("OpeningCreator")
   simulsHosted       Simul[]            @relation("SimulHost")
   courseStepsDone    CourseStepDone[]
+  chapterResults     OpeningChapterResult[]
 
   @@index([email])
 }
@@ -756,6 +758,7 @@ model Opening {
   createdBy   User          @relation("OpeningCreator", fields: [createdById], references: [id], onDelete: NoAction, onUpdate: NoAction)
   createdAt   DateTime      @default(now())
   lines       OpeningLine[]
+  chapters    OpeningChapter[]
 
   @@index([clubId])
 }
@@ -769,6 +772,25 @@ model OpeningLine {
   createdAt DateTime @default(now())
 
   @@index([openingId])
+}
+
+// 19.1 Açılış bölümü: hamle dizisi + her hamlenin açıklaması (sesli okunur). clubId yok → opening üzerinden.
+model OpeningChapter {
+  id        String   @id @default(cuid())
+  openingId String
+  opening   Opening  @relation(fields: [openingId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  title     String   @db.NVarChar(200)
+  kind      String   @default("VARIANT") @db.VarChar(20) // ChapterKind: VARIANT | MODEL_GAME | TRAINING
+  moves     String   @db.VarChar(4000) // UCI, başlangıç pozisyonundan: "c2c4 g8f6 ..."
+  comments  String   @db.NVarChar(Max) // JSON string[]: [0] giriş, [k] k. yarım hamleden sonraki açıklama
+  stars     String   @default("") @db.VarChar(500) // 19.3 yıldızlı hamlelerin sırası (0'dan): "2 6 12"
+  audioName  String?  @db.NVarChar(200) // 19.4 eğitmenin ses kaydı (storage/openingaudio/<clubId>/<id>__ad)
+  audioMarks String   @default("") @db.VarChar(4000) // 19.4 JSON number[]: k. pozisyonun kayıttaki başlangıcı (ms)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  results   OpeningChapterResult[]
+
+  @@index([openingId, order])
 }
 
 // 17.6 Simultane: eğitmen aynı anda birçok öğrenciyle oynar. Her tahta ayrı bir Game (simulId ile bağlı).
@@ -800,5 +822,22 @@ model CourseStepDone {
   createdAt DateTime   @default(now())
 
   @@unique([userId, stepId])
+  @@index([clubId])
+}
+
+// 19.3 Öğrencinin "Sına" sonucu: bölümdeki ★ hamlelerden kaçını buldu (en iyi sonuç saklanır)
+model OpeningChapterResult {
+  id        String         @id @default(cuid())
+  clubId    String
+  club      Club           @relation(fields: [clubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  chapterId String
+  chapter   OpeningChapter @relation(fields: [chapterId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  found     Int
+  total     Int
+  updatedAt DateTime       @updatedAt
+
+  @@unique([userId, chapterId])
   @@index([clubId])
 }

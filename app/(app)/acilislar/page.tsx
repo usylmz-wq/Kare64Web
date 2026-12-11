@@ -38,7 +38,7 @@ async function Openings({ searchParams }: { searchParams: Search }) {
   const { seviye } = await searchParams;
   const level: OpeningLevel = seviye && isOpeningLevel(seviye) ? seviye : OpeningLevel.BASIC;
   const openings = await db.opening.findMany({
-    select: { id: true, name: true, color: true, level: true, description: true, _count: { select: { lines: true } } },
+    select: { id: true, name: true, color: true, level: true, description: true, _count: { select: { lines: true, chapters: true } } },
     orderBy: { name: "asc" },
   });
   const count = (l: string) => openings.filter((o) => o.level === l).length;
@@ -72,7 +72,7 @@ async function Openings({ searchParams }: { searchParams: Search }) {
                 <li key={o.id}>
                   <Link href={`/acilislar/${o.id}`} className="block rounded-xl border border-zinc-200 bg-white p-4 shadow-sm transition hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600">
                     <span className="block font-semibold">{o.name}</span>
-                    <span className="block text-sm text-zinc-500">{o._count.lines} varyant{o.description ? ` · ${o.description}` : ""}</span>
+                    <span className="block text-sm text-zinc-500">{o._count.chapters ? `${o._count.chapters} bölüm · ` : ""}{o._count.lines} varyant{o.description ? ` · ${o.description}` : ""}</span>
                   </Link>
                 </li>
               ))}

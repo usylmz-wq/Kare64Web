@@ -20,6 +20,17 @@ const TYPES: Record<string, string> = {
 };
 export const ALLOWED_EXT = Object.keys(TYPES);
 
+// 19.4 Ses kayıtları (sadece açılış bölümü kaydı için; materyal yüklemede izinli değil)
+const AUDIO_TYPES: Record<string, string> = { ".webm": "audio/webm", ".ogg": "audio/ogg", ".m4a": "audio/mp4" };
+export const AUDIO_EXT = Object.keys(AUDIO_TYPES);
+// Uzantı yetmez: dosyanın ilk baytları gerçekten o biçim mi?
+export function isAudioContent(ext: string, b: Buffer) {
+  if (ext === ".webm") return b.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+  if (ext === ".ogg") return b.subarray(0, 4).toString("latin1") === "OggS";
+  if (ext === ".m4a") return b.subarray(4, 8).toString("latin1") === "ftyp";
+  return false;
+}
+
 function safeName(name: string) {
   const ext = path.extname(name).toLowerCase();
   const base = path.basename(name, path.extname(name)).replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(0, 80) || "dosya";
@@ -39,12 +50,12 @@ export function validateUpload(file: File): string | null {
   return null;
 }
 
-// Diske yazar: <id>__<güvenli ad>
-export async function saveFile(kind: string, clubId: string, id: string, file: File) {
+// Diske yazar: <id>__<güvenli ad>. data verilirse dosya yeniden okunmaz (önceden kontrol edildiyse)
+export async function saveFile(kind: string, clubId: string, id: string, file: File, data?: Buffer) {
   const d = dir(kind, clubId);
   await mkdir(d, { recursive: true });
   const name = safeName(file.name);
-  await writeFile(path.join(d, `${id}__${name}`), Buffer.from(await file.arrayBuffer()));
+  await writeFile(path.join(d, `${id}__${name}`), data ?? Buffer.from(await file.arrayBuffer()));
   return name;
 }
 
@@ -57,7 +68,7 @@ export async function readStoredFile(kind: string, clubId: string, id: string) {
   return {
     name,
     data: await readFile(path.join(d, stored)),
-    type: TYPES[path.extname(name).toLowerCase()] ?? "application/octet-stream",
+    type: TYPES[path.extname(name).toLowerCase()] ?? AUDIO_TYPES[path.extname(name).toLowerCase()] ?? "application/octet-stream",
   };
 }
 

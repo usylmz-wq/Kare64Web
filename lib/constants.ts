@@ -181,3 +181,9 @@ export const isOpeningLevel = (s: string): s is OpeningLevel => s in OpeningLeve
 // 17.6 Simultane
 export const SimulStatus = { ACTIVE: "ACTIVE", FINISHED: "FINISHED" } as const;
 export type SimulStatus = (typeof SimulStatus)[keyof typeof SimulStatus];
+
+// 19.1 Açılış bölümü türü
+export const ChapterKind = { VARIANT: "VARIANT", MODEL_GAME: "MODEL_GAME", TRAINING: "TRAINING" } as const;
+export type ChapterKind = (typeof ChapterKind)[keyof typeof ChapterKind];
+export const ChapterKindLabel: Record<ChapterKind, string> = { VARIANT: "Varyant", MODEL_GAME: "Model parti", TRAINING: "Eğitim oyunu" };
+export const isChapterKind = (v: string): v is ChapterKind => v in ChapterKindLabel;
