@@ -222,6 +222,7 @@ Mesajlaşma şimdilik yok. Dil seçimi ve maskot yapılmayacak.)_
 _(Karar 2026-12-11: dil seçimi yine yok; temalar tarayıcıda saklanır, hesaba yazılmaz.)_
 
 - [x] **22.1 Temalar**: Gündüz / Keskin (açık, yüksek kontrast) / Arduvaz (koyu, mavi-gri) / Gece (koyu, yüksek kontrast); üst çubukta tema menüsü
+- [x] **22.2 Açılış anlatımları**: bölümü olmayan 38 açılışa ikişer anlatımlı bölüm (`npm run openings:chapters`, `--dry` ile sadece doğrula)
 
 ## Ertelenenler
 
